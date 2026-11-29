@@ -18,6 +18,10 @@ function createEdmCreemWebhookHandler() {
       await handleCreemGrantAccess(context);
     },
     onRevokeAccess: async (context) => {
+      // @creem_io/nextjs 0.6.0 起，subscription.canceled 会先触发 onRevokeAccess。
+      // 取消续费的宽限逻辑由 onSubscriptionCanceled 统一处理（周期未结束时保留权益），
+      // 这里跳过取消事件，避免到期前被提前降级为 free。
+      if (context.reason === "subscription_canceled") return;
       await handleCreemRevokeAccess(context);
     },
     onSubscriptionPastDue: async (context) => {

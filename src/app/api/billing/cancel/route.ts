@@ -74,9 +74,13 @@ export async function POST(request: Request) {
         apiKey: getCreemApiKey(),
         server: isCreemTestMode() ? "test" : "prod",
       });
-      await creem.subscriptions.cancel(target.provider_subscription_id, {
-        mode: "scheduled",
-        onExecute: "cancel",
+      // creem 2.0 起所有方法改为单一请求对象（见 SDK MIGRATION.md）。
+      await creem.subscriptions.cancel({
+        id: target.provider_subscription_id,
+        cancelSubscriptionRequestEntity: {
+          mode: "scheduled",
+          onExecute: "cancel",
+        },
       });
     } else {
       const client = getDodoClient();

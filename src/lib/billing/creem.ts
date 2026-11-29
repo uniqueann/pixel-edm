@@ -39,5 +39,9 @@ export function getCreemEdmProductId(
 }
 
 export function isCreemTestMode() {
+  // Vercel Preview 构建同样是 NODE_ENV=production，用 CREEM_MODE 显式切换。
+  const mode = process.env.CREEM_MODE?.trim().toLowerCase();
+  if (mode === "test") return true;
+  if (mode === "live") return false;
   return process.env.NODE_ENV !== "production";
 }
