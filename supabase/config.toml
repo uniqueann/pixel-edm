@@ -33,7 +33,8 @@ jwt_expiry = 3600
 enable_signup = true
 
 [auth.email]
-enable_signup = true
+# Supabase CLI v3：用 enabled 控制邮件登录提供商；注册开关在 [auth] enable_signup。
+enabled = true
 enable_confirmations = true
 
 [local_smtp]

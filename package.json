@@ -62,7 +62,7 @@
     "eslint-config-next": "16.4.6",
     "prettier": "3.10.1",
     "starkbank-ecdsa": "^1.2.0",
-    "supabase": "2.117.0",
+    "supabase": "3.4.0",
     "tailwindcss": "4.3.5",
     "typescript": "npm:@typescript/typescript6@6.0.2"
   }
