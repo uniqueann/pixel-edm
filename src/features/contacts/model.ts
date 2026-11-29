@@ -2,8 +2,8 @@ import { z } from "zod";
 import type { SubscriptionStatus } from "./import-model";
 export const contactInput = z
   .object({
-    workspace_id: z.string().uuid(),
-    id: z.string().uuid().optional(),
+    workspace_id: z.uuid(),
+    id: z.uuid().optional(),
     expected_version: z.number().int().positive().optional(),
     email: z
       .string()
@@ -26,7 +26,7 @@ export const contactInput = z
       .trim()
       .max(500, "validation.consentNoteTooLong")
       .optional(),
-    consent_at: z.string().datetime().optional(),
+    consent_at: z.iso.datetime().optional(),
   })
   .refine(
     (value) =>

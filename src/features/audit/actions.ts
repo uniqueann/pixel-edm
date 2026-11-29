@@ -15,11 +15,7 @@ export async function listActivityLogs(input: {
   const { workspace, role } = await getContext();
   if (role !== "admin") throw new Error("没有日志查看权限。");
   const actor = input.actor ?? "";
-  if (
-    actor &&
-    actor !== "system" &&
-    !z.string().uuid().safeParse(actor).success
-  )
+  if (actor && actor !== "system" && !z.uuid().safeParse(actor).success)
     throw new Error("操作者筛选无效。");
   const requestedPageSize = input.pageSize ?? input.page_size;
   const db = await serverClient();

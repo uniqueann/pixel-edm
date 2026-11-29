@@ -54,7 +54,7 @@ test("各核心 zod schema 均输出稳定 validation.* 错误码并可解析为
   );
 
   const contactErr = contactInput.safeParse({
-    workspace_id: "10000000-0000-0000-0000-000000000001",
+    workspace_id: "10000000-0000-4000-8000-000000000001",
     email: "not-an-email",
     name: "",
     tags: [],
@@ -67,7 +67,7 @@ test("各核心 zod schema 均输出稳定 validation.* 错误码并可解析为
   );
 
   const templateErr = templateInput.safeParse({
-    workspace_id: "10000000-0000-0000-0000-000000000001",
+    workspace_id: "10000000-0000-4000-8000-000000000001",
     name: "测试",
     category: "常规",
     subject: "Hi {{unknown_var}}",
@@ -80,9 +80,9 @@ test("各核心 zod schema 均输出稳定 validation.* 错误码并可解析为
   );
 
   const campaignErr = campaignInput.safeParse({
-    workspace_id: "10000000-0000-0000-0000-000000000001",
+    workspace_id: "10000000-0000-4000-8000-000000000001",
     name: "",
-    template_id: "10000000-0000-0000-0000-000000000002",
+    template_id: "10000000-0000-4000-8000-000000000002",
     audience_type: "all",
     variables: {},
   });
@@ -93,7 +93,7 @@ test("各核心 zod schema 均输出稳定 validation.* 错误码并可解析为
   );
 
   const importErr = importRequestSchema.safeParse({
-    workspace_id: "10000000-0000-0000-0000-000000000001",
+    workspace_id: "10000000-0000-4000-8000-000000000001",
     source_type: "paste",
     source_name: "",
     consent_declared: false,

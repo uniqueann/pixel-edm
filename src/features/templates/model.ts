@@ -113,8 +113,8 @@ export function renderTemplate(
 
 export const templateInput = z
   .object({
-    workspace_id: z.string().uuid(),
-    id: z.string().uuid().optional(),
+    workspace_id: z.uuid(),
+    id: z.uuid().optional(),
     expected_version: z.number().int().positive().optional(),
     name: z.string().trim().min(1, "validation.templateNameRequired").max(80),
     category: z

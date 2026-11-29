@@ -23,38 +23,41 @@ export function campaignVariableKeysFromTemplate(
 }
 
 export const campaignVariablesInput = z
-  .object({
-    store_name: z
-      .string()
-      .max(200, "validation.campaignStoreNameTooLong")
-      .optional(),
-    sender_name: z
-      .string()
-      .max(200, "validation.campaignSenderNameTooLong")
-      .optional(),
-    discount: z
-      .string()
-      .max(200, "validation.campaignDiscountTooLong")
-      .optional(),
-    product: z
-      .string()
-      .max(200, "validation.campaignProductTooLong")
-      .optional(),
-    order_number: z
-      .string()
-      .max(200, "validation.campaignOrderNumberTooLong")
-      .optional(),
-  })
-  .strict("validation.campaignUnknownVariables")
+  .strictObject(
+    {
+      store_name: z
+        .string()
+        .max(200, "validation.campaignStoreNameTooLong")
+        .optional(),
+      sender_name: z
+        .string()
+        .max(200, "validation.campaignSenderNameTooLong")
+        .optional(),
+      discount: z
+        .string()
+        .max(200, "validation.campaignDiscountTooLong")
+        .optional(),
+      product: z
+        .string()
+        .max(200, "validation.campaignProductTooLong")
+        .optional(),
+      order_number: z
+        .string()
+        .max(200, "validation.campaignOrderNumberTooLong")
+        .optional(),
+    },
+    // zod 4 起 .strict() 不再接收错误文案，改为在对象级参数中指定未知字段错误码。
+    { error: "validation.campaignUnknownVariables" },
+  )
   .default({});
 
 export const campaignInput = z
   .object({
-    workspace_id: z.string().uuid(),
-    id: z.string().uuid().optional(),
+    workspace_id: z.uuid(),
+    id: z.uuid().optional(),
     expected_version: z.number().int().positive().optional(),
     name: z.string().trim().min(1, "validation.campaignNameRequired").max(100),
-    template_id: z.string().uuid("validation.campaignTemplateInvalid"),
+    template_id: z.uuid("validation.campaignTemplateInvalid"),
     audience_type: z.enum(["all", "tag"]),
     tag_id: z
       .string()

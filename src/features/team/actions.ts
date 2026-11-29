@@ -15,11 +15,11 @@ import {
   type TeamData,
 } from "./model";
 
-const workspaceId = z.string().uuid();
+const workspaceId = z.uuid();
 const role = z.enum(teamRoles);
 const teamReference = z.object({ workspace_id: workspaceId });
 const memberReference = teamReference.extend({
-  user_id: z.string().uuid(),
+  user_id: z.uuid(),
   expected_version: z.number().int().positive(),
 });
 
@@ -98,7 +98,7 @@ export async function createWorkspaceInvitation(input: unknown) {
 
 export async function resendWorkspaceInvitation(input: unknown) {
   try {
-    const parsed = teamReference.extend({ id: z.string().uuid() }).parse(input);
+    const parsed = teamReference.extend({ id: z.uuid() }).parse(input);
     const { db } = await currentAdmin(parsed.workspace_id);
     const token = randomBytes(32).toString("base64url");
     const { data, error } = await db.rpc("resend_workspace_invitation", {
@@ -118,7 +118,7 @@ export async function resendWorkspaceInvitation(input: unknown) {
 
 export async function revokeWorkspaceInvitation(input: unknown) {
   try {
-    const parsed = teamReference.extend({ id: z.string().uuid() }).parse(input);
+    const parsed = teamReference.extend({ id: z.uuid() }).parse(input);
     const { db } = await currentAdmin(parsed.workspace_id);
     const { error } = await db.rpc("revoke_workspace_invitation", {
       payload: parsed,
@@ -172,7 +172,7 @@ export async function transferWorkspaceOwnership(input: unknown) {
   try {
     const parsed = teamReference
       .extend({
-        new_owner_id: z.string().uuid(),
+        new_owner_id: z.uuid(),
       })
       .parse(input);
     const { db } = await currentAdmin(parsed.workspace_id);
