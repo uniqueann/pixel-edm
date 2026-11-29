@@ -252,8 +252,8 @@ export async function saveDeliveryChannel(input: unknown) {
 }
 
 const disconnectInput = z.object({
-  workspace_id: z.string().uuid(),
-  id: z.string().uuid(),
+  workspace_id: z.uuid(),
+  id: z.uuid(),
   expected_version: z.number().int().positive(),
 });
 
@@ -278,8 +278,8 @@ export async function disconnectDeliveryChannel(input: unknown) {
 }
 
 const setPrimaryInput = z.object({
-  workspace_id: z.string().uuid(),
-  channel_id: z.string().uuid(),
+  workspace_id: z.uuid(),
+  channel_id: z.uuid(),
   expected_version: z.number().int().positive(),
 });
 
@@ -303,8 +303,8 @@ export async function setPrimaryDeliveryChannel(input: unknown) {
 }
 
 const deliveryWebhookInput = z.object({
-  workspace_id: z.string().uuid(),
-  channel_id: z.string().uuid(),
+  workspace_id: z.uuid(),
+  channel_id: z.uuid(),
   expected_token_version: z.number().int().positive().optional(),
 });
 
@@ -408,10 +408,10 @@ export async function configureDeliveryTracking(input: unknown) {
 }
 
 const deliveryTestInput = z.object({
-  workspace_id: z.string().uuid(),
-  channel_id: z.string().uuid(),
+  workspace_id: z.uuid(),
+  channel_id: z.uuid(),
   expected_version: z.number().int().positive(),
-  idempotency_key: z.string().uuid(),
+  idempotency_key: z.uuid(),
 });
 
 export async function sendDeliveryChannelTest(input: unknown) {

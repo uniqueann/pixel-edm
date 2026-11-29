@@ -20,7 +20,7 @@ export async function listContacts(input: {
     payload: {
       workspace_id: workspace.id,
       q: (input.q ?? "").slice(0, 254),
-      tag_id: z.string().uuid().safeParse(input.tag).success ? input.tag : null,
+      tag_id: z.uuid().safeParse(input.tag).success ? input.tag : null,
       archived: input.status === "archived",
       subscription_status: [
         "unconfirmed",
@@ -47,8 +47,8 @@ export async function listContacts(input: {
 async function mutate(input: unknown, archive: boolean) {
   const schema = archive
     ? z.object({
-        workspace_id: z.string().uuid(),
-        id: z.string().uuid(),
+        workspace_id: z.uuid(),
+        id: z.uuid(),
         expected_version: z.number().int().positive(),
         archived: z.boolean(),
       })
@@ -87,8 +87,8 @@ export async function setContactArchived(input: unknown) {
 
 export async function unsubscribeContact(input: unknown) {
   const schema = z.object({
-    workspace_id: z.string().uuid(),
-    id: z.string().uuid(),
+    workspace_id: z.uuid(),
+    id: z.uuid(),
     expected_version: z.number().int().positive(),
     reason: z
       .string()

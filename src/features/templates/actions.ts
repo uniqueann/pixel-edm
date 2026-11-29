@@ -98,8 +98,8 @@ export async function saveTemplate(input: unknown) {
 }
 
 const templateReference = z.object({
-  workspace_id: z.string().uuid(),
-  id: z.string().uuid(),
+  workspace_id: z.uuid(),
+  id: z.uuid(),
 });
 
 export async function duplicateTemplate(input: unknown) {

@@ -121,8 +121,8 @@ export async function getCampaignEditorOptions() {
 }
 
 const campaignReference = z.object({
-  workspace_id: z.string().uuid(),
-  id: z.string().uuid(),
+  workspace_id: z.uuid(),
+  id: z.uuid(),
 });
 
 export async function getCampaign(input: unknown) {
@@ -189,7 +189,7 @@ export async function confirmCampaign(input: unknown) {
 export async function duplicateConfirmedCampaign(input: unknown) {
   try {
     const parsed = campaignReference
-      .extend({ template_id: z.string().uuid().optional() })
+      .extend({ template_id: z.uuid().optional() })
       .parse(input);
     const db = await authorizedWorkspace(parsed.workspace_id, true);
     const { data, error } = await db.rpc("duplicate_confirmed_campaign", {
@@ -251,18 +251,18 @@ export async function setCampaignArchived(input: unknown) {
 }
 
 const deliveryReference = z.object({
-  workspace_id: z.string().uuid(),
-  run_id: z.string().uuid(),
+  workspace_id: z.uuid(),
+  run_id: z.uuid(),
 });
 
 export async function startCampaignDelivery(input: unknown) {
   try {
     const parsed = z
       .object({
-        workspace_id: z.string().uuid(),
-        campaign_id: z.string().uuid(),
+        workspace_id: z.uuid(),
+        campaign_id: z.uuid(),
         expected_version: z.number().int().positive(),
-        idempotency_key: z.string().uuid(),
+        idempotency_key: z.uuid(),
         confirmation_name: z.string().min(1).max(100),
       })
       .parse(input);
@@ -375,8 +375,8 @@ export async function resolveDeliveryUnknown(input: unknown) {
   try {
     const parsed = z
       .object({
-        workspace_id: z.string().uuid(),
-        task_id: z.string().uuid(),
+        workspace_id: z.uuid(),
+        task_id: z.uuid(),
         resolution: z.enum(["accepted", "failed"]),
         note: z.string().trim().min(10, "核对说明至少 10 个字").max(500),
       })

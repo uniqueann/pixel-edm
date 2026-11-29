@@ -66,9 +66,9 @@ export function createDeliveryChannelInput(options: {
 }) {
   return z
     .object({
-      workspace_id: z.string().uuid(),
+      workspace_id: z.uuid(),
       provider: z.enum(["aliyun_directmail", "amazon_ses", "sendgrid"]),
-      id: z.string().uuid().optional(),
+      id: z.uuid().optional(),
       expected_version: z.number().int().positive().optional(),
       region: z.string().trim().min(1, "validation.channelRegionRequired"),
       sender_domain: z.string().trim().toLowerCase().max(253),
@@ -246,8 +246,8 @@ export const deliveryChannelInput = createDeliveryChannelInput({
 export function createDeliveryTrackingInput(provider: DeliveryProviderName) {
   return z
     .object({
-      workspace_id: z.string().uuid(),
-      channel_id: z.string().uuid(),
+      workspace_id: z.uuid(),
+      channel_id: z.uuid(),
       expected_version: z.number().int().positive(),
       tracking_enabled: z.boolean(),
       tracking_tag_name: z.string().trim().max(128),

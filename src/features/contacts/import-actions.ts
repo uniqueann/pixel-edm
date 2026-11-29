@@ -62,8 +62,8 @@ export async function prepareContactImport(input: unknown) {
 }
 
 const jobSchema = z.object({
-  workspace_id: z.string().uuid(),
-  id: z.string().uuid(),
+  workspace_id: z.uuid(),
+  id: z.uuid(),
   page: z.number().int().positive().max(100000).optional(),
 });
 

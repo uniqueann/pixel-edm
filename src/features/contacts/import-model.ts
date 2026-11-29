@@ -85,7 +85,7 @@ export type ContactImportHistory = Pick<
 >[];
 
 export const importRequestSchema = z.object({
-  workspace_id: z.string().uuid(),
+  workspace_id: z.uuid(),
   source_type: z.enum(["paste", "csv"]),
   source_name: z
     .string()

@@ -9,7 +9,7 @@ function redirectExportError(message: string): never {
   redirect(`/campaigns?export_error=${encodeURIComponent(message)}`);
 }
 
-const campaignIdSchema = z.string().uuid();
+const campaignIdSchema = z.uuid();
 
 function safeFilename(name: string, confirmedAt: string, campaignId: string) {
   const base =

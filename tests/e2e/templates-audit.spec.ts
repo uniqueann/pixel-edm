@@ -78,7 +78,7 @@ test("模板编辑、变量预览、复制归档与管理员审计", async ({ pa
   await expect(page.getByText("复制模板").first()).toBeVisible();
   await page
     .getByLabel("操作者")
-    .selectOption("10000000-0000-0000-0000-000000000001");
+    .selectOption("10000000-0000-4000-8000-000000000001");
   await expect(page.getByText("测试模板").first()).toBeVisible();
 
   await page.getByRole("combobox", { name: "当前工作区" }).click();
