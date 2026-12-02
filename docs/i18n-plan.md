@@ -1,8 +1,8 @@
 # 中英双语（i18n）实施方案 — 详细 Spec
 
-> 状态：**方案定稿（已评审修订），待实现**（本文档只做设计，不含代码改动）
-> 决策日期：2026-11-22｜修订日期：2026-11-23
-> 调研结论以只读探索为准，涉及的文件行号为该时刻快照，实现前按当前代码为准。
+> 状态：**首期已实现（P0-a ~ P1-c）**，已随 PR #96、#97（2026-11-24）合并至 `main`；后续 P2（帮助正文等，见 §2.2）尚未实施。
+> 决策日期：2026-11-22｜修订日期：2026-11-23｜首期落地日期：2026-11-24
+> 注：下文中的决策记录、架构设计与“现状清单/改造点”均保留为 2026-11 实施前调研快照与设计档案（文中文件行号及部分现状描述对应实施前代码状态），未改写为现在时；实际落地代码以当前 `main` 及 PR #96/#97 为准。
 
 ---
 
@@ -16,7 +16,7 @@
 | 首期范围 | 登录后界面 + 公开页（登录/注册/邀请）+ 退订页 + 面向前端的 Billing/Discount API 提示 |
 | 英文品牌名 | **Pixel EDM**（中文界面继续用「卖家邮局」） |
 | 翻译来源 | 机器初翻 + 人工校对 + 自动化守门测试，中文为源语言 |
-| 落地 | `docs/i18n-plan.md`（本文件），不写代码 |
+| 落地 | P0-a ~ P1-b 已随 PR #96（2026-11-24）落地，P1-c 已随 PR #97（2026-11-24）落地；P2（帮助正文等）待后续实施 |
 
 ---
 
@@ -26,7 +26,7 @@
 
 - 已发出的退订链接（外部收件人手里）
 - 共享 Supabase 实例的 Auth 回调白名单（跨项目，见 `AGENTS.md`）
-- 现有 22 个依赖中文的 E2E spec 与 41 个纯 Node 单元测试（`node --test tests/*.test.mjs`）
+- 实施前基线：22 个依赖中文的 E2E spec 与 41 个纯 Node 单元测试（`node --test tests/*.test.mjs`）；首期完成后据 PR #96/#97 验证记录为 242 项单测、72–73 项 E2E（#96：72 passed / 1 skipped；#97：73 passed / 1 skipped）
 
 ---
 
@@ -314,7 +314,7 @@ export type AppErrorPayload = {
 
 ## 9. E2E 与单元测试策略
 
-- **防止 CI 默认英文打红现有 22 个中文 spec（必做）**：
+- **防止 CI 默认英文打红实施前基线中的 22 个中文 spec（必做；首期完成后据 PR #96/#97 验证记录为 242 项单测、72–73 项 E2E）**：
   - 在 `playwright.config.ts` 的 `use` 中显式配置 `locale: "zh-CN"`（`tests/responsive.config.ts` 复用 `base.use` 会自动继承），确保 GitHub Actions Ubuntu runner 上 903 处中文 locator 稳定全绿。
   - 同步检查并更新 `tests/auth-fixture.mjs`：为种子 `members` 补齐 `locale`、`display_name_customized` 字段，并注册新增的 `set_member_locale` RPC mock（符合 `AGENTS.md` 要求）。
 - **夹具数据**：夹具中的中文用户数据属于「用户内容」，继续保留，不参与 UI 文案断言。
@@ -377,7 +377,7 @@ export type AppErrorPayload = {
 | 共享 Supabase Auth 回调被改坏 | 无路由模式，`/auth/callback` 路径零改动 |
 | 已发退订链接失效或被登录 cookie 干扰 | URL 不变；退订页独立解析 `?lang=` / `Accept-Language`，完全不读写 `NEXT_LOCALE` |
 | `proxy.ts` Supabase token 刷新冲掉 locale rewrite | 采用无路由模式，不碰 `proxy.ts`，从根源消除该风险 |
-| CI Ubuntu 浏览器默认英文导致 22 个 E2E 全红 | `playwright.config.ts` 显式锁定默认 `locale: "zh-CN"` |
+| CI Ubuntu 浏览器默认英文导致实施前基线 22 个中文 E2E 全红（首期完成后据 PR #96/#97 验证记录为 242 项单测、72–73 项 E2E） | `playwright.config.ts` 显式锁定默认 `locale: "zh-CN"` |
 | 中文控制流在英文下静默失效 | P0-a 先行，全部改 code 后再翻译 |
 | 翻译漏翻或改坏 ICU 占位符导致运行时报错 | `tests/i18n-messages.test.mjs` 纳入 `npm test` / CI 强门禁 |
 | `Accept-Language` 误判（中国用户用英文浏览器） | 协商优先级：DB 偏好 > cookie > 浏览器；提供设置页 + 顶栏显眼切换入口 |

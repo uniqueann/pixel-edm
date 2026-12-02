@@ -184,6 +184,12 @@ components:
 
 现有活动名保留 17px，变量按钮的等宽技术标识保留 11px；前者服务任务卡的紧凑扫描，后者位于已有文字解释旁，均不推广为普通页面标题或字段标签。密集元数据、长表单正文和阶段标题分别使用 dense-metadata、reading、task-title。
 
+### 英文 Locale 与品牌标题
+
+- 既有 Fraunces、IBM Plex Sans 与 IBM Plex Mono 已原生覆盖拉丁字符，英文模式（`<html lang="en">`）沿用同一套字体与字重，无需额外加载或更换字体。
+- 英文品牌名统一为 **Pixel EDM**（中文界面沿用「卖家邮局」），依据 `docs/i18n-plan.md` 决策并由 `messages/en/shell.json` 与 `src/components/brand.tsx` 驱动。
+- 页面 `metadata` 标题模板由根布局 `src/app/layout.tsx`（`generateMetadata`）按 locale 动态解析：中文为 `%s · 卖家邮局`（默认 `卖家邮局`），英文为 `%s · Pixel EDM`（默认 `Pixel EDM`），对应文案位于 `messages/{zh-CN,en}/shell.json`。
+
 ## Layout
 
 - 工作台最大宽度为 1180px；内容默认边距为上下 24px、左右 20px。外壳保留现有窄屏顶栏和“更多”导航。
@@ -199,6 +205,13 @@ components:
 - 顶栏始终使用不透明背景；设置锚点继续让出实际测量的顶栏和引导条高度。
 - 放大后工作台实际容器不足 300px 时，顶栏压缩装饰并纵向排列账号文字，保留工作区、套餐、角色、主题和退出操作；内容边距收敛到 12px，指标单列、准备清单内边距减少，保持文字与按钮可读。正常 320px 以上手机布局不受此例外影响。
 - 测试边界包括 320 / 390 / 820 / 1440px、短视口、长名称、200% 根字号以及模拟键盘收缩。根字号模拟不等同于浏览器原生缩放或真实软键盘。
+
+### 英文 Locale 导航折叠与防溢出
+
+- 英文导航文案较长，PR #97 在 `src/app/globals.css:1314–1346`（`:root[lang="en"]` 选择器位于 `1315–1343`）补充了仅作用于英文模式的导航/标签收紧与折叠规则，中文布局不受影响：
+  - `640px` 及以下：收紧主导航间距（`.tabs` `gap: 4px`，`.tab` `padding-inline: 6px`）。
+  - `560px` 及以下（不区分横竖屏，覆盖 `400px` 横屏与窄屏竖屏）：`.tabs` 归零间距，`.tab` 启用 `flex-grow: 1`、`font-size: 12px`、`padding-inline: 4px`，隐藏 `.tab-collapsible` 并显示 `button.tab.tabs-more`（`padding-inline: 2px`）；配合 `src/components/app-shell.tsx` 中的 `overflowTabSlugsEn`（`team`、`logs`、`settings`、`help`）将低频入口提前收入 More 菜单，仅直出 4 个高频核心入口以避免横向溢出。
+  - `360px` 及以下：进一步收敛 `.tabs` `padding-inline: 6px`、`.tab` `padding-inline: 2px`。
 
 ## Elevation & Depth
 
