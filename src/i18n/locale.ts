@@ -3,7 +3,7 @@ import "server-only";
 import { cache } from "react";
 import { cookies, headers } from "next/headers";
 import { serverClient } from "@/lib/supabase/server";
-import { authCookieName, isConfigured } from "@/lib/supabase/config";
+import { hasSupabaseAuthCookie, isConfigured } from "@/lib/supabase/config";
 import type { Database } from "@/lib/supabase/database.types";
 import {
   DEFAULT_LOCALE,
@@ -32,9 +32,7 @@ export const getCachedAuthMember = cache(async () => {
     };
   }
   const cookieStore = await cookies();
-  const hasAuthCookie = cookieStore
-    .getAll()
-    .some((item) => item.name.startsWith(authCookieName));
+  const hasAuthCookie = hasSupabaseAuthCookie(cookieStore.getAll());
   if (!hasAuthCookie) {
     return {
       user: null,

@@ -1,0 +1,365 @@
+{
+  "meta": {
+    "homeTitle": "Pixel EDM · Calm Email Marketing on Your Own ESP",
+    "homeDescription": "Connect your own Alibaba Cloud DirectMail, Amazon SES, or SendGrid account. Import consented contacts, preview 6 e-commerce templates, and lock campaign snapshots with zero per-send markup.",
+    "pricingTitle": "Pricing",
+    "pricingDescription": "Compare Pixel EDM Free, Pro, and Team plans. Clear contact and collaboration tiers with zero markup on your own ESP delivery channel."
+  },
+  "nav": {
+    "ariaLabel": "Public navigation",
+    "home": "Home",
+    "pricing": "Pricing",
+    "signIn": "Sign in",
+    "register": "Start free",
+    "goToDashboard": "Open workspace"
+  },
+  "footer": {
+    "ariaLabel": "Footer navigation",
+    "tagline": "Pixel EDM · Your own sending domain, clear pricing, and predictable campaigns",
+    "home": "Home",
+    "pricing": "Pricing",
+    "signIn": "Sign in",
+    "register": "Create free account",
+    "goToDashboard": "Open workspace"
+  },
+  "hero": {
+    "headline": "Connect your own sending channel and ship every customer email with confidence.",
+    "subtitle": "Built for DTC and export stores. Link your own Alibaba Cloud DirectMail, Amazon SES, or SendGrid account, verify consent and compliance footers before sending, and lock every audience snapshot prior to dispatch.",
+    "primaryCta": "Start free",
+    "secondaryCta": "View pricing",
+    "signedInCta": "Open workspace",
+    "trustLine": "Free tier includes {contacts} active contacts · {templates} editable starter templates · Zero markup on your ESP",
+    "checklist": {
+      "sampleBadge": "Sample preview",
+      "campaignName": "Autumn Drop · Returning Customer Note",
+      "statusLocked": "Locked · Ready to confirm",
+      "channelHeading": "1. Channel & domain verification",
+      "channelHint": "Click to inspect how each supported ESP connects",
+      "channelVerified": "Verified",
+      "fromLabel": "From",
+      "dnsLabel": "DNS & auth",
+      "receiptLabel": "Receipts",
+      "audienceHeading": "2. Consented audience & suppression",
+      "audienceEligibleLabel": "Eligible recipients (subscribed)",
+      "audienceEligibleCount": "{count}",
+      "audienceExcludedLabel": "Automatically excluded",
+      "audienceExcludedSummary": "{total} excluded safely: {unconfirmed} unconfirmed · {unsubscribed} unsubscribed · {suppressed} suppressed",
+      "complianceHeading": "3. Compliance footer & snapshot lock",
+      "complianceFooterNote": "Appends your verified store mailing address and signed one-click unsubscribe link.",
+      "complianceSnapshotNote": "Locks recipient list and rendered copy snapshot before an admin confirms delivery.",
+      "providers": {
+        "aliyun_directmail": {
+          "label": "Alibaba DirectMail",
+          "region": "Singapore (ap-southeast-1)",
+          "fromAlias": "Harbor Roast Studio",
+          "fromEmail": "hello@harborroast.shop",
+          "dns": "SPF · DKIM · DMARC verified",
+          "receipt": "EventBridge HTTP delivery receipts"
+        },
+        "amazon_ses": {
+          "label": "Amazon SES",
+          "region": "US East (us-east-1)",
+          "fromAlias": "Harbor Roast Studio",
+          "fromEmail": "hello@harborroast.shop",
+          "dns": "Easy DKIM · Custom MAIL FROM verified",
+          "receipt": "Amazon SNS receipts (auto-confirmed)"
+        },
+        "sendgrid": {
+          "label": "SendGrid",
+          "region": "Global (api.sendgrid.com)",
+          "fromAlias": "Harbor Roast Studio",
+          "fromEmail": "hello@harborroast.shop",
+          "dns": "Domain Authentication verified",
+          "receipt": "Signed Event Webhook verification"
+        }
+      }
+    }
+  },
+  "capabilities": {
+    "title": "Three guardrails built for real store operations",
+    "description": "No shared black-box sending pools and no hidden markup on email volume. Keep domain reputation, consent records, and dispatch certainty inside your workspace.",
+    "items": {
+      "esp": {
+        "index": "01",
+        "title": "Direct connection to your own ESP, zero markup",
+        "summary": "Natively integrates Alibaba Cloud DirectMail, Amazon SES, and SendGrid. Credentials stay encrypted in your workspace while you pay your provider directly.",
+        "detail": "Dedicated domain reputation · Region selection · Encrypted credential keyring"
+      },
+      "consent": {
+        "index": "02",
+        "title": "Consent-first lists with automatic suppression",
+        "summary": "CSV imports and manual edits keep subscribed and unconfirmed contacts strictly separated. Unsubscribes and bounce complaints are excluded automatically.",
+        "detail": "Explicit consent filtering · Physical address validation · Signed unsubscribe tokens"
+      },
+      "snapshot": {
+        "index": "03",
+        "title": "Preview, lock snapshots, and trace every delivery",
+        "summary": "Inspect From headers, template variables, and the system footer before sending. Lock the audience snapshot, confirm dispatch, and monitor opens and clicks.",
+        "detail": "Pre-send snapshot lock · Admin confirmation · Delivery & audit logs"
+      }
+    }
+  },
+  "templates": {
+    "title": "Six ready-to-edit e-commerce templates",
+    "description": "Every workspace starts with 6 plain-text starter templates (excluded from custom template limits), supporting dynamic customer, store, and promo variables alongside the compliance footer.",
+    "sampleBadge": "Sample preview · Live outbound preview components",
+    "tabsAriaLabel": "Select an e-commerce email template",
+    "modeAriaLabel": "Switch template preview mode",
+    "modeRendered": "Filled preview",
+    "modeRaw": "Template variables",
+    "subjectLabel": "Subject",
+    "bodyLabel": "Plain-text body",
+    "sampleStoreName": "Harbor Roast Supply",
+    "sampleMailingAddress": "742 Harbor Market St, Suite 210, Portland, OR 97205",
+    "sampleSenderAlias": "Harbor Roast Studio",
+    "sampleSenderAddress": "hello@harborroast.shop",
+    "sampleVariables": {
+      "name": "Anna",
+      "email": "anna@harborroast.shop",
+      "store_name": "Harbor Roast Supply",
+      "sender_name": "Maya · Harbor Roast",
+      "discount": "AUTUMN15",
+      "product": "Canvas Utility Tote",
+      "order_number": "#HR-2048"
+    },
+    "items": {
+      "welcome": {
+        "label": "Welcome New Customers",
+        "category": "Welcome Series",
+        "useCase": "Greet new subscribers right after sign-up with a warm note and first-order code."
+      },
+      "abandoned_cart": {
+        "label": "Abandoned Cart Recovery",
+        "category": "Abandoned Cart",
+        "useCase": "Check in thoughtfully when a shopper leaves items behind without sounding pushy."
+      },
+      "promotion": {
+        "label": "Promotional Sale",
+        "category": "Promotions",
+        "useCase": "Announce seasonal drops or limited-time store offers with concise copy."
+      },
+      "shipping": {
+        "label": "Shipping Notification",
+        "category": "Shipping",
+        "useCase": "Share dispatch status and realistic cross-border transit windows upfront."
+      },
+      "winback": {
+        "label": "Win-back Reminder",
+        "category": "Win-back",
+        "useCase": "Reconnect with past buyers with a straightforward thank-you incentive."
+      },
+      "review_request": {
+        "label": "Review Request",
+        "category": "Reviews",
+        "useCase": "Invite honest post-delivery product notes to build social proof."
+      }
+    }
+  },
+  "workflow": {
+    "title": "From channel setup to verified dispatch in three steps",
+    "description": "Compliance and sender readiness happen inside the workflow before a campaign can ever be queued.",
+    "steps": {
+      "s1": {
+        "step": "Step 1",
+        "title": "Connect your ESP and store address",
+        "body": "Save your store name and physical footer address, add your Alibaba DirectMail, Amazon SES, or SendGrid credentials, and send a test email to your inbox."
+      },
+      "s2": {
+        "step": "Step 2",
+        "title": "Import consented contacts and pick a template",
+        "body": "Organize customers via CSV import or tags while keeping unconfirmed contacts separate. Preview variables across the 6 starter templates or your own."
+      },
+      "s3": {
+        "step": "Step 3",
+        "title": "Lock the snapshot and confirm dispatch",
+        "body": "Review the eligible recipient count and automatic exclusions, lock the campaign snapshot, and let a workspace admin confirm delivery."
+      }
+    }
+  },
+  "pricingAnchor": {
+    "title": "Upgrade as your contact list grows — never pay per email",
+    "description": "Every tier connects directly to your own sending provider. Start free and move to Pro or Team whenever your store is ready.",
+    "viewDetailsLink": "Compare all plan limits & annual pricing",
+    "perMonth": "/ mo",
+    "freePrice": "$0",
+    "plans": {
+      "free": {
+        "name": "Free",
+        "summary": "For solo founders testing domain setup and early customer outreach.",
+        "line1": "Up to {contacts} active contacts",
+        "line2": "{customTemplates} custom templates (+ {starterTemplates} starter templates)",
+        "line3": "{campaigns} confirmed campaigns per month",
+        "line4": "Single seat · zero markup on your ESP",
+        "cta": "Create free account"
+      },
+      "pro": {
+        "name": "Pro",
+        "badge": "Recommended",
+        "summary": "For growing DTC stores that want unlimited templates, sends, and analytics.",
+        "line1": "Up to {contacts} active contacts",
+        "line2": "Unlimited custom templates & campaign confirmations",
+        "line3": "Open/click analytics & {logDays}-day activity log",
+        "line4": "Single seat (save {savingsPercent}% yearly)",
+        "cta": "Start & upgrade to Pro"
+      },
+      "team": {
+        "name": "Team",
+        "summary": "For multi-operator stores needing invitations, roles, and full audit history.",
+        "line1": "Up to {contacts} active contacts",
+        "line2": "Up to {seats} team seats with email invites",
+        "line3": "Admin, Editor, and Viewer role permissions",
+        "line4": "Full activity log history & engagement analytics",
+        "cta": "Start & choose Team"
+      }
+    }
+  },
+  "homeFaq": {
+    "title": "Frequently asked questions",
+    "description": "Direct answers on ESP connections, billing structure, and deliverability compliance.",
+    "items": {
+      "q1": {
+        "question": "Does the subscription include email sending fees from my ESP?",
+        "answer": "No — and there is zero markup. Your Pixel EDM subscription covers the workspace software, while actual email delivery goes through your own Alibaba Cloud DirectMail, Amazon SES, or SendGrid account billed at their direct rates."
+      },
+      "q2": {
+        "question": "Why bring my own ESP instead of using a shared sending pool?",
+        "answer": "Shared sending pools put your deliverability at the mercy of other senders. Connecting your own verified domain and provider credentials keeps SPF, DKIM, and DMARC reputation solely under your brand."
+      },
+      "q3": {
+        "question": "Why is a physical mailing address required in Settings?",
+        "answer": "Anti-spam regulations (such as CAN-SPAM) and inbox providers require commercial emails to include a valid physical postal address alongside an unsubscribe link. Pixel EDM validates placeholder text early and appends the footer automatically."
+      },
+      "q4": {
+        "question": "Can unconfirmed or unsubscribed contacts be emailed by mistake?",
+        "answer": "No. When generating a campaign preview and locking its audience snapshot, Pixel EDM includes only subscribed, non-suppressed contacts and excludes unconfirmed, unsubscribed, or bounced addresses automatically."
+      }
+    }
+  },
+  "closingCta": {
+    "title": "Send your first campaign the calm, reliable way",
+    "description": "Create your workspace in under a minute — verify your ESP channel, import subscribed contacts, and upgrade only when your list outgrows Free.",
+    "primaryCta": "Start free",
+    "secondaryCta": "View pricing",
+    "signedInCta": "Open workspace"
+  },
+  "pricing": {
+    "title": "Clear pricing that scales with your list",
+    "description": "Plans are structured around active contacts, team collaboration seats, and audit visibility. Every plan connects directly to your own ESP with zero per-send markup.",
+    "billingAriaLabel": "Select billing cycle",
+    "monthlyOption": "Monthly",
+    "yearlyOption": "Yearly",
+    "yearlySaveBadge": "Save {percent}%",
+    "perMonthSuffix": "/ mo",
+    "perYearNote": "Billed {yearlyPrice}/yr (save {savings} vs. monthly)",
+    "freePeriodNote": "Free forever · no card required",
+    "monthlyPeriodNote": "Renews monthly · cancel anytime",
+    "recommendedBadge": "Recommended",
+    "ctaSignedIn": "Manage plan in workspace",
+    "ctaFree": "Create free account",
+    "ctaPaid": "Sign up & upgrade in Settings",
+    "tiers": {
+      "free": {
+        "name": "Free",
+        "tagline": "Verify your domain and run small-batch outreach",
+        "f1": "Up to {contacts} active contacts (non-archived)",
+        "f2": "{customTemplates} custom templates + {starterTemplates} starter templates",
+        "f3": "Up to {campaigns} confirmed campaigns/mo ({recipients} recipients/campaign)",
+        "f4": "Single seat · CSV import & export included",
+        "f5": "No open/click analytics or activity logs"
+      },
+      "pro": {
+        "name": "Pro",
+        "tagline": "Built for solo operators and active DTC stores",
+        "f1": "Up to {contacts} active contacts ({recipients} recipients/campaign)",
+        "f2": "Unlimited custom templates & confirmed campaigns",
+        "f3": "Open and click tracking analytics",
+        "f4": "{logDays}-day workspace activity log",
+        "f5": "Single seat (no team member invitations)"
+      },
+      "team": {
+        "name": "Team",
+        "tagline": "Multi-seat collaboration and full audit trail",
+        "f1": "Up to {contacts} active contacts ({recipients} recipients/campaign)",
+        "f2": "Up to {seats} team seats with member invitations",
+        "f3": "Admin, Editor, and Viewer role permissions",
+        "f4": "Full activity log history & engagement analytics",
+        "f5": "Includes all Pro templates and campaign features"
+      }
+    },
+    "paymentBar": {
+      "title": "Payment methods & subscription terms",
+      "methodsLabel": "Accepted payment methods:",
+      "methodsValue": "Cards, Apple Pay, Google Pay, Alipay, WeChat Pay, and supported local payment options via Creem and Dodo Payments (PayPal is currently unavailable).",
+      "checkoutNote": "Checkout is handled securely by Creem and Dodo Payments — card numbers are never stored here. Discount codes can be verified directly inside the checkout dialog. Canceling auto-renewal keeps your plan active until period end and moves smoothly back to Free without losing data."
+    },
+    "twoBills": {
+      "title": "Two transparent bills: Workspace software + Your ESP",
+      "description": "Instead of inflating ESP transport costs as your contact list grows, Pixel EDM separates software workflow pricing from raw email delivery.",
+      "softwareTitle": "Bill 1 · Pixel EDM Workspace",
+      "softwareBody": "Covers contact consent tracking, 6 starter templates, variable preview, pre-send audience snapshot locking, compliance footers, and team roles. Fixed predictable pricing.",
+      "softwareNote": "Free $0 · Pro {proMonthly}/mo · Team {teamMonthly}/mo",
+      "espTitle": "Bill 2 · Your Own ESP Account",
+      "espBody": "Connect your own Alibaba Cloud DirectMail, Amazon SES, or SendGrid account. Every email dispatches through your verified domain at your provider's native rate.",
+      "espNote": "Zero transport markup · Isolated sender reputation · Daily safeguard caps only"
+    },
+    "comparison": {
+      "title": "Full plan comparison",
+      "description": "All quotas match the runtime limits enforced in workspace settings (delivery_plan_limits).",
+      "featureColumn": "Feature",
+      "unlimited": "Unlimited",
+      "notIncluded": "Not included",
+      "rows": {
+        "contacts": "Active contacts (non-archived)",
+        "contactsFree": "{count}",
+        "contactsPro": "{count}",
+        "contactsTeam": "{count}",
+        "customTemplates": "Custom templates",
+        "customTemplatesFree": "{count} (+ {starter} starter)",
+        "confirmedCampaigns": "Confirmed campaigns / month",
+        "confirmedCampaignsFree": "{count} / month",
+        "maxRecipients": "Max recipients per campaign",
+        "maxRecipientsFree": "{count}",
+        "maxRecipientsPro": "{count}",
+        "maxRecipientsTeam": "{count}",
+        "seats": "Workspace seats",
+        "seatsFree": "{count} (personal)",
+        "seatsPro": "{count} (personal)",
+        "seatsTeam": "Up to {count} (with invites)",
+        "roles": "Role permissions (Admin / Editor / Viewer)",
+        "rolesTeam": "Multi-role collaboration",
+        "analytics": "Open & click analytics",
+        "analyticsSupported": "Included",
+        "auditLogs": "Activity log retention",
+        "auditLogsPro": "{days} days",
+        "auditLogsTeam": "Full history",
+        "espSupport": "BYO ESP (DirectMail / Amazon SES / SendGrid)",
+        "espIncluded": "All 3 providers",
+        "dailySafeguard": "Platform daily safeguard cap (non-billing)",
+        "dailySafeguardFree": "{count} / day",
+        "dailySafeguardPro": "{count} / day",
+        "dailySafeguardTeam": "{count} / day"
+      }
+    },
+    "faq": {
+      "title": "Pricing & billing FAQ",
+      "items": {
+        "q1": {
+          "question": "What happens if I hit the 500-contact or 3-campaign limit on Free?",
+          "answer": "Your existing contacts and sent campaigns remain intact — nothing is deleted. New contact additions or campaign confirmations pause until you archive unused contacts or upgrade in Settings."
+        },
+        "q2": {
+          "question": "Why is a daily safeguard cap listed if pricing isn't send-volume based?",
+          "answer": "Pixel EDM never charges per email sent. The daily cap ({freeDaily} on Free, {proDaily} on Pro, {teamDaily} on Team) is purely a multi-tenant fairness and runaway-script safeguard."
+        },
+        "q3": {
+          "question": "How do Team roles work, and what happens if a workspace exceeds seats?",
+          "answer": "Team includes up to {teamSeats} active seats with Admin, Editor, and Viewer roles via invite links. If a workspace ever ends up above its seat limit after downgrading, existing members stay listed with read-only visibility rather than being removed automatically."
+        },
+        "q4": {
+          "question": "How do receipts, payment method updates, or cancellations work?",
+          "answer": "Your Creem or Dodo Payments receipt email includes a Manage Subscription link for updating payment methods or billing details. Workspace admins can also cancel auto-renewal anytime right from Settings → Plan & usage."
+        }
+      }
+    }
+  }
+}

@@ -2,11 +2,12 @@ import type { AppLocale, MessageNamespace } from "./config";
 
 export type MessagesMap = Record<MessageNamespace, Record<string, unknown>>;
 
-/** 按 locale 加载全部 16 个 namespace JSON。 */
+/** 按 locale 加载全部 17 个 namespace JSON。 */
 export async function loadMessages(locale: AppLocale): Promise<MessagesMap> {
   const [
     common,
     shell,
+    marketing,
     auth,
     dashboard,
     settings,
@@ -24,6 +25,7 @@ export async function loadMessages(locale: AppLocale): Promise<MessagesMap> {
   ] = await Promise.all([
     import(`../../messages/${locale}/common.json`).then((m) => m.default),
     import(`../../messages/${locale}/shell.json`).then((m) => m.default),
+    import(`../../messages/${locale}/marketing.json`).then((m) => m.default),
     import(`../../messages/${locale}/auth.json`).then((m) => m.default),
     import(`../../messages/${locale}/dashboard.json`).then((m) => m.default),
     import(`../../messages/${locale}/settings.json`).then((m) => m.default),
@@ -43,6 +45,7 @@ export async function loadMessages(locale: AppLocale): Promise<MessagesMap> {
   return {
     common,
     shell,
+    marketing,
     auth,
     dashboard,
     settings,

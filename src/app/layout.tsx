@@ -10,15 +10,35 @@ import "./globals.css";
 import { Providers } from "@/components/providers";
 import { ROOT_CLIENT_NAMESPACES } from "@/i18n/config";
 import { pickMessages } from "@/i18n/messages";
+import { safeSiteUrl } from "@/lib/supabase/config";
 
 export async function generateMetadata(): Promise<Metadata> {
-  const t = await getTranslations("shell");
+  const [locale, t] = await Promise.all([
+    getLocale(),
+    getTranslations("shell"),
+  ]);
+  const titleDefault = t("meta.titleDefault");
+  const description = t("meta.description");
+
   return {
+    metadataBase: new URL(safeSiteUrl()),
     title: {
-      default: t("meta.titleDefault"),
+      default: titleDefault,
       template: t("meta.titleTemplate"),
     },
-    description: t("meta.description"),
+    description,
+    openGraph: {
+      type: "website",
+      siteName: titleDefault,
+      locale: locale === "en" ? "en_US" : "zh_CN",
+      title: titleDefault,
+      description,
+    },
+    twitter: {
+      card: "summary",
+      title: titleDefault,
+      description,
+    },
   };
 }
 

@@ -1,0 +1,1216 @@
+/* 公开首页与定价页样式模块：严格复用全局 :root / .dark 语义色板与字体阶梯。 */
+
+.shell {
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  background: var(--background);
+  color: var(--foreground);
+}
+
+.header {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  /* 不透明底色，防止正文在滚动时从吸顶栏透出 */
+  background: var(--background);
+  border-bottom: 1px solid var(--border);
+}
+
+.headerInner {
+  width: 100%;
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 12px 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.headerLeft {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  min-width: 0;
+}
+
+.brandLink {
+  display: inline-flex;
+  align-items: center;
+  border-radius: 9px;
+  text-decoration: none;
+  color: var(--foreground);
+}
+
+.headerNav {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.navLink {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 6px 12px;
+  border-radius: 9px;
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--muted-foreground);
+  text-decoration: none;
+  transition:
+    color 150ms ease,
+    background-color 150ms ease;
+}
+
+.navLink:hover {
+  color: var(--foreground);
+  background: var(--muted);
+}
+
+.navLink[aria-current="page"] {
+  color: var(--foreground);
+  background: var(--accent);
+}
+
+.headerActions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.headerToggles {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.headerCtas {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.main {
+  flex: 1;
+}
+
+.container {
+  width: 100%;
+  max-width: 1180px;
+  margin: 0 auto;
+  padding-inline: 20px;
+}
+
+/* —— 1. 非对称 Hero —— */
+.heroSection {
+  padding: 48px 0 56px;
+  border-bottom: 1px solid var(--border);
+}
+
+.heroGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+  align-items: start;
+  gap: 40px;
+}
+
+.heroCopy {
+  padding-top: 8px;
+}
+
+.heroTitle {
+  margin: 0;
+  font-family: "Fraunces", "PingFang SC", serif;
+  font-weight: 600;
+  font-size: clamp(1.85rem, 3.1vw, 2.55rem);
+  line-height: 1.24;
+  letter-spacing: -0.015em;
+  color: var(--foreground);
+  text-wrap: balance;
+}
+
+.heroSubtitle {
+  margin: 18px 0 0;
+  max-width: 58ch;
+  font-size: 1rem;
+  line-height: 1.72;
+  color: var(--muted-foreground);
+  text-wrap: pretty;
+}
+
+.heroActions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin-top: 28px;
+}
+
+.heroTrust {
+  margin: 18px 0 0;
+  font-size: 0.8125rem;
+  line-height: 1.65;
+  color: var(--muted-foreground);
+  font-variant-numeric: tabular-nums;
+}
+
+/* 右侧单层「发前核对单」预览卡（严禁卡片套卡片） */
+.checklistCard {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  overflow: hidden;
+}
+
+.checklistHeader {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 16px 20px;
+  background: var(--muted);
+  border-bottom: 1px solid var(--border);
+}
+
+.checklistTitleGroup {
+  min-width: 0;
+  display: grid;
+  gap: 4px;
+}
+
+.checklistCampaign {
+  margin: 0;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  color: var(--foreground);
+}
+
+.checklistBadges {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.checklistSection {
+  padding: 16px 20px;
+}
+
+.checklistSection + .checklistSection {
+  border-top: 1px solid var(--border);
+}
+
+.checklistSectionHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.checklistSectionTitle {
+  margin: 0;
+  font-family: var(--font-sans);
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--foreground);
+}
+
+.checklistHint {
+  margin: 0 0 10px;
+  font-size: 0.75rem;
+  color: var(--muted-foreground);
+}
+
+.providerTabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 12px;
+}
+
+.providerTab {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 11px;
+  border-radius: 9px;
+  border: 1px solid var(--border);
+  background: var(--background);
+  color: var(--muted-foreground);
+  font-size: 0.75rem;
+  font-weight: 500;
+  transition:
+    background-color 150ms ease,
+    border-color 150ms ease,
+    color 150ms ease;
+}
+
+.providerTab:hover {
+  color: var(--foreground);
+  background: var(--accent);
+}
+
+.providerTab[aria-selected="true"] {
+  border-color: var(--primary);
+  background: var(--primary);
+  color: var(--primary-foreground);
+}
+
+.kvList {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+}
+
+.kvRow {
+  display: grid;
+  grid-template-columns: 5.75rem minmax(0, 1fr);
+  align-items: baseline;
+  gap: 10px;
+  font-size: 0.8125rem;
+  line-height: 1.5;
+}
+
+.kvTerm {
+  margin: 0;
+  color: var(--muted-foreground);
+}
+
+.kvDesc {
+  margin: 0;
+  color: var(--foreground);
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+.monoValue {
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+}
+
+.audienceStats {
+  display: grid;
+  gap: 8px;
+}
+
+.audienceRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 0.8125rem;
+}
+
+.audienceNumber {
+  font-family: "Fraunces", "PingFang SC", serif;
+  font-size: 1.125rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--foreground);
+}
+
+.checklistLines {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.8125rem;
+  line-height: 1.6;
+  color: var(--muted-foreground);
+}
+
+.checklistLines li {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.checklistLines svg {
+  flex-shrink: 0;
+  margin-top: 3px;
+  color: var(--green);
+}
+
+/* —— 通用区段排版 —— */
+.section {
+  padding: 56px 0;
+}
+
+.sectionBorder {
+  border-top: 1px solid var(--border);
+}
+
+.sectionHeader {
+  max-width: 68ch;
+  margin-bottom: 28px;
+}
+
+.sectionTitle {
+  margin: 0;
+  font-family: "Fraunces", "PingFang SC", serif;
+  font-size: clamp(1.375rem, 2.2vw, 1.75rem);
+  font-weight: 600;
+  line-height: 1.35;
+  color: var(--foreground);
+}
+
+.sectionDescription {
+  margin: 10px 0 0;
+  font-size: 0.9375rem;
+  line-height: 1.7;
+  color: var(--muted-foreground);
+  text-wrap: pretty;
+}
+
+.sectionHeaderSplit {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px 24px;
+  margin-bottom: 28px;
+}
+
+.sectionHeaderSplit .sectionHeader {
+  margin-bottom: 0;
+}
+
+/* —— 2. 编辑感细线能力行（Hairline Ledger，禁用三卡网格） —— */
+.ledger {
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+}
+
+.ledgerRow {
+  display: grid;
+  grid-template-columns: 3.5rem minmax(0, 1.05fr) minmax(0, 1.35fr);
+  align-items: start;
+  gap: 16px 24px;
+  padding: 24px 0;
+}
+
+.ledgerRow + .ledgerRow {
+  border-top: 1px solid var(--border);
+}
+
+.ledgerIndex {
+  font-family: "Fraunces", serif;
+  font-size: 1.125rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--muted-foreground);
+  line-height: 1.4;
+}
+
+.ledgerTitle {
+  margin: 0;
+  font-family: "Fraunces", "PingFang SC", serif;
+  font-size: 1.125rem;
+  font-weight: 600;
+  line-height: 1.45;
+  color: var(--foreground);
+}
+
+.ledgerBody {
+  display: grid;
+  gap: 8px;
+}
+
+.ledgerSummary {
+  margin: 0;
+  font-size: 0.9375rem;
+  line-height: 1.65;
+  color: var(--foreground);
+}
+
+.ledgerDetail {
+  margin: 0;
+  font-size: 0.8125rem;
+  line-height: 1.6;
+  color: var(--muted-foreground);
+}
+
+/* —— 3. 6 套电商模板交互画廊（单层双栏面板，无卡片套卡片） —— */
+.galleryFrame {
+  display: grid;
+  grid-template-columns: 300px minmax(0, 1fr);
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  overflow: hidden;
+}
+
+.galleryList {
+  display: flex;
+  flex-direction: column;
+  background: var(--muted);
+  border-right: 1px solid var(--border);
+  padding: 10px;
+  gap: 4px;
+}
+
+.galleryTab {
+  width: 100%;
+  display: grid;
+  gap: 2px;
+  text-align: left;
+  padding: 11px 12px;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--foreground);
+  transition:
+    background-color 150ms ease,
+    border-color 150ms ease;
+}
+
+.galleryTab:hover {
+  background: color-mix(in oklab, var(--card) 75%, transparent);
+}
+
+.galleryTab[aria-selected="true"] {
+  background: var(--card);
+  border-color: var(--border);
+}
+
+.galleryTabTitle {
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--foreground);
+}
+
+.galleryTabMeta {
+  font-size: 0.75rem;
+  color: var(--muted-foreground);
+}
+
+.galleryPreview {
+  min-width: 0;
+  padding: 20px 24px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.galleryTopBar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--border);
+}
+
+.galleryUseCase {
+  margin: 0;
+  font-size: 0.8125rem;
+  line-height: 1.55;
+  color: var(--muted-foreground);
+}
+
+.modeToggle {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--muted);
+  gap: 2px;
+}
+
+.modeButton {
+  padding: 5px 11px;
+  border-radius: 7px;
+  border: 0;
+  background: transparent;
+  color: var(--muted-foreground);
+  font-size: 0.75rem;
+  font-weight: 500;
+}
+
+.modeButton[aria-pressed="true"] {
+  background: var(--card);
+  color: var(--foreground);
+}
+
+.mailCanvas {
+  border-top: 1px solid var(--border);
+  padding-top: 16px;
+}
+
+.mailLabel {
+  margin: 0 0 4px;
+  font-size: 0.75rem;
+  color: var(--muted-foreground);
+}
+
+.mailSubject {
+  margin: 0;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  line-height: 1.5;
+  color: var(--foreground);
+}
+
+.mailBody {
+  margin: 0;
+  white-space: pre-wrap;
+  word-break: break-word;
+  font-family: var(--font-mono);
+  font-size: 0.8125rem;
+  line-height: 1.72;
+  color: var(--foreground);
+}
+
+/* —— 4. 三步上手流程 —— */
+.stepsGrid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+}
+
+.stepItem {
+  padding: 24px 20px 24px 0;
+}
+
+.stepItem + .stepItem {
+  border-left: 1px solid var(--border);
+  padding-left: 24px;
+}
+
+.stepLabel {
+  margin: 0 0 8px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--muted-foreground);
+  font-variant-numeric: tabular-nums;
+}
+
+.stepTitle {
+  margin: 0 0 8px;
+  font-family: "Fraunces", "PingFang SC", serif;
+  font-size: 1.0625rem;
+  font-weight: 600;
+  line-height: 1.45;
+  color: var(--foreground);
+}
+
+.stepBody {
+  margin: 0;
+  font-size: 0.875rem;
+  line-height: 1.7;
+  color: var(--muted-foreground);
+}
+
+/* —— 5. 定价锚点 / 定价卡 —— */
+.plansGrid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+  align-items: stretch;
+}
+
+.planCard {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 22px;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+}
+
+.planCardRecommended {
+  border-color: var(--primary);
+}
+
+.planHead {
+  display: grid;
+  gap: 8px;
+}
+
+.planNameLine {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.planName {
+  margin: 0;
+  font-family: "Fraunces", "PingFang SC", serif;
+  font-size: 1.25rem;
+  font-weight: 600;
+  color: var(--foreground);
+}
+
+.planSummary {
+  margin: 0;
+  font-size: 0.8125rem;
+  line-height: 1.6;
+  color: var(--muted-foreground);
+  min-height: 2.6em;
+}
+
+.planPriceBlock {
+  padding-top: 14px;
+  border-top: 1px solid var(--border);
+}
+
+.planPriceRow {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+}
+
+.planPriceAmount {
+  font-family: "Fraunces", serif;
+  font-size: 2rem;
+  font-weight: 600;
+  line-height: 1.15;
+  font-variant-numeric: tabular-nums;
+  color: var(--foreground);
+}
+
+.planPriceSuffix {
+  font-size: 0.875rem;
+  color: var(--muted-foreground);
+}
+
+.planPriceNote {
+  margin: 6px 0 0;
+  font-size: 0.75rem;
+  line-height: 1.5;
+  color: var(--muted-foreground);
+  font-variant-numeric: tabular-nums;
+}
+
+.planFeatureList {
+  display: grid;
+  gap: 10px;
+  margin: 16px 0 0;
+  padding: 16px 0 0;
+  border-top: 1px solid var(--border);
+  list-style: none;
+  font-size: 0.875rem;
+  line-height: 1.55;
+  color: var(--foreground);
+  font-variant-numeric: tabular-nums;
+}
+
+.planFeatureList li {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.planFeatureList svg {
+  flex-shrink: 0;
+  margin-top: 3px;
+  color: var(--green);
+}
+
+.planFeatureExcluded {
+  color: var(--muted-foreground);
+}
+
+.planFeatureExcluded svg {
+  color: var(--muted-foreground);
+}
+
+/* —— 定价页月付/年付切换、支付说明、两笔账、对比表 —— */
+.pricingHero {
+  padding: 48px 0 36px;
+}
+
+.pricingHeroTop {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 20px 28px;
+}
+
+.pricingTitle {
+  margin: 0;
+  font-family: "Fraunces", "PingFang SC", serif;
+  font-size: clamp(1.75rem, 2.8vw, 2.25rem);
+  font-weight: 600;
+  line-height: 1.28;
+  color: var(--foreground);
+}
+
+.pricingLead {
+  margin: 12px 0 0;
+  max-width: 64ch;
+  font-size: 0.9375rem;
+  line-height: 1.7;
+  color: var(--muted-foreground);
+}
+
+.intervalSwitch {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px;
+  border-radius: 11px;
+  border: 1px solid var(--border);
+  background: var(--card);
+  gap: 4px;
+}
+
+.intervalButton {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 14px;
+  border-radius: 8px;
+  border: 0;
+  background: transparent;
+  color: var(--muted-foreground);
+  font-size: 0.875rem;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+
+.intervalButton[aria-pressed="true"] {
+  background: var(--primary);
+  color: var(--primary-foreground);
+}
+
+.intervalSaveBadge {
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 7px;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  background: var(--success-tint);
+  color: var(--green);
+  border: 1px solid var(--success-border);
+}
+
+.intervalButton[aria-pressed="true"] .intervalSaveBadge {
+  background: color-mix(in oklab, var(--primary-foreground) 18%, transparent);
+  color: var(--primary-foreground);
+  border-color: transparent;
+}
+
+.paymentBar {
+  margin-top: 24px;
+  padding: 18px 20px;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  display: grid;
+  gap: 6px;
+}
+
+.paymentTitle {
+  margin: 0;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--foreground);
+}
+
+.paymentText {
+  margin: 0;
+  font-size: 0.8125rem;
+  line-height: 1.65;
+  color: var(--muted-foreground);
+}
+
+.twoBillsGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.twoBillPanel {
+  padding: 22px;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  display: grid;
+  gap: 10px;
+  align-content: start;
+}
+
+.twoBillTitle {
+  margin: 0;
+  font-family: "Fraunces", "PingFang SC", serif;
+  font-size: 1.125rem;
+  font-weight: 600;
+  color: var(--foreground);
+}
+
+.twoBillBody {
+  margin: 0;
+  font-size: 0.875rem;
+  line-height: 1.7;
+  color: var(--muted-foreground);
+}
+
+.twoBillNote {
+  margin: 4px 0 0;
+  padding-top: 10px;
+  border-top: 1px solid var(--border);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  color: var(--foreground);
+}
+
+.tableWrap {
+  width: 100%;
+  max-width: 100%;
+  overflow-x: auto;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: var(--card);
+}
+
+.compareTable {
+  width: 100%;
+  min-width: 640px;
+  border-collapse: collapse;
+  text-align: left;
+  font-size: 0.875rem;
+}
+
+.compareTable th,
+.compareTable td {
+  padding: 13px 16px;
+  border-bottom: 1px solid var(--border);
+  vertical-align: top;
+  font-variant-numeric: tabular-nums;
+}
+
+.compareTable thead th {
+  background: var(--muted);
+  font-family: "Fraunces", "PingFang SC", serif;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  color: var(--foreground);
+}
+
+.compareTable tbody tr:last-child th,
+.compareTable tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.compareTable tbody th {
+  font-weight: 500;
+  color: var(--foreground);
+  width: 34%;
+}
+
+.compareTable tbody td {
+  color: var(--muted-foreground);
+  width: 22%;
+}
+
+.compareHighlight {
+  color: var(--foreground) !important;
+  font-weight: 500;
+}
+
+/* —— 6. 折叠 FAQ —— */
+.faqList {
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+}
+
+.faqItem + .faqItem {
+  border-top: 1px solid var(--border);
+}
+
+.faqSummary {
+  list-style: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 18px 4px;
+  cursor: pointer;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  line-height: 1.5;
+  color: var(--foreground);
+}
+
+.faqSummary::-webkit-details-marker {
+  display: none;
+}
+
+.faqChevron {
+  flex-shrink: 0;
+  color: var(--muted-foreground);
+  transition: transform 160ms ease;
+}
+
+.faqItem[open] .faqChevron {
+  transform: rotate(180deg);
+}
+
+.faqAnswer {
+  margin: 0;
+  padding: 0 4px 18px;
+  max-width: 72ch;
+  font-size: 0.875rem;
+  line-height: 1.72;
+  color: var(--muted-foreground);
+}
+
+/* —— 底部收口 CTA —— */
+.closingCard {
+  padding: 32px 28px;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px 28px;
+}
+
+.closingCopy {
+  max-width: 58ch;
+}
+
+.closingTitle {
+  margin: 0;
+  font-family: "Fraunces", "PingFang SC", serif;
+  font-size: clamp(1.375rem, 2.2vw, 1.625rem);
+  font-weight: 600;
+  line-height: 1.35;
+  color: var(--foreground);
+}
+
+.closingDescription {
+  margin: 8px 0 0;
+  font-size: 0.9375rem;
+  line-height: 1.68;
+  color: var(--muted-foreground);
+}
+
+.closingActions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+/* —— 页脚 —— */
+.footer {
+  border-top: 1px solid var(--border);
+  padding: 24px 0 32px;
+  background: var(--background);
+}
+
+.footerInner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 24px;
+}
+
+.footerTagline {
+  margin: 0;
+  font-size: 0.8125rem;
+  color: var(--muted-foreground);
+}
+
+.footerNav {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 18px;
+}
+
+.footerLink {
+  display: inline-flex;
+  align-items: center;
+  font-size: 0.8125rem;
+  color: var(--muted-foreground);
+  text-decoration: none;
+}
+
+.footerLink:hover {
+  color: var(--foreground);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+/* —— 响应式收敛 —— */
+@media (max-width: 960px) {
+  .heroGrid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 28px;
+  }
+
+  .ledgerRow {
+    grid-template-columns: 3rem minmax(0, 1fr);
+  }
+
+  .ledgerBody {
+    grid-column: 2;
+  }
+
+  .galleryFrame {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .galleryList {
+    flex-direction: row;
+    overflow-x: auto;
+    border-right: 0;
+    border-bottom: 1px solid var(--border);
+    padding: 10px 12px;
+  }
+
+  .galleryTab {
+    width: auto;
+    min-width: 152px;
+    flex-shrink: 0;
+  }
+
+  .stepsGrid,
+  .plansGrid,
+  .twoBillsGrid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .stepItem {
+    padding: 20px 0;
+  }
+
+  .stepItem + .stepItem {
+    border-left: 0;
+    border-top: 1px solid var(--border);
+    padding-left: 0;
+  }
+}
+
+@media (max-width: 640px), (pointer: coarse) {
+  .navLink,
+  .footerLink,
+  .providerTab,
+  .modeButton,
+  .intervalButton,
+  .galleryTab,
+  .faqSummary {
+    min-height: 44px;
+    min-width: 44px;
+  }
+}
+
+@media (max-width: 640px) {
+  .headerInner {
+    padding: 10px 16px;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+  }
+
+  .headerLeft {
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .headerActions {
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .headerCtas {
+    margin-left: auto;
+    flex-wrap: wrap;
+  }
+
+  .container {
+    padding-inline: 16px;
+  }
+
+  .heroSection {
+    padding: 32px 0 40px;
+  }
+
+  .section {
+    padding: 40px 0;
+  }
+
+  .pricingHero {
+    padding: 32px 0 28px;
+  }
+
+  .closingCard {
+    padding: 24px 18px;
+  }
+
+  .kvRow {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2px;
+  }
+
+  .ledgerRow {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+  }
+
+  .ledgerBody {
+    grid-column: 1;
+  }
+
+  .galleryPreview {
+    padding: 16px;
+  }
+
+  .galleryTopBar {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
+
+@media (max-width: 360px) {
+  .headerInner,
+  .container {
+    padding-inline: 12px;
+  }
+
+  .headerLeft {
+    gap: 8px;
+  }
+
+  .navLink {
+    padding-inline: 8px;
+    font-size: 0.8125rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .navLink,
+  .providerTab,
+  .galleryTab,
+  .faqChevron {
+    transition: none;
+  }
+}

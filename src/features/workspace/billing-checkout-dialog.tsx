@@ -7,7 +7,11 @@ import type { EdmBilledPlan } from "@/lib/billing/metadata";
 import { normalizeCheckoutDiscountCode } from "@/lib/billing/discount-code";
 import { getAppErrorCode, type AppErrorParams } from "@/lib/errors";
 import { useErrorMessage } from "@/i18n/use-resolvers";
-import { EDM_PLAN_PRICING, formatUsd } from "@/lib/billing/edm-plan-catalog";
+import {
+  EDM_PLAN_CATALOG,
+  EDM_PLAN_PRICING,
+  formatUsd,
+} from "@/lib/billing/edm-plan-catalog";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -65,10 +69,19 @@ export function BillingCheckoutDialog({
     interval === "yearly"
       ? t("checkout.cycleYearly")
       : t("checkout.cycleMonthly");
+  const planSpec = EDM_PLAN_CATALOG[checkoutPlan];
   const checkoutDescription =
     checkoutPlan === "team"
-      ? t("checkout.descriptionTeam", { cycle: cycleLabel })
-      : t("checkout.descriptionPro", { cycle: cycleLabel });
+      ? t("checkout.descriptionTeam", {
+          cycle: cycleLabel,
+          contacts: planSpec.maxBillableContacts.toLocaleString("en-US"),
+          seats: planSpec.maxActiveMembers,
+        })
+      : t("checkout.descriptionPro", {
+          cycle: cycleLabel,
+          contacts: planSpec.maxBillableContacts.toLocaleString("en-US"),
+          logDays: planSpec.activityLogRetentionDays ?? 7,
+        });
   const draftNeedsVerify =
     discountOpen &&
     draft.trim().length > 0 &&

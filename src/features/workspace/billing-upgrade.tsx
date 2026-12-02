@@ -1,9 +1,11 @@
 "use client";
 import { Notice } from "@/components/ui/notice";
 
+import Link from "next/link";
 import { useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import type { EdmBilledPlan } from "@/lib/billing/metadata";
+import { EDM_PLAN_CATALOG, formatUsd } from "@/lib/billing/edm-plan-catalog";
 import { Button } from "@/components/ui/button";
 import type { WorkspaceDeliveryPlan } from "./delivery-plan";
 import type { WorkspaceBillingStatus } from "./billing";
@@ -244,6 +246,49 @@ export function BillingUpgrade({
       )}
       {deliveryPlan.plan === "free" && !canUpgrade && (
         <p className="hint mt-2 mb-0">{t("adminOnlyUpgrade")}</p>
+      )}
+      {deliveryPlan.plan !== "team" && (
+        <p className="plan-meta mb-0">
+          {deliveryPlan.plan === "free"
+            ? t("planSummaryPair", {
+                proPrice: formatUsd(EDM_PLAN_CATALOG.pro.monthlyUsd),
+                proContacts: formatNumber(
+                  EDM_PLAN_CATALOG.pro.maxBillableContacts,
+                  locale,
+                ),
+                proLogDays: EDM_PLAN_CATALOG.pro.activityLogRetentionDays ?? 7,
+                teamPrice: formatUsd(EDM_PLAN_CATALOG.team.monthlyUsd),
+                teamContacts: formatNumber(
+                  EDM_PLAN_CATALOG.team.maxBillableContacts,
+                  locale,
+                ),
+                teamSeats: EDM_PLAN_CATALOG.team.maxActiveMembers,
+              })
+            : t("planSummaryTeamOnly", {
+                teamPrice: formatUsd(EDM_PLAN_CATALOG.team.monthlyUsd),
+                teamContacts: formatNumber(
+                  EDM_PLAN_CATALOG.team.maxBillableContacts,
+                  locale,
+                ),
+                teamSeats: EDM_PLAN_CATALOG.team.maxActiveMembers,
+              })}{" "}
+          <Link
+            href="/pricing"
+            className="underline underline-offset-2 hover:text-foreground"
+          >
+            {t("comparePlansLink")}
+          </Link>
+        </p>
+      )}
+      {deliveryPlan.plan === "team" && (
+        <p className="plan-meta mb-0">
+          <Link
+            href="/pricing"
+            className="underline underline-offset-2 hover:text-foreground"
+          >
+            {t("comparePlansLink")}
+          </Link>
+        </p>
       )}
       {(canBuyPro || canBuyTeam) && (
         <div className="mt-3 flex flex-wrap gap-2">

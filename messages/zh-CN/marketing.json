@@ -1,0 +1,365 @@
+{
+  "meta": {
+    "homeTitle": "卖家邮局 · 自有发信通道的独立站与外贸邮件营销工作台",
+    "homeDescription": "用你自己的阿里云 DirectMail、Amazon SES 或 SendGrid 账号直连发信。从授权名单导入、6 套电商模板预览到发前受众快照锁定，不按发信量加价。",
+    "pricingTitle": "套餐定价",
+    "pricingDescription": "查看卖家邮局 Free、Pro 与 Team 套餐定价。按有效客户与团队协作成长，自有 ESP 发信通道零加价。"
+  },
+  "nav": {
+    "ariaLabel": "公开页面导航",
+    "home": "首页",
+    "pricing": "定价",
+    "signIn": "登录",
+    "register": "免费开始",
+    "goToDashboard": "进入工作台"
+  },
+  "footer": {
+    "ariaLabel": "页脚导航",
+    "tagline": "卖家邮局 · 自有通道、清楚定价、每次发送都心里有数",
+    "home": "首页",
+    "pricing": "套餐定价",
+    "signIn": "登录账号",
+    "register": "免费注册",
+    "goToDashboard": "进入工作台"
+  },
+  "hero": {
+    "headline": "连接你的发信通道，让每一封客户邮件都发得踏实。",
+    "subtitle": "卖家邮局为独立站与外贸店铺而建：直连你自己的阿里云 DirectMail、Amazon SES 或 SendGrid 账号，发前核对授权名单、退订页脚与发件人信息，锁定快照再由管理员确认投递。",
+    "primaryCta": "免费开始使用",
+    "secondaryCta": "查看套餐定价",
+    "signedInCta": "进入工作台",
+    "trustLine": "免费版即含 {contacts} 位有效客户 · {templates} 套可编辑电商模板 · 接入自有 ESP 零加价",
+    "checklist": {
+      "sampleBadge": "示例预览",
+      "campaignName": "秋季上新 · 老客户首单回馈",
+      "statusLocked": "已锁定，待确认发送",
+      "channelHeading": "1. 发件通道与域名验证",
+      "channelHint": "点击切换预览不同自有 ESP 通道配置",
+      "channelVerified": "通道已验证",
+      "fromLabel": "发件人",
+      "dnsLabel": "域名与鉴权",
+      "receiptLabel": "回执方式",
+      "audienceHeading": "2. 授权名单与自动抑制",
+      "audienceEligibleLabel": "本次可发送（已订阅）",
+      "audienceEligibleCount": "{count} 人",
+      "audienceExcludedLabel": "系统自动排除",
+      "audienceExcludedSummary": "共 {total} 人不参与投递：未确认授权 {unconfirmed} · 已退订 {unsubscribed} · 退信抑制 {suppressed}",
+      "complianceHeading": "3. 合规页脚与发前锁定",
+      "complianceFooterNote": "自动追加店铺实体地址与一键退订链接（支持中英文与双语收件人识别）。",
+      "complianceSnapshotNote": "发前锁定收件人与正文快照，必须由管理员显式确认后才开始队列投递。",
+      "providers": {
+        "aliyun_directmail": {
+          "label": "阿里云 DirectMail",
+          "region": "新加坡（ap-southeast-1）",
+          "fromAlias": "晨雾手作 · 客服台",
+          "fromEmail": "hello@morningmist.shop",
+          "dns": "SPF · DKIM · DMARC 已通过验证",
+          "receipt": "EventBridge HTTP 投递回执"
+        },
+        "amazon_ses": {
+          "label": "Amazon SES",
+          "region": "美东（us-east-1）",
+          "fromAlias": "晨雾手作 · 客服台",
+          "fromEmail": "hello@morningmist.shop",
+          "dns": "Easy DKIM · MAIL FROM 域已验证",
+          "receipt": "Amazon SNS 主题回执（自动握手）"
+        },
+        "sendgrid": {
+          "label": "SendGrid",
+          "region": "全球节点（api.sendgrid.com）",
+          "fromAlias": "晨雾手作 · 客服台",
+          "fromEmail": "hello@morningmist.shop",
+          "dns": "Domain Authentication 已通过",
+          "receipt": "Signed Event Webhook 验签回执"
+        }
+      }
+    }
+  },
+  "capabilities": {
+    "title": "为真实发货与持续沟通设计的三项原则",
+    "description": "不靠黑盒共享通道，也不按发信量层层加价。把域名信誉、客户授权与每次投递的确定性交还给你的团队。",
+    "items": {
+      "esp": {
+        "index": "01",
+        "title": "自有 ESP 直连，不收发信加价",
+        "summary": "原生支持阿里云 DirectMail、Amazon SES 与 SendGrid。凭据加密保存在工作区内，通道费用直接由服务商按原价结算。",
+        "detail": "独立域名信誉 · 支持自定义速率与区域 · 凭据加密存储"
+      },
+      "consent": {
+        "index": "02",
+        "title": "明确授权才可投递，退订自动全局生效",
+        "summary": "CSV 导入与手动录入严格区分已订阅与未确认状态。任何收件人点击一键退订或触发退信投诉，后续活动立即自动排除。",
+        "detail": "订阅状态分流 · 物理实体地址校验 · 退订令牌签名防伪"
+      },
+      "snapshot": {
+        "index": "03",
+        "title": "先核对再锁定，每封邮件有回执可查",
+        "summary": "发送前用真实样本预览 From 头、主题变量与系统页脚；锁定活动名单后才允许投递，并实时同步接收、投递、打开与点击状态。",
+        "detail": "受众快照防误发 · 管理员二次确认 · 投递与事件审计"
+      }
+    }
+  },
+  "templates": {
+    "title": "开箱即用的 6 套电商核心场景模板",
+    "description": "每个新建工作区默认预置 6 套纯文本电商模板（不占用自定义模板额度），支持客户姓名、店铺名称、商品与优惠码等动态变量及系统合规页脚。",
+    "sampleBadge": "示例预览 · 真实发件组件渲染",
+    "tabsAriaLabel": "选择电商邮件模板场景",
+    "modeAriaLabel": "切换预览内容形态",
+    "modeRendered": "变量填充效果",
+    "modeRaw": "原始模板变量",
+    "subjectLabel": "邮件主题",
+    "bodyLabel": "纯文本正文",
+    "sampleStoreName": "晨雾手作工坊",
+    "sampleMailingAddress": "上海市徐汇区武康路 188 号 402 室",
+    "sampleSenderAlias": "晨雾手作 · 客服台",
+    "sampleSenderAddress": "hello@morningmist.shop",
+    "sampleVariables": {
+      "name": "林敏",
+      "email": "linmin@example.shop",
+      "store_name": "晨雾手作工坊",
+      "sender_name": "林店主 · 晨雾手作",
+      "discount": "AUTUMN15",
+      "product": "手工植鞣帆布托特包",
+      "order_number": "#MW-2048"
+    },
+    "items": {
+      "welcome": {
+        "label": "欢迎新客户",
+        "category": "欢迎系列",
+        "useCase": "首单注册或首次订阅后建立品牌温度，附带首单礼遇代码。"
+      },
+      "abandoned_cart": {
+        "label": "弃购挽回",
+        "category": "弃购挽回",
+        "useCase": "温和提醒购物车尚未结算的顾客，避免打扰感。"
+      },
+      "promotion": {
+        "label": "促销活动",
+        "category": "促销活动",
+        "useCase": "节假日或换季清仓通知，信息紧凑直观，适合高频复购客群。"
+      },
+      "shipping": {
+        "label": "物流通知",
+        "category": "物流通知",
+        "useCase": "跨境包裹发出后同步订单号与预计时效，降低客服询单压力。"
+      },
+      "winback": {
+        "label": "复购唤醒",
+        "category": "复购唤醒",
+        "useCase": "面向 60 天以上未下单的老客发送近况问候与回归礼遇。"
+      },
+      "review_request": {
+        "label": "评价邀请",
+        "category": "评价邀请",
+        "useCase": "签收后邀请真实使用反馈，积累店铺口碑与产品改进线索。"
+      }
+    }
+  },
+  "workflow": {
+    "title": "从配置通道到稳妥发出，只需三步",
+    "description": "把前置合规检查放到工作台流程里，不让「配置错了才发现」发生在发送之后。",
+    "steps": {
+      "s1": {
+        "step": "第 1 步",
+        "title": "连接你的发信通道与实体地址",
+        "body": "保存店铺名称与页脚真实联系地址，接入你的阿里云 DirectMail、Amazon SES 或 SendGrid 密钥，向管理员邮箱发一封测试邮件确认通畅。"
+      },
+      "s2": {
+        "step": "第 2 步",
+        "title": "导入授权名单并选用模板",
+        "body": "通过 CSV 或手动添加整理客户并打上标签，仅保留已明确订阅的收件人；在 6 套预置模板或自定义模板中填写变量预览实际效果。"
+      },
+      "s3": {
+        "step": "第 3 步",
+        "title": "核对受众快照，确认后投递",
+        "body": "在活动草稿里核对目标收件人数与自动排除名单，点击锁定受众快照并由管理员确认发送，随后在详情与操作日志中跟踪回执。"
+      }
+    }
+  },
+  "pricingAnchor": {
+    "title": "随着店铺名单增长再升级，不按发送封数计费",
+    "description": "无论选择哪个档位，都直连你自己的发信通道。从免费起步到 20 人团队协作，价格一目了然。",
+    "viewDetailsLink": "查看完整权益对比与年付详情",
+    "perMonth": "/ 月",
+    "freePrice": "$0",
+    "plans": {
+      "free": {
+        "name": "免费版",
+        "summary": "适合刚起步验证域名通道与小规模联络的个人店主。",
+        "line1": "最多 {contacts} 位有效客户",
+        "line2": "{customTemplates} 个自定义模板（另含 {starterTemplates} 套预置模板）",
+        "line3": "每月可确认 {campaigns} 场发信活动",
+        "line4": "单人使用，自有 ESP 通道零加价",
+        "cta": "免费注册使用"
+      },
+      "pro": {
+        "name": "专业版",
+        "badge": "推荐",
+        "summary": "适合稳定出单的独立站与个人运营，解锁完整统计与无限模板。",
+        "line1": "最多 {contacts} 位有效客户",
+        "line2": "自定义模板与每月确认活动不限",
+        "line3": "支持邮件打开 / 点击行为统计与 {logDays} 日操作日志",
+        "line4": "单人使用（年付可省 {savingsPercent}%）",
+        "cta": "注册并升级专业版"
+      },
+      "team": {
+        "name": "团队版",
+        "summary": "适合多运营协同、角色分工与完整合规审计的品牌团队。",
+        "line1": "最多 {contacts} 位有效客户",
+        "line2": "最多 {seats} 个团队席位，支持邀请成员",
+        "line3": "管理员 / 运营 / 查看者三档精细角色权限",
+        "line4": "完整历史操作日志与打开 / 点击统计",
+        "cta": "注册并选用团队版"
+      }
+    }
+  },
+  "homeFaq": {
+    "title": "常见疑问",
+    "description": "关于发信通道、计费方式与发件合规的直接回答。",
+    "items": {
+      "q1": {
+        "question": "软件订阅费用包含 ESP 发信通道费用吗？",
+        "answer": "不包含，也不收任何加价。你在卖家邮局支付的是工作台软件订阅；实际的邮件投递通过你自己的阿里云 DirectMail、Amazon SES 或 SendGrid 账号发出，通道费用按服务商官方账单直接结算，因此发信量越大综合成本越可控。"
+      },
+      "q2": {
+        "question": "为什么不直接内置共享代发，而要连我自己的账号？",
+        "answer": "共用代发池一旦有其他商户群发垃圾邮件，就会拖累你的域名进入垃圾箱。使用你自己的发信域与账号，SPF、DKIM 与 DMARC 信誉完全归属于你的品牌，送达率也由你自己掌握。"
+      },
+      "q3": {
+        "question": "为什么发送前还要求填写店铺真实实体地址？",
+        "answer": "欧美主流反垃圾规范（如 CAN-SPAM）与各大邮箱服务商均要求商业邮件包含有效的发件人实体邮寄地址和一键退订链接。卖家邮局会在发送前协助检查占位文本，确保页脚自动附带合规信息。"
+      },
+      "q4": {
+        "question": "客户列表里的「未确认」和「已退订」客户会误发吗？",
+        "answer": "不会。系统在生成活动受众预览与锁定发送快照时，只会纳入处于已订阅且未被抑制的客户；未确认、已退订与发生过硬退信/投诉的邮箱会被自动隔离，无法进入投递队列。"
+      }
+    }
+  },
+  "closingCta": {
+    "title": "先用免费版把第一封客户邮件发对",
+    "description": "创建个人工作区只要一分钟：测试好你的自有通道、导入首批订阅客户，随时按业务规模再决定是否升级。",
+    "primaryCta": "免费开始使用",
+    "secondaryCta": "查看完整定价",
+    "signedInCta": "返回工作台"
+  },
+  "pricing": {
+    "title": "简单透明的订阅定价",
+    "description": "套餐按有效客户上限、团队协作席位与统计审计能力划分。无论哪一档，都直接连接你的自有 ESP 通道，不按发信量加价。",
+    "billingAriaLabel": "选择计费周期",
+    "monthlyOption": "按月计费",
+    "yearlyOption": "按年计费",
+    "yearlySaveBadge": "省 {percent}%",
+    "perMonthSuffix": "/ 月",
+    "perYearNote": "按年支付 {yearlyPrice}/年（比月付省 {savings}）",
+    "freePeriodNote": "永久免费档，无需绑定银行卡",
+    "monthlyPeriodNote": "按月自动续费，可随时取消",
+    "recommendedBadge": "推荐",
+    "ctaSignedIn": "进入工作台管理订阅",
+    "ctaFree": "免费注册开始",
+    "ctaPaid": "注册后在设置中升级",
+    "tiers": {
+      "free": {
+        "name": "免费版",
+        "tagline": "验证域名通道与小规模日常发信",
+        "f1": "最多 {contacts} 位有效客户（未归档）",
+        "f2": "最多 {customTemplates} 个自定义模板 + {starterTemplates} 套预置模板",
+        "f3": "每月最多确认 {campaigns} 场活动（单活动上限 {recipients} 人）",
+        "f4": "单人使用，支持 CSV 导入与导出",
+        "f5": "不支持打开/点击统计与操作日志"
+      },
+      "pro": {
+        "name": "专业版",
+        "tagline": "个人运营与成熟独立站主力方案",
+        "f1": "最多 {contacts} 位有效客户（单活动上限 {recipients} 人）",
+        "f2": "自定义模板与每月确认活动不限数量",
+        "f3": "支持打开 / 点击行为统计",
+        "f4": "近 {logDays} 日工作区操作日志",
+        "f5": "单人使用（不含团队成员邀请）"
+      },
+      "team": {
+        "name": "团队版",
+        "tagline": "多人协同与完整审计日志",
+        "f1": "最多 {contacts} 位有效客户（单活动上限 {recipients} 人）",
+        "f2": "最多 {seats} 个团队席位与邮件邀请入驻",
+        "f3": "管理员 / 运营 / 查看者三档角色权限隔离",
+        "f4": "完整历史操作日志与打开 / 点击统计",
+        "f5": "包含专业版全部模板与活动确认能力"
+      }
+    },
+    "paymentBar": {
+      "title": "付款方式与订阅管理说明",
+      "methodsLabel": "支持的支付方式：",
+      "methodsValue": "支持信用卡 / 借记卡、Apple Pay、Google Pay、支付宝、微信支付及部分地区本地支付方式（暂不支持 PayPal）。",
+      "checkoutNote": "由 Creem 与 Dodo Payments 第三方安全处理结账，本站不保存卡号；支持在结账弹窗校验折扣代码。取消续费后当前周期仍可使用，到期自动转回免费版且客户与成员数据保留。"
+    },
+    "twoBills": {
+      "title": "两笔账算清楚：工作台订阅 + 你的自有通道",
+      "description": "不像传统按联系人阶梯加收高额发信费的平台，卖家邮局把软件能力和通道成本彻底分开。",
+      "softwareTitle": "第 1 笔账 · 卖家邮局软件订阅",
+      "softwareBody": "提供客户库与订阅授权隔离、6 套电商模板与变量预览、发前受众快照锁定、合规退订页脚与团队协作。费用固定封顶，不因邮件发送次数抽成。",
+      "softwareNote": "免费版 $0 · 专业版 {proMonthly}/月 · 团队版 {teamMonthly}/月",
+      "espTitle": "第 2 笔账 · 你的自有 ESP 发信通道",
+      "espBody": "直接绑定你自己的阿里云 DirectMail、Amazon SES 或 SendGrid 账号。每一封邮件走你名下的域名与密钥发出，费用按通道官方原价由服务商直接结算。",
+      "espNote": "零加价转售 · 域名信誉完全独立 · 日发信护栏仅作平台安全保护"
+    },
+    "comparison": {
+      "title": "完整权益对比",
+      "description": "所有限额均与工作台运行时配置（delivery_plan_limits）保持一致。",
+      "featureColumn": "能力项",
+      "unlimited": "不限",
+      "notIncluded": "不支持",
+      "rows": {
+        "contacts": "有效客户上限（未归档）",
+        "contactsFree": "{count} 位",
+        "contactsPro": "{count} 位",
+        "contactsTeam": "{count} 位",
+        "customTemplates": "自定义模板上限",
+        "customTemplatesFree": "{count} 个（另含 {starter} 套预置）",
+        "confirmedCampaigns": "每月可确认活动次数",
+        "confirmedCampaignsFree": "{count} 次 / 月",
+        "maxRecipients": "单场活动收件人上限",
+        "maxRecipientsFree": "{count} 人",
+        "maxRecipientsPro": "{count} 人",
+        "maxRecipientsTeam": "{count} 人",
+        "seats": "工作区团队席位",
+        "seatsFree": "{count} 人（个人使用）",
+        "seatsPro": "{count} 人（个人使用）",
+        "seatsTeam": "最多 {count} 席（可邀请）",
+        "roles": "角色权限（管理员/运营/查看者）",
+        "rolesTeam": "支持多角色协作",
+        "analytics": "邮件打开与点击统计",
+        "analyticsSupported": "支持",
+        "auditLogs": "操作审计日志保留",
+        "auditLogsPro": "近 {days} 天",
+        "auditLogsTeam": "完整历史保留",
+        "espSupport": "自有 ESP 直连（DirectMail / SES / SendGrid）",
+        "espIncluded": "支持全部 3 家通道",
+        "dailySafeguard": "平台日发信安全护栏（非计费项）",
+        "dailySafeguardFree": "{count} 封 / 日",
+        "dailySafeguardPro": "{count} 封 / 日",
+        "dailySafeguardTeam": "{count} 封 / 日"
+      }
+    },
+    "faq": {
+      "title": "定价与订阅 FAQ",
+      "items": {
+        "q1": {
+          "question": "免费版达到 500 位客户或每月 3 次活动上限后会怎样？",
+          "answer": "已有客户数据与历史活动记录都会完整保留，不会删除。只是在达到上限后无法继续新增有效客户或确认新的发送活动，归档不用的客户或在设置页升级套餐后即可继续使用。"
+        },
+        "q2": {
+          "question": "为什么表格里写了「平台日发信安全护栏」？我是按封数计费吗？",
+          "answer": "不是。我们不按发信封数计费，定价只由有效客户上限、席位与统计审计能力决定。每日护栏（免费版 {freeDaily} 封、专业版 {proDaily} 封、团队版 {teamDaily} 封）仅用于在多租户环境下防止误操作或异常脚本瞬间冲爆接口。"
+        },
+        "q3": {
+          "question": "团队版支持哪些协作角色？老成员超过席位限制怎么办？",
+          "answer": "团队版支持最多 {teamSeats} 个活跃席位，管理员可通过邀请链接分配管理员（Admin）、运营（Editor）或只读查看者（Viewer）角色。若退订或缩减后成员数暂时超出上限，系统会保留原有成员名单与只读权限，不会自动踢出任何人。"
+        },
+        "q4": {
+          "question": "如何开具收据、更改支付方式或取消自动续费？",
+          "answer": "购买成功后，付款渠道（Creem 或 Dodo Payments）会向你的结账邮箱发送收据邮件，里面的「管理订阅」链接可直接调整支付方式或处理账单。工作区管理员也可以直接在「邮局设置 → 套餐与额度」中一键取消自动续费。"
+        }
+      }
+    }
+  }
+}
