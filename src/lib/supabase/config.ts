@@ -1,4 +1,6 @@
 export const authCookieName = "pixel-edm-auth";
+export const DEFAULT_PUBLIC_SITE_URL = "https://edm.contentup.cc";
+
 export function isConfigured() {
   return Boolean(
     process.env.NEXT_PUBLIC_SUPABASE_URL &&
@@ -15,6 +17,28 @@ export function siteUrl() {
   const value = process.env.NEXT_PUBLIC_SITE_URL;
   if (!value) throw new Error("请配置本站回调地址");
   return new URL(value).origin;
+}
+
+/** 公开页 Metadata / robots / sitemap 专用安全站点地址，未配置或无效时回退默认生产域名。 */
+export function safeSiteUrl(): string {
+  const value = process.env.NEXT_PUBLIC_SITE_URL?.trim();
+  if (!value) return DEFAULT_PUBLIC_SITE_URL;
+  try {
+    return new URL(value).origin;
+  } catch {
+    return DEFAULT_PUBLIC_SITE_URL;
+  }
+}
+
+/** 判断请求是否携带 Supabase 会话 Cookie（主 Cookie 或分片 `.0`/`.1`），排除 PKCE 临时校验 Cookie。 */
+export function hasSupabaseAuthCookie(
+  cookies: readonly { name: string }[],
+): boolean {
+  return cookies.some(
+    (item) =>
+      item.name === authCookieName ||
+      item.name.startsWith(`${authCookieName}.`),
+  );
 }
 
 /**

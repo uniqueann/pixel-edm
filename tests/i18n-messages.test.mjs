@@ -69,7 +69,7 @@ test("i18n 语言协商与退订页三态解析规则正确", () => {
   );
 });
 
-test("messages/zh-CN 与 messages/en 16 个命名空间、key 集合、ICU 占位符 100% 对称且无空串", async () => {
+test("messages/zh-CN 与 messages/en 全部命名空间、key 集合、ICU 占位符 100% 对称且无空串", async () => {
   const expectedFiles = [...ALL_NAMESPACES].map((ns) => `${ns}.json`).sort();
 
   for (const locale of LOCALES) {
