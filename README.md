@@ -2,7 +2,7 @@
 
 基于交互原型构建的邮件营销管理应用。第一批已实现工程基础、真实 Auth 接入、EDM 用户和工作区数据库、七页应用外壳及基础设置。
 
-进度更新：2026-09-21，P1 至 P5 已完成工程交付；P6-0 至 P6-3 已完成工程实现，P6-4 已完成审计与自动化验收，生产双账号邀请接受的人工验收待完成。P4-2 的 DirectMail 真实测试信及 P4-3 正式活动发送已通过验收；P5 已完成真实投递回执、公开退订、工作区抑制、行为追踪和活动统计闭环验收。P11-0 至 P11-3 已完成，Dodo 测试模式支付已由用户验证，Dodo 正式商品、Webhook、Production 环境变量和最新部署已完成；正式支付与回调闭环仍待重新验收。用户已实际验证 Google 登录与邮箱重置。
+进度更新：2026-09-21，P1 至 P5 已完成工程交付；P6-0 至 P6-3 已完成工程实现，P6-4 已完成审计与自动化验收，生产双账号邀请接受的人工验收待完成。P4-2 的 DirectMail 真实测试信及 P4-3 正式活动发送已通过验收；P5 已完成真实投递回执、公开退订、工作区抑制、行为追踪和活动统计闭环验收。P11-0 至 P11-3 已完成，Dodo 测试模式支付已由用户验证，Dodo 正式商品、Webhook、Production 环境变量和最新部署已完成；正式支付与回调闭环仍待重新验收。用户已实际验证 Google 登录与邮箱重置。2026-11-24，中英双语（`zh-CN` / `en`）首期（P0-a 至 P1-c）已随 PR #96、#97 完成工程交付并合并：采用 `next-intl` 无路由模式，全站 URL 不变，完成登录/注册/邀请/退订/工作台/帮助外壳英文化；帮助正文仍为中文，留待 P2，详见 [中英双语实施方案](docs/i18n-plan.md)。
 
 ## 正式部署
 
@@ -43,7 +43,7 @@ npm run dev
 
 首次登录后通过幂等 RPC 创建 EDM 用户和个人工作区。EDM 停用不会修改 AIGC 状态，也不会删除共享 Auth 账号。没有改写现有注册触发器；EDM 新注册账号仍会触发 content-up 现有资料/额度初始化。
 
-已应用 EDM 迁移：`20260909072930_edm_foundation`、`20260910035224_edm_contacts`、`20260910081147_edm_contact_imports`、`20260910092601_p2_templates_audit`、`20260910135553_p3_campaign_foundation`、`20260910144358_p3_campaign_editor_options`、`20260910223857_p3_campaign_preview`、`20260911015336_p3_campaign_confirmation`、`20260911055101_p4_directmail_channels`、`20260911155319_p4_directmail_test_delivery`；本地文件版本均与云端记录对齐。
+EDM 数据库迁移清单以仓库 `supabase/migrations/` 为准（当前共 40 个文件，最新为 `20261123184500_i18n_member_locale_and_sender_flag.sql`）。各阶段已确认在云端应用的迁移记录以各阶段交付清单及下文「当前交付边界」为准（如 P2–P4 早期迁移、P6 的 `20260915155134_p6_team_collaboration` / `20260915155553_p6_team_collaboration_hardening` 及 P8 的 `20260919024521_p8_delivery_provider_registry` 等），此处不再枚举静态子集。
 
 ### 云端认证与验证记录
 
@@ -107,5 +107,7 @@ P6-0 至 P6-3 已完成并部署，P6-4 已完成审计与自动化验收，生�
 P8 多 ESP 支持已完成规划定稿和 P8-1 数据库去耦，P8-2 适配器层与 worker 分发已发布到 content-up，P8-3 配置界面按 provider 动态化已完成工程实现：第二家 ESP 选定 Amazon SES，首版只支持阿里云邮件推送和 SES 两家，同一工作区同时只有一个主发送通道，不做自动故障切换。P8-1 引入 `edm.delivery_providers` 注册表和逐厂商 `provider_config`，归一化凭据提示、退信分级、限速与发送运行冻结；云端已应用 `20260919024521_p8_delivery_provider_registry`，Advisor 无新增 P8 告警。P8-2 将适配器统一为发送、错误分类、回执解析、Webhook 验签和能力描述五件套，DirectMail 原行为平移保留兼容入口，新增 SES v2 / SigV4 发送、SNS SignatureVersion 2 与 Topic ARN 双重鉴权、订阅握手、多收件人事件拆分及硬退/软退归一化；SES 发送尝试和任务显式保存 `provider_message_id`，不借用 DirectMail EnvId。通用 worker 与测试函数按冻结 provider 分派，SES 不启用厂商列表管理并使用 `ses:no-track` 排除自建退订链接。121 项测试及 Edge/Next 类型、Lint、格式和生产构建均通过。P8-3 引入 provider 描述符驱动的通道表单、能力矩阵、多通道列表与主通道切换，DirectMail 既有路径无可见回归；`amazon_ses` 在 P8-4 真实验收前继续保持 `enabled=false`，详见 [P8 多 ESP 支持交付清单](development-checklist-p8-multi-esp.md)。
 
 P11 套餐与支付已完成 P11-0 至 P11-3：EDM 使用 `edm.workspaces.plan`，不复用主站 `profiles.plan`；设置页支持管理员选择 Pro/Team 月付/年付和 Creem/Dodo Checkout，Webhook 仅处理 `productScope=edm` 的事件。当前正式价格为 Pro USD 14.90/月、149.90/年，Team USD 44.90/月、449.90/年。Dodo 测试模式支付已由用户验证；正式模式已创建 EDM 商品和独立 Webhook，`pixel-edm` Vercel Production 已切换 `live_mode` 并重新部署。此前一次正式 Checkout 因运行时密钥配置异常返回 ByteString 错误，已重新写入正式密钥并完成修复部署；正式付款、Webhook 同步 plan、取消/过期回退的真实验收仍待完成。详见 [P11 账单交付清单](development-checklist-p11-billing.md)、[P11 支付桥接说明](docs/p11-payment-contentup-bridge.md) 和 [Webhook 登记清单](docs/p11-webhook-dashboard-checklist.md)。
+
+中英双语（i18n）首期（P0-a 至 P1-c）已于 2026-11-24 随 PR #96、#97 完成工程交付：支持 `zh-CN` / `en` 双语切换，采用 `next-intl` 无路由模式，全站 URL 与 `src/proxy.ts` 保持不变，不破坏已发退订链接与共享 Supabase Auth 回调白名单；新增迁移 `20261123184500_i18n_member_locale_and_sender_flag.sql` 保存成员语言偏好与自定义署名标志位，完成登录/注册/邀请/退订/工作台/帮助外壳（含目录与 10 个章节标题）及全站动态 `metadata` 英文化；帮助正文仍为中文（英文模式下展示中文正文提示），留待 P2。详见 [中英双语实施方案](docs/i18n-plan.md)。
 
 设计依据见 `architecture-draft-v1.3.md`、`development-plan-v0.1.md`；逐项状态见 P1、P2、P3、P4、P5、P6、P8、P10 与 P11 交付清单；原始交互文件归档于 `references/seller-post-office-premium.html`。
