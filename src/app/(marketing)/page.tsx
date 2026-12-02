@@ -4,6 +4,7 @@ import { ArrowRight, Check } from "lucide-react";
 import { getLocale, getTranslations } from "next-intl/server";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { JsonLd } from "@/components/json-ld";
 import { resolveMarketingSignedIn } from "@/features/marketing/auth-status";
 import { FaqList, type FaqItem } from "@/features/marketing/faq-list";
 import { HeroChecklistPreview } from "@/features/marketing/hero-checklist-preview";
@@ -18,6 +19,8 @@ import {
   formatUsd,
   yearlySavingsPercent,
 } from "@/lib/billing/edm-plan-catalog";
+import { buildHomeJsonLd } from "@/lib/json-ld";
+import { safeSiteUrl } from "@/lib/supabase/config";
 
 export async function generateMetadata(): Promise<Metadata> {
   const [locale, tMarketing, tShell] = await Promise.all([
@@ -43,11 +46,20 @@ export async function generateMetadata(): Promise<Metadata> {
       title,
       description,
       url: "/",
+      images: [
+        {
+          url: "/opengraph-image",
+          width: 1200,
+          height: 630,
+          alt: title,
+        },
+      ],
     },
     twitter: {
-      card: "summary",
+      card: "summary_large_image",
       title,
       description,
+      images: ["/twitter-image"],
     },
   };
 }
@@ -62,6 +74,8 @@ export default async function LandingPage() {
     tPricing,
     tFaq,
     tClosing,
+    tMeta,
+    tShell,
     isSignedIn,
   ] = await Promise.all([
     getLocale(),
@@ -72,6 +86,8 @@ export default async function LandingPage() {
     getTranslations("marketing.pricingAnchor"),
     getTranslations("marketing.homeFaq"),
     getTranslations("marketing.closingCta"),
+    getTranslations("marketing.meta"),
+    getTranslations("shell"),
     resolveMarketingSignedIn(),
   ]);
   const locale = isAppLocale(rawLocale) ? rawLocale : DEFAULT_LOCALE;
@@ -87,8 +103,19 @@ export default async function LandingPage() {
     }),
   );
 
+  const homeJsonLd = buildHomeJsonLd({
+    siteOrigin: safeSiteUrl(),
+    locale,
+    organizationName: tShell("meta.titleDefault"),
+    appName: tShell("meta.titleDefault"),
+    appDescription: tMeta("homeDescription"),
+    faqItems,
+    plans: EDM_PLAN_CATALOG,
+  });
+
   return (
     <>
+      <JsonLd data={homeJsonLd} />
       {/* 1. 非对称分栏 Hero */}
       <section className={styles.heroSection}>
         <div className={`${styles.container} ${styles.heroGrid}`}>

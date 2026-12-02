@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="300" viewBox="0 0 960 300" role="img" aria-labelledby="title desc">
+  <title id="title">DirectMail delivery receipt pipeline</title>
+  <desc id="desc">Campaigns send via DirectMail, Alibaba Cloud EventBridge forwards signed full events with a Token to your Pixel EDM channel webhook, and campaign stats update.</desc>
+  <rect width="960" height="300" fill="#0d121c"/>
+  <path d="M0 42h960M0 258h960" stroke="#232f44" stroke-width="1"/>
+  <text x="32" y="27" fill="#8c9cb6" font-size="12" font-weight="600" font-family="'IBM Plex Mono', monospace" letter-spacing="1.2">LIVE RECEIPT PIPELINE</text>
+
+  <g fill="#151c2a" stroke="#232f44" stroke-width="1">
+    <rect x="32" y="68" width="198" height="168" rx="14"/>
+    <rect x="265" y="68" width="198" height="168" rx="14"/>
+    <rect x="498" y="68" width="198" height="168" rx="14"/>
+    <rect x="731" y="68" width="197" height="168" rx="14"/>
+  </g>
+  <g fill="none" stroke="#8c9cb6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M236 152h22m-7-6 7 6-7 6"/>
+    <path d="M469 152h22m-7-6 7 6-7 6"/>
+    <path d="M702 152h22m-7-6 7 6-7 6"/>
+  </g>
+
+  <rect x="50" y="86" width="36" height="36" rx="10" fill="#182234" stroke="#232f44" stroke-width="1"/>
+  <path d="M59 97h18v15H59zM59 98l9 7.5 9-7.5" fill="none" stroke="#e6edf7" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="50" y="152" fill="#e6edf7" font-size="16" font-weight="600" font-family="'IBM Plex Sans', sans-serif">Pixel EDM Send</text>
+  <text x="50" y="178" fill="#8c9cb6" font-size="13" font-family="'IBM Plex Sans', sans-serif">Small test campaign</text>
+  <text x="50" y="198" fill="#8c9cb6" font-size="13" font-family="'IBM Plex Sans', sans-serif">Logs provider Accepted</text>
+
+  <rect x="283" y="86" width="36" height="36" rx="10" fill="#182234" stroke="#232f44" stroke-width="1"/>
+  <path d="M292 104h18m-14-6 6-5 6 5m-12 12 6 5 6-5" fill="none" stroke="#e6edf7" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="283" y="152" fill="#e6edf7" font-size="16" font-weight="600" font-family="'IBM Plex Sans', sans-serif">DirectMail</text>
+  <text x="283" y="178" fill="#8c9cb6" font-size="13" font-family="'IBM Plex Sans', sans-serif">Event Distribution on</text>
+  <text x="283" y="198" fill="#8c9cb6" font-size="13" font-family="'IBM Plex Sans', sans-serif">Same region as bus</text>
+
+  <rect x="516" y="86" width="36" height="36" rx="10" fill="#182234" stroke="#232f44" stroke-width="1"/>
+  <circle cx="534" cy="104" r="9.5" fill="none" stroke="#e6edf7" stroke-width="1.8"/>
+  <path d="M529 104h10m-5-4.5 4.5 4.5-4.5 4.5" fill="none" stroke="#e6edf7" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="516" y="152" fill="#e6edf7" font-size="16" font-weight="600" font-family="'IBM Plex Sans', sans-serif">EventBridge</text>
+  <text x="516" y="178" fill="#8c9cb6" font-size="13" font-family="'IBM Plex Mono', monospace">Source: acs.dm</text>
+  <text x="516" y="198" fill="#8c9cb6" font-size="13" font-family="'IBM Plex Sans', sans-serif">Full Event + Token</text>
+
+  <rect x="749" y="86" width="36" height="36" rx="10" fill="#122d27" stroke="#2e6254" stroke-width="1"/>
+  <path d="M759 95h16v18h-16zM762 103l3.5 3.5 6.5-7" fill="none" stroke="#34d399" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="749" y="152" fill="#e6edf7" font-size="16" font-weight="600" font-family="'IBM Plex Sans', sans-serif">Channel Webhook</text>
+  <text x="749" y="178" fill="#8c9cb6" font-size="13" font-family="'IBM Plex Sans', sans-serif">Verify, dedupe, store</text>
+  <text x="749" y="198" fill="#34d399" font-size="13" font-weight="600" font-family="'IBM Plex Sans', sans-serif">Updates live stats</text>
+
+  <text x="32" y="281" fill="#8c9cb6" font-size="12" font-family="'IBM Plex Sans', sans-serif">Illustrative pipeline · Delivery, bounces, complaints, opens &amp; clicks follow live receipts</text>
+</svg>

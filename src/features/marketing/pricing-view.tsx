@@ -20,41 +20,19 @@ import {
 import { FaqList, type FaqItem } from "./faq-list";
 import styles from "./marketing.module.css";
 
-export function PricingView({ isSignedIn }: { isSignedIn: boolean }) {
+export function PricingView({
+  isSignedIn,
+  faqItems,
+}: {
+  isSignedIn: boolean;
+  faqItems: FaqItem[];
+}) {
   const t = useTranslations("marketing.pricing");
   const rawLocale = useLocale();
   const locale = isAppLocale(rawLocale) ? rawLocale : DEFAULT_LOCALE;
   const [interval, setInterval] = useState<"monthly" | "yearly">("monthly");
 
   const savingsPercent = yearlySavingsPercent("pro");
-
-  const faqItems: FaqItem[] = (["q1", "q2", "q3", "q4"] as const).map(
-    (key) => ({
-      id: key,
-      question: t(`faq.items.${key}.question`),
-      answer:
-        key === "q2"
-          ? t("faq.items.q2.answer", {
-              freeDaily: formatNumber(
-                EDM_PLAN_CATALOG.free.dailySendQuota,
-                locale,
-              ),
-              proDaily: formatNumber(
-                EDM_PLAN_CATALOG.pro.dailySendQuota,
-                locale,
-              ),
-              teamDaily: formatNumber(
-                EDM_PLAN_CATALOG.team.dailySendQuota,
-                locale,
-              ),
-            })
-          : key === "q3"
-            ? t("faq.items.q3.answer", {
-                teamSeats: EDM_PLAN_CATALOG.team.maxActiveMembers,
-              })
-            : t(`faq.items.${key}.answer`),
-    }),
-  );
 
   return (
     <>

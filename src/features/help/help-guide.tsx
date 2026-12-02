@@ -21,12 +21,18 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
-import { helpSections } from "./content";
-import { DirectMailSetupGuide } from "./directmail-setup-guide";
 import { settingsSectionHref } from "@/features/settings/anchors";
+import {
+  getHelpSections,
+  searchHelpSections,
+  type HelpIconName,
+  type HelpLocale,
+} from "./content";
+import { DirectMailSetupGuide } from "./directmail-setup-guide";
+import { InlineCodeText } from "./inline-code";
 
 const sectionIcons: Record<
-  string,
+  HelpIconName,
   React.ComponentType<{ className?: string }>
 > = {
   sparkles: Sparkles,
@@ -39,43 +45,10 @@ const sectionIcons: Record<
   clock: Clock,
 };
 
-type HelpSectionId =
-  | "overview"
-  | "roles"
-  | "onboarding"
-  | "directmail-setup"
-  | "directmail-channel"
-  | "contacts"
-  | "campaigns"
-  | "go-live"
-  | "sendgrid-future"
-  | "ses-future";
-
-const KNOWN_SECTION_IDS = new Set<string>([
-  "overview",
-  "roles",
-  "onboarding",
-  "directmail-setup",
-  "directmail-channel",
-  "contacts",
-  "campaigns",
-  "go-live",
-  "sendgrid-future",
-  "ses-future",
-]);
-
-function targetRoleKey(
-  label?: string,
-): "all" | "adminEditor" | "adminOnly" | null {
-  if (label === "全员通用") return "all";
-  if (label === "管理员与运营") return "adminEditor";
-  if (label === "仅管理员") return "adminOnly";
-  return null;
-}
-
 export function HelpGuide({ role }: { role: string }) {
   const t = useTranslations("help");
-  const locale = useLocale();
+  const rawLocale = useLocale();
+  const locale: HelpLocale = rawLocale === "en" ? "en" : "zh-CN";
   const [searchQuery, setSearchQuery] = useState("");
   const [showBackToTop, setShowBackToTop] = useState(false);
   const searchInputId = useId();
@@ -97,67 +70,17 @@ export function HelpGuide({ role }: { role: string }) {
     });
   };
 
-  const localizedSections = useMemo(
-    () =>
-      helpSections.map((section) => {
-        const displayTitle = KNOWN_SECTION_IDS.has(section.id)
-          ? t(`sections.${section.id as HelpSectionId}`)
-          : section.title;
-        const roleKey = targetRoleKey(section.targetRoleLabel);
-        const displayRole = roleKey
-          ? t(`targetRoles.${roleKey}`)
-          : section.targetRoleLabel;
-        const displayLinks = section.links?.map((link) => ({
-          ...link,
-          label:
-            link.href === "/dashboard#onboarding"
-              ? t("links.checklist")
-              : link.href === "/campaigns?guide=campaigns"
-                ? t("links.campaigns")
-                : link.label,
-        }));
-        return {
-          ...section,
-          displayTitle,
-          displayRole,
-          displayLinks,
-        };
-      }),
-    [t],
+  const localizedSections = useMemo(() => getHelpSections(locale), [locale]);
+
+  const filteredSections = useMemo(
+    () => searchHelpSections(localizedSections, searchQuery, locale),
+    [localizedSections, searchQuery, locale],
   );
 
-  const filteredSections = useMemo(() => {
-    const q = searchQuery.trim().toLowerCase();
-    if (!q) return localizedSections;
-
-    return localizedSections.filter((section) => {
-      if (section.displayTitle.toLowerCase().includes(q)) return true;
-      if (section.title.toLowerCase().includes(q)) return true;
-      if (section.intro && section.intro.toLowerCase().includes(q)) return true;
-      if (section.steps?.some((step) => step.toLowerCase().includes(q)))
-        return true;
-      if (section.bullets?.some((item) => item.toLowerCase().includes(q)))
-        return true;
-      if (section.note && section.note.toLowerCase().includes(q)) return true;
-      if (section.warning && section.warning.toLowerCase().includes(q))
-        return true;
-      if (section.keywords?.some((k) => k.toLowerCase().includes(q)))
-        return true;
-      if (section.displayRole && section.displayRole.toLowerCase().includes(q))
-        return true;
-      if (
-        section.targetRoleLabel &&
-        section.targetRoleLabel.toLowerCase().includes(q)
-      )
-        return true;
-      return false;
-    });
-  }, [searchQuery, localizedSections]);
-
   const activeNav = useMemo(() => {
-    return filteredSections.map(({ id, displayTitle }) => ({
+    return filteredSections.map(({ id, title }) => ({
       id,
-      title: displayTitle,
+      title,
     }));
   }, [filteredSections]);
 
@@ -199,9 +122,6 @@ export function HelpGuide({ role }: { role: string }) {
             </Link>
             {t("roleCard.channelHintSuffix")}
           </p>
-          {locale === "en" && (
-            <Notice className="mt-2 mb-0">{t("englishBodyNotice")}</Notice>
-          )}
         </CardContent>
       </Card>
 
@@ -243,7 +163,7 @@ export function HelpGuide({ role }: { role: string }) {
             <a
               key={item.id}
               href={`#help-${item.id}`}
-              className="inline-flex min-h-11 min-w-11 shrink-0 items-center rounded-full border border-border/80 bg-card px-3 py-1.5 font-medium text-muted-foreground shadow-2xs transition-colors hover:border-primary/40 hover:bg-muted hover:text-foreground active:scale-95"
+              className="inline-flex min-h-11 min-w-11 shrink-0 items-center rounded-full border border-border/80 bg-card px-3 py-1.5 font-medium text-muted-foreground transition-colors hover:border-primary/40 hover:bg-muted hover:text-foreground active:scale-95"
             >
               {item.title}
             </a>
@@ -292,49 +212,50 @@ export function HelpGuide({ role }: { role: string }) {
         /* 章节列表 */
         filteredSections.map((section) => {
           if (section.id === "directmail-setup") {
-            return <DirectMailSetupGuide key={section.id} />;
+            return (
+              <DirectMailSetupGuide
+                key={section.id}
+                locale={locale}
+                mode="workspace"
+                isSignedIn
+              />
+            );
           }
 
-          const IconComponent = section.icon
-            ? sectionIcons[section.icon]
-            : Sparkles;
+          const IconComponent = sectionIcons[section.icon] ?? Sparkles;
 
           return (
             <Card
               key={section.id}
               id={`help-${section.id}`}
-              className="scroll-mt-24 shadow-xs transition-shadow w-full min-w-0 max-w-full overflow-hidden"
+              className="scroll-mt-24 transition-shadow w-full min-w-0 max-w-full overflow-hidden"
             >
               <CardContent className="space-y-4 pt-5 pb-5 sm:pt-6 sm:pb-6">
                 {/* 章节头部 */}
                 <div className="flex flex-wrap items-center justify-between gap-2.5 border-b pb-3.5">
                   <div className="flex items-center gap-2.5">
-                    {IconComponent && (
-                      <span
-                        className="flex size-7 items-center justify-center rounded-lg bg-muted text-foreground/80 sm:size-8"
-                        aria-hidden="true"
-                      >
-                        <IconComponent className="size-4" />
-                      </span>
-                    )}
+                    <span
+                      className="flex size-7 items-center justify-center rounded-lg bg-muted text-foreground/80 sm:size-8"
+                      aria-hidden="true"
+                    >
+                      <IconComponent className="size-4" />
+                    </span>
                     <h2 className="m-0 text-base font-semibold tracking-tight sm:text-lg">
-                      {section.displayTitle}
+                      {section.title}
                     </h2>
                   </div>
-                  {section.displayRole && (
-                    <Badge
-                      variant="outline"
-                      className="border-muted-foreground/30 text-xs font-normal text-muted-foreground"
-                    >
-                      {section.displayRole}
-                    </Badge>
-                  )}
+                  <Badge
+                    variant="outline"
+                    className="border-muted-foreground/30 text-xs font-normal text-muted-foreground"
+                  >
+                    {section.targetRoleLabel}
+                  </Badge>
                 </div>
 
                 {/* 介绍段落 */}
                 {section.intro ? (
                   <p className="m-0 text-sm leading-relaxed text-foreground/90 sm:leading-7">
-                    {section.intro}
+                    <InlineCodeText text={section.intro} />
                   </p>
                 ) : null}
 
@@ -342,7 +263,9 @@ export function HelpGuide({ role }: { role: string }) {
                 {section.steps?.length ? (
                   <ol className="m-0 list-decimal space-y-2 pl-5 text-sm leading-relaxed text-foreground/85 sm:leading-7">
                     {section.steps.map((step) => (
-                      <li key={step}>{step}</li>
+                      <li key={step}>
+                        <InlineCodeText text={step} />
+                      </li>
                     ))}
                   </ol>
                 ) : null}
@@ -351,15 +274,17 @@ export function HelpGuide({ role }: { role: string }) {
                 {section.bullets?.length ? (
                   <ul className="m-0 list-disc space-y-2 pl-5 text-sm leading-relaxed text-foreground/85 sm:leading-7">
                     {section.bullets.map((item) => (
-                      <li key={item}>{item}</li>
+                      <li key={item}>
+                        <InlineCodeText text={item} />
+                      </li>
                     ))}
                   </ul>
                 ) : null}
 
                 {/* 补充说明 */}
-                {section.displayLinks?.length ? (
+                {section.links?.length ? (
                   <div className="flex flex-wrap gap-x-6 gap-y-2">
-                    {section.displayLinks.map((link) => (
+                    {section.links.map((link) => (
                       <Link
                         key={link.href}
                         href={link.href}
@@ -370,10 +295,14 @@ export function HelpGuide({ role }: { role: string }) {
                     ))}
                   </div>
                 ) : null}
-                {section.note ? <Notice>{section.note}</Notice> : null}
+                {section.note ? (
+                  <Notice>
+                    <InlineCodeText text={section.note} />
+                  </Notice>
+                ) : null}
                 {section.warning ? (
                   <Notice tone="warning" role="alert">
-                    {section.warning}
+                    <InlineCodeText text={section.warning} />
                   </Notice>
                 ) : null}
 

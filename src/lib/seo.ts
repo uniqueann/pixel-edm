@@ -1,10 +1,29 @@
 import type { MetadataRoute } from "next";
 
-export const PUBLIC_MARKETING_PATHS = ["/", "/pricing"] as const;
+export const PUBLIC_MARKETING_PATHS = ["/", "/pricing", "/docs"] as const;
 
-/** 判断当前路径是否为公开营销页面。 */
+/** 与 `HELP_SECTION_IDS` 对齐的公开文档合法 slug 列表（由单测保证完全一致）。 */
+export const PUBLIC_DOC_SLUGS = [
+  "overview",
+  "roles",
+  "onboarding",
+  "directmail-setup",
+  "directmail-channel",
+  "contacts",
+  "campaigns",
+  "go-live",
+  "sendgrid-future",
+  "ses-future",
+] as const;
+
+/** 判断当前路径是否为公开营销或文档页面。 */
 export function isPublicMarketingPath(pathname: string): boolean {
-  return pathname === "/" || pathname === "/pricing";
+  return (
+    pathname === "/" ||
+    pathname === "/pricing" ||
+    pathname === "/docs" ||
+    pathname.startsWith("/docs/")
+  );
 }
 
 export const DISALLOWED_ROBOT_PATHS = [
@@ -50,7 +69,7 @@ export function buildRobotsConfig(
   };
 }
 
-/** 生成公开站点地图条目。 */
+/** 生成公开站点地图条目（含首页、定价页、文档总览与全部文档指南页）。 */
 export function buildSitemapEntries(siteOrigin: string): MetadataRoute.Sitemap {
   return [
     {
@@ -63,5 +82,15 @@ export function buildSitemapEntries(siteOrigin: string): MetadataRoute.Sitemap {
       changeFrequency: "weekly",
       priority: 0.9,
     },
+    {
+      url: `${siteOrigin}/docs`,
+      changeFrequency: "weekly",
+      priority: 0.85,
+    },
+    ...PUBLIC_DOC_SLUGS.map((slug) => ({
+      url: `${siteOrigin}/docs/${slug}`,
+      changeFrequency: "monthly" as const,
+      priority: slug === "directmail-setup" ? 0.85 : 0.75,
+    })),
   ];
 }
