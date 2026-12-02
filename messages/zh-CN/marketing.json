@@ -3,12 +3,15 @@
     "homeTitle": "卖家邮局 · 自有发信通道的独立站与外贸邮件营销工作台",
     "homeDescription": "用你自己的阿里云 DirectMail、Amazon SES 或 SendGrid 账号直连发信。从授权名单导入、6 套电商模板预览到发前受众快照锁定，不按发信量加价。",
     "pricingTitle": "套餐定价",
-    "pricingDescription": "查看卖家邮局 Free、Pro 与 Team 套餐定价。按有效客户与团队协作成长，自有 ESP 发信通道零加价。"
+    "pricingDescription": "查看卖家邮局 Free、Pro 与 Team 套餐定价。按有效客户与团队协作成长，自有 ESP 发信通道零加价。",
+    "docsTitle": "使用文档与发信指南",
+    "docsDescription": "卖家邮局完整操作指南：阿里云 DirectMail 域名 DNS 与 EventBridge 回执图解、授权名单导入、活动快照锁定与团队角色权限。"
   },
   "nav": {
     "ariaLabel": "公开页面导航",
     "home": "首页",
     "pricing": "定价",
+    "docs": "文档",
     "signIn": "登录",
     "register": "免费开始",
     "goToDashboard": "进入工作台"
@@ -18,6 +21,7 @@
     "tagline": "卖家邮局 · 自有通道、清楚定价、每次发送都心里有数",
     "home": "首页",
     "pricing": "套餐定价",
+    "docs": "使用文档",
     "signIn": "登录账号",
     "register": "免费注册",
     "goToDashboard": "进入工作台"
@@ -361,5 +365,45 @@
         }
       }
     }
+  },
+  "docs": {
+    "title": "使用文档与发信接入指南",
+    "description": "面向独立站与外贸团队的公开操作手册：从阿里云 DirectMail 域名验证与回执接入，到授权名单、快照锁定与上线核对清单，全部与工作台内帮助同源维护。",
+    "searchPlaceholder": "检索指南，如：DirectMail、DNS、SPF、EventBridge、退订、快照…",
+    "searchAriaLabel": "搜索公开文档",
+    "searchClearAria": "清空搜索",
+    "searchSummary": "共匹配 {count} 篇文档（关键词：“{query}”）",
+    "searchReset": "重置",
+    "emptyTitle": "未找到匹配的文档指南",
+    "emptyDescription": "试试更换关键词（如 DNS、DirectMail、退订、角色），或切换全部分类浏览。",
+    "showAll": "查看全部文档",
+    "allCategories": "全部主题",
+    "categories": {
+      "getting-started": "起步与权限",
+      "channels": "发信通道接入",
+      "operations": "客户、活动与上线",
+      "roadmap": "多通道规划"
+    },
+    "readingMinutes": "{minutes} 分钟阅读",
+    "openGuide": "阅读指南",
+    "featuredTitle": "推荐起点：图解开通阿里云 DirectMail",
+    "featuredDescription": "8 步完成域名 DNS、RAM 最小授权、测试发送与 EventBridge 真实回执接入。",
+    "featuredAction": "进入 DirectMail 图文教程",
+    "breadcrumbsAria": "文档面包屑导航",
+    "homeLabel": "首页",
+    "docsLabel": "文档",
+    "tocLabel": "文档目录",
+    "tocToggleLabel": "切换文档章节目录",
+    "relatedTitle": "延伸阅读",
+    "prevLabel": "上一篇",
+    "nextLabel": "下一篇",
+    "backToIndex": "返回文档目录",
+    "ctaTitle": "准备好配置你的自有发信通道了吗？",
+    "ctaDescription": "免费创建工作区即可按指南完成域名验证、模板预览与测试发信；随时按客户规模决定是否升级。",
+    "ctaSignedInDescription": "你当前已登录工作区，可直接回到工作台继续配置通道或查看站内帮助。",
+    "ctaRegister": "免费创建工作区",
+    "ctaPricing": "查看套餐定价",
+    "ctaWorkspace": "进入工作台",
+    "ctaWorkspaceHelp": "打开站内帮助"
   }
 }

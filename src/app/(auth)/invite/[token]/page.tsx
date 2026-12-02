@@ -8,7 +8,10 @@ import { Button } from "@/components/ui/button";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("auth.invite");
-  return { title: t("guestTitle") };
+  return {
+    title: t("guestTitle"),
+    robots: { index: false, follow: false },
+  };
 }
 
 export default async function Page({

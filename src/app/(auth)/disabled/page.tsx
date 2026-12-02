@@ -5,7 +5,10 @@ import { Button } from "@/components/ui/button";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("auth.disabled");
-  return { title: t("title") };
+  return {
+    title: t("title"),
+    robots: { index: false, follow: false },
+  };
 }
 
 export default async function Page() {

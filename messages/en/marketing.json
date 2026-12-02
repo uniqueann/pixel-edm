@@ -3,12 +3,15 @@
     "homeTitle": "Pixel EDM · Calm Email Marketing on Your Own ESP",
     "homeDescription": "Connect your own Alibaba Cloud DirectMail, Amazon SES, or SendGrid account. Import consented contacts, preview 6 e-commerce templates, and lock campaign snapshots with zero per-send markup.",
     "pricingTitle": "Pricing",
-    "pricingDescription": "Compare Pixel EDM Free, Pro, and Team plans. Clear contact and collaboration tiers with zero markup on your own ESP delivery channel."
+    "pricingDescription": "Compare Pixel EDM Free, Pro, and Team plans. Clear contact and collaboration tiers with zero markup on your own ESP delivery channel.",
+    "docsTitle": "Documentation & Sending Guides",
+    "docsDescription": "Complete Pixel EDM guides covering Alibaba Cloud DirectMail DNS & EventBridge setup, consented contacts, campaign snapshot locking, and workspace roles."
   },
   "nav": {
     "ariaLabel": "Public navigation",
     "home": "Home",
     "pricing": "Pricing",
+    "docs": "Docs",
     "signIn": "Sign in",
     "register": "Start free",
     "goToDashboard": "Open workspace"
@@ -18,6 +21,7 @@
     "tagline": "Pixel EDM · Your own sending domain, clear pricing, and predictable campaigns",
     "home": "Home",
     "pricing": "Pricing",
+    "docs": "Docs",
     "signIn": "Sign in",
     "register": "Create free account",
     "goToDashboard": "Open workspace"
@@ -361,5 +365,45 @@
         }
       }
     }
+  },
+  "docs": {
+    "title": "Documentation & Sending Guides",
+    "description": "Public documentation for DTC and export email teams — from DirectMail DNS and EventBridge receipts to consented contact imports, snapshot locking, and launch checks.",
+    "searchPlaceholder": "Search guides, e.g. DirectMail, DNS, SPF, EventBridge, unsubscribe, snapshot…",
+    "searchAriaLabel": "Search documentation",
+    "searchClearAria": "Clear search",
+    "searchSummary": "Showing {count, plural, one {# matching guide} other {# matching guides}} for \"{query}\"",
+    "searchReset": "Reset",
+    "emptyTitle": "No matching documentation guides",
+    "emptyDescription": "Try a different keyword (such as DNS, DirectMail, unsubscribe, or roles) or browse all topics.",
+    "showAll": "View all guides",
+    "allCategories": "All topics",
+    "categories": {
+      "getting-started": "Getting started & roles",
+      "channels": "Sending channels",
+      "operations": "Contacts, campaigns & launch",
+      "roadmap": "Upcoming providers"
+    },
+    "readingMinutes": "{minutes} min read",
+    "openGuide": "Read guide",
+    "featuredTitle": "Recommended starting point: DirectMail setup walkthrough",
+    "featuredDescription": "Follow 8 illustrated steps covering DNS records, least-privilege RAM keys, test delivery, and EventBridge receipt webhooks.",
+    "featuredAction": "Open DirectMail walkthrough",
+    "breadcrumbsAria": "Documentation breadcrumbs",
+    "homeLabel": "Home",
+    "docsLabel": "Docs",
+    "tocLabel": "Documentation",
+    "tocToggleLabel": "Browse guide sections",
+    "relatedTitle": "Related guides",
+    "prevLabel": "Previous",
+    "nextLabel": "Next",
+    "backToIndex": "All documentation",
+    "ctaTitle": "Ready to connect your own sending channel?",
+    "ctaDescription": "Create a free workspace in under a minute to verify your domain, preview templates, and send a live test email.",
+    "ctaSignedInDescription": "You are already signed in — return to your workspace to configure channels or open in-app help.",
+    "ctaRegister": "Create free workspace",
+    "ctaPricing": "View pricing",
+    "ctaWorkspace": "Open workspace",
+    "ctaWorkspaceHelp": "Open in-app help"
   }
 }

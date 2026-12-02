@@ -15,7 +15,6 @@
     "channelHintLink": "Settings → Sending channels",
     "channelHintSuffix": " first."
   },
-  "englishBodyNotice": "Detailed tutorial body content is currently available in Chinese; an English edition is planned for a future release.",
   "search": {
     "placeholder": "Search help topics, e.g. DNS, sender address, unsubscribe, sending…",
     "ariaLabel": "Search help guide",

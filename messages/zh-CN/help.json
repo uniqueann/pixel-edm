@@ -15,7 +15,6 @@
     "channelHintLink": "设置 → 发信通道",
     "channelHintSuffix": "。"
   },
-  "englishBodyNotice": "当前版本帮助正文均为中文文档。",
   "search": {
     "placeholder": "搜索帮助内容，如：DNS、发信地址、退订保护、正式发送…",
     "ariaLabel": "搜索使用帮助",

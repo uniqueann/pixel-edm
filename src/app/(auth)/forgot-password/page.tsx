@@ -4,7 +4,10 @@ import { AuthForm } from "@/components/auth-form";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("auth.modes.forgot");
-  return { title: t("title") };
+  return {
+    title: t("title"),
+    robots: { index: false, follow: false },
+  };
 }
 
 export default function Page() {

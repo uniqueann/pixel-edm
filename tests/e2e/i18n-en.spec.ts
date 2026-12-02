@@ -192,6 +192,14 @@ test("英文核心业务流：总览、预置模板本地化、客户与导入�
     ).toBeVisible();
     await expect(
       page.getByText(/Detailed tutorial body content is currently available/),
+    ).toHaveCount(0);
+    await expect(
+      page.getByText(
+        /Each workspace has one primary sending channel at a time/,
+      ),
+    ).toBeVisible();
+    await expect(
+      page.getByRole("heading", { name: "Alibaba Cloud DirectMail setup" }),
     ).toBeVisible();
     const helpToc = page.getByRole("navigation", {
       name: "Help table of contents",

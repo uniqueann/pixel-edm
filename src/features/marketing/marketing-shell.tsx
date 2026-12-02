@@ -35,6 +35,17 @@ export function MarketingHeader({ isSignedIn }: { isSignedIn: boolean }) {
             >
               {t("pricing")}
             </Link>
+            <Link
+              href="/docs"
+              className={styles.navLink}
+              aria-current={
+                pathname === "/docs" || pathname.startsWith("/docs/")
+                  ? "page"
+                  : undefined
+              }
+            >
+              {t("docs")}
+            </Link>
           </nav>
         </div>
 
@@ -78,6 +89,9 @@ export function MarketingFooter({ isSignedIn }: { isSignedIn: boolean }) {
           </Link>
           <Link href="/pricing" className={styles.footerLink}>
             {t("pricing")}
+          </Link>
+          <Link href="/docs" className={styles.footerLink}>
+            {t("docs")}
           </Link>
           {isSignedIn ? (
             <Link href="/dashboard" className={styles.footerLink}>

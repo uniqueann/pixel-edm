@@ -10,6 +10,7 @@ import {
 } from "../src/lib/supabase/config.ts";
 import {
   DISALLOWED_ROBOT_PATHS,
+  PUBLIC_DOC_SLUGS,
   PUBLIC_MARKETING_PATHS,
   buildRobotsConfig,
   buildSitemapEntries,
@@ -52,6 +53,8 @@ test("hasSupabaseAuthCookie 精确识别会话 Cookie 并忽略 PKCE 临时 Cook
 test("SEO robots 与 sitemap 在预览环境和生产环境输出正确", () => {
   assert.equal(isPublicMarketingPath("/"), true);
   assert.equal(isPublicMarketingPath("/pricing"), true);
+  assert.equal(isPublicMarketingPath("/docs"), true);
+  assert.equal(isPublicMarketingPath("/docs/directmail-setup"), true);
   assert.equal(isPublicMarketingPath("/dashboard"), false);
   assert.equal(isPublicMarketingPath("/pricing/extra"), false);
 
@@ -79,22 +82,59 @@ test("SEO robots 与 sitemap 在预览环境和生产环境输出正确", () => 
   const entries = buildSitemapEntries("https://edm.contentup.cc");
   assert.deepEqual(
     entries.map((entry) => entry.url),
-    ["https://edm.contentup.cc/", "https://edm.contentup.cc/pricing"],
+    [
+      "https://edm.contentup.cc/",
+      "https://edm.contentup.cc/pricing",
+      "https://edm.contentup.cc/docs",
+      ...PUBLIC_DOC_SLUGS.map(
+        (slug) => `https://edm.contentup.cc/docs/${slug}`,
+      ),
+    ],
   );
 });
 
-test("src/proxy.ts matcher 排除 SEO、元数据与静态图片扩展名", async () => {
+test("src/proxy.ts matcher 排除 SEO、元数据（含子路由 OG）与静态图片扩展名", async () => {
   const source = await readFile("src/proxy.ts", "utf8");
   for (const token of [
     "robots\\\\.txt",
     "sitemap\\\\.xml",
     "manifest\\\\.webmanifest",
-    "opengraph-image",
-    "twitter-image",
+    ".*opengraph-image",
+    ".*twitter-image",
     "ico|webp|avif",
     "isPublicMarketingPath",
     "hasSupabaseAuthCookie",
   ]) {
     assert.ok(source.includes(token), `src/proxy.ts 应包含 ${token}`);
+  }
+
+  const matcherMatch = source.match(/matcher:\s*\[\s*("[^"]+")/);
+  assert.ok(matcherMatch, "src/proxy.ts 应声明 matcher");
+  const matcherPattern = JSON.parse(matcherMatch[1]);
+  const matcherRegex = new RegExp(`^${matcherPattern}$`);
+
+  for (const excludedPath of [
+    "/robots.txt",
+    "/sitemap.xml",
+    "/opengraph-image",
+    "/twitter-image",
+    "/pricing/opengraph-image",
+    "/docs/opengraph-image",
+    "/docs/directmail-setup/opengraph-image",
+    "/docs/directmail-setup/opengraph-image-abc123",
+  ]) {
+    assert.equal(
+      matcherRegex.test(excludedPath),
+      false,
+      `${excludedPath} 不应被 proxy matcher 拦截`,
+    );
+  }
+
+  for (const matchedPath of ["/", "/pricing", "/docs", "/dashboard"]) {
+    assert.equal(
+      matcherRegex.test(matchedPath),
+      true,
+      `${matchedPath} 应进入 proxy 匹配`,
+    );
   }
 });

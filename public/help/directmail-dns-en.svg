@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="300" viewBox="0 0 960 300" role="img" aria-labelledby="title desc">
+  <title id="title">Sending domain DNS verification flow</title>
+  <desc id="desc">Copy DNS records from the Alibaba Cloud DirectMail console, add them to your DNS provider, and verify back in DirectMail.</desc>
+  <rect width="960" height="300" fill="#f6f6f3"/>
+  <path d="M0 42h960M0 258h960" stroke="#e5e4de" stroke-width="1"/>
+  <text x="32" y="27" fill="#5b6478" font-size="12" font-weight="600" font-family="'IBM Plex Mono', monospace" letter-spacing="1.2">DOMAIN VERIFICATION FLOW</text>
+
+  <g fill="#ffffff" stroke="#e5e4de" stroke-width="1">
+    <rect x="32" y="64" width="254" height="176" rx="14"/>
+    <rect x="352" y="64" width="254" height="176" rx="14"/>
+    <rect x="672" y="64" width="256" height="176" rx="14"/>
+  </g>
+
+  <rect x="52" y="84" width="28" height="28" rx="8" fill="#1c2b45"/>
+  <text x="66" y="103" text-anchor="middle" fill="#ffffff" font-size="13" font-weight="600" font-family="'IBM Plex Mono', monospace">1</text>
+  <text x="90" y="104" fill="#1c2b45" font-size="16" font-weight="600" font-family="'IBM Plex Sans', sans-serif">DirectMail Console</text>
+  <text x="52" y="138" fill="#5b6478" font-size="13" font-family="'IBM Plex Sans', sans-serif">Add your sending subdomain</text>
+  <rect x="52" y="156" width="214" height="40" rx="9" fill="#eeefec" stroke="#e5e4de" stroke-width="1"/>
+  <text x="159" y="181" text-anchor="middle" fill="#1c2b45" font-size="14" font-weight="600" font-family="'IBM Plex Mono', monospace">send.example.com</text>
+  <text x="52" y="220" fill="#5b6478" font-size="12" font-family="'IBM Plex Sans', sans-serif">Copy generated hosts &amp; values</text>
+
+  <path d="M300 152h36" stroke="#5b6478" stroke-width="2" stroke-linecap="round"/>
+  <path d="m329 146 8 6-8 6" fill="none" stroke="#5b6478" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <rect x="372" y="84" width="28" height="28" rx="8" fill="#1c2b45"/>
+  <text x="386" y="103" text-anchor="middle" fill="#ffffff" font-size="13" font-weight="600" font-family="'IBM Plex Mono', monospace">2</text>
+  <text x="410" y="104" fill="#1c2b45" font-size="16" font-weight="600" font-family="'IBM Plex Sans', sans-serif">DNS Provider</text>
+  <text x="372" y="138" fill="#5b6478" font-size="13" font-family="'IBM Plex Sans', sans-serif">Add each record verbatim</text>
+  <g fill="#eeefec" stroke="#e5e4de" stroke-width="1">
+    <rect x="372" y="156" width="68" height="28" rx="7"/>
+    <rect x="448" y="156" width="56" height="28" rx="7"/>
+    <rect x="512" y="156" width="62" height="28" rx="7"/>
+    <rect x="372" y="192" width="68" height="28" rx="7"/>
+    <rect x="448" y="192" width="56" height="28" rx="7"/>
+  </g>
+  <g fill="#1c2b45" font-size="12" font-weight="600" text-anchor="middle">
+    <text x="406" y="174" font-family="'IBM Plex Sans', sans-serif">Owner</text>
+    <text x="476" y="174" font-family="'IBM Plex Mono', monospace">SPF</text>
+    <text x="543" y="174" font-family="'IBM Plex Mono', monospace">DKIM</text>
+    <text x="406" y="210" font-family="'IBM Plex Mono', monospace">DMARC</text>
+    <text x="476" y="210" font-family="'IBM Plex Mono', monospace">MX</text>
+  </g>
+
+  <path d="M620 152h36" stroke="#5b6478" stroke-width="2" stroke-linecap="round"/>
+  <path d="m649 146 8 6-8 6" fill="none" stroke="#5b6478" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <rect x="692" y="84" width="28" height="28" rx="8" fill="#1c2b45"/>
+  <text x="706" y="103" text-anchor="middle" fill="#ffffff" font-size="13" font-weight="600" font-family="'IBM Plex Mono', monospace">3</text>
+  <text x="730" y="104" fill="#1c2b45" font-size="16" font-weight="600" font-family="'IBM Plex Sans', sans-serif">Verify in Console</text>
+  <text x="692" y="138" fill="#5b6478" font-size="13" font-family="'IBM Plex Sans', sans-serif">Wait for propagation, click Verify</text>
+  <rect x="692" y="158" width="216" height="62" rx="10" fill="#edf5ef" stroke="#b7d0c0" stroke-width="1"/>
+  <circle cx="722" cy="189" r="12" fill="#2f6e52"/>
+  <path d="m716 189 4 4 8-9" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="746" y="195" fill="#2f6e52" font-size="16" font-weight="600" font-family="'IBM Plex Sans', sans-serif">Verified</text>
+
+  <text x="32" y="281" fill="#5b6478" font-size="12" font-family="'IBM Plex Sans', sans-serif">Illustrative flow · Always copy exact hosts and values from your DirectMail console</text>
+</svg>
