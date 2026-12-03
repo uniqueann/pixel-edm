@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 
-test("未登录公开首页、定价、模板库、对比页、文档中心、OG 图、双语 SEO 与工作台鉴权拦截", async ({
+test("未登录公开首页、定价、模板库、对比页与文档中心路由与双语 SEO 校验", async ({
   page,
   request,
 }) => {
@@ -219,6 +219,16 @@ test("未登录公开首页、定价、模板库、对比页、文档中心、OG
     .click();
   await expect(page.getByTestId("pricing-amount-pro")).toHaveText("$12.49");
   await expect(page.getByTestId("pricing-amount-team")).toHaveText("$37.49");
+
+  expect(errors).toEqual([]);
+});
+
+test("未登录模板库、对比页、文档中心、OG 图、robots/sitemap、noindex 与工作台鉴权拦截", async ({
+  page,
+  request,
+}) => {
+  const errors: string[] = [];
+  page.on("pageerror", (error) => errors.push(error.message));
 
   // 5. 公开模板展示页 /email-templates 与 /en/email-templates
   await page.goto("/email-templates");
