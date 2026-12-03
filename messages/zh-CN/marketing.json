@@ -1,15 +1,21 @@
 {
   "meta": {
     "homeTitle": "卖家邮局 · 自有发信通道的独立站与外贸邮件营销工作台",
-    "homeDescription": "用你自己的阿里云 DirectMail、Amazon SES 或 SendGrid 账号直连发信。从授权名单导入、6 套电商模板预览到发前受众快照锁定，不按发信量加价。",
+    "homeDescription": "连接你自己的阿里云 DirectMail 账号（Amazon SES 与 SendGrid 适配器已内置、按批次开放）。从授权名单导入、6 套电商模板预览到发前受众快照锁定，不按发信量加价。",
     "pricingTitle": "套餐定价",
     "pricingDescription": "查看卖家邮局 Free、Pro 与 Team 套餐定价。按有效客户与团队协作成长，自有 ESP 发信通道零加价。",
     "docsTitle": "使用文档与发信指南",
-    "docsDescription": "卖家邮局完整操作指南：阿里云 DirectMail 域名 DNS 与 EventBridge 回执图解、授权名单导入、活动快照锁定与团队角色权限。"
+    "docsDescription": "卖家邮局完整操作指南：阿里云 DirectMail 域名 DNS 与 EventBridge 回执图解、授权名单导入、活动快照锁定与团队角色权限。",
+    "templatesTitle": "电商纯文本邮件模板库",
+    "templatesDescription": "浏览卖家邮局免费内置的 6 套纯文本电商场景模板：欢迎新客、弃购挽回、促销活动、物流通知、复购唤醒与评价邀请，支持动态变量与合规退订页脚预览。",
+    "compareTitle": "方案对比与选型指南",
+    "compareDescription": "对比卖家邮局（BYO ESP 自有通道工作台）与 Mailchimp、Klaviyo 或裸调云 ESP API 的架构、计费模式与适用场景，帮你诚实判断是否适合。"
   },
   "nav": {
     "ariaLabel": "公开页面导航",
     "home": "首页",
+    "templates": "模板",
+    "compare": "对比",
     "pricing": "定价",
     "docs": "文档",
     "signIn": "登录",
@@ -20,6 +26,8 @@
     "ariaLabel": "页脚导航",
     "tagline": "卖家邮局 · 自有通道、清楚定价、每次发送都心里有数",
     "home": "首页",
+    "templates": "邮件模板",
+    "compare": "方案对比",
     "pricing": "套餐定价",
     "docs": "使用文档",
     "signIn": "登录账号",
@@ -28,7 +36,7 @@
   },
   "hero": {
     "headline": "连接你的发信通道，让每一封客户邮件都发得踏实。",
-    "subtitle": "卖家邮局为独立站与外贸店铺而建：直连你自己的阿里云 DirectMail、Amazon SES 或 SendGrid 账号，发前核对授权名单、退订页脚与发件人信息，锁定快照再由管理员确认投递。",
+    "subtitle": "卖家邮局为独立站与外贸店铺而建：直连你自己的阿里云 DirectMail 账号（Amazon SES 与 SendGrid 适配器已内置、按批次开放），发前核对授权名单、退订页脚与发件人信息，锁定快照再由管理员确认投递。",
     "primaryCta": "免费开始使用",
     "secondaryCta": "查看套餐定价",
     "signedInCta": "进入工作台",
@@ -38,7 +46,7 @@
       "campaignName": "秋季上新 · 老客户首单回馈",
       "statusLocked": "已锁定，待确认发送",
       "channelHeading": "1. 发件通道与域名验证",
-      "channelHint": "点击切换预览不同自有 ESP 通道配置",
+      "channelHint": "点击切换预览不同自有 ESP 通道配置（DirectMail 已上线，SES / SendGrid 适配中）",
       "channelVerified": "通道已验证",
       "fromLabel": "发件人",
       "dnsLabel": "域名与鉴权",
@@ -62,18 +70,18 @@
         },
         "amazon_ses": {
           "label": "Amazon SES",
-          "region": "美东（us-east-1）",
+          "region": "美东（us-east-1 · 即将开放）",
           "fromAlias": "晨雾手作 · 客服台",
           "fromEmail": "hello@morningmist.shop",
-          "dns": "Easy DKIM · MAIL FROM 域已验证",
+          "dns": "Easy DKIM · MAIL FROM 域验证（适配器已内置）",
           "receipt": "Amazon SNS 主题回执（自动握手）"
         },
         "sendgrid": {
           "label": "SendGrid",
-          "region": "全球节点（api.sendgrid.com）",
+          "region": "全球节点（api.sendgrid.com · 即将开放）",
           "fromAlias": "晨雾手作 · 客服台",
           "fromEmail": "hello@morningmist.shop",
-          "dns": "Domain Authentication 已通过",
+          "dns": "Domain Authentication 验证（适配器已内置）",
           "receipt": "Signed Event Webhook 验签回执"
         }
       }
@@ -86,7 +94,7 @@
       "esp": {
         "index": "01",
         "title": "自有 ESP 直连，不收发信加价",
-        "summary": "原生支持阿里云 DirectMail、Amazon SES 与 SendGrid。凭据加密保存在工作区内，通道费用直接由服务商按原价结算。",
+        "summary": "当前正式支持阿里云 DirectMail 直连，Amazon SES 与 SendGrid 适配器与回执已内置、待生产验收后分批开放。凭据加密保存在工作区内，通道费用直接由服务商按原价结算。",
         "detail": "独立域名信誉 · 支持自定义速率与区域 · 凭据加密存储"
       },
       "consent": {
@@ -106,6 +114,7 @@
   "templates": {
     "title": "开箱即用的 6 套电商核心场景模板",
     "description": "每个新建工作区默认预置 6 套纯文本电商模板（不占用自定义模板额度），支持客户姓名、店铺名称、商品与优惠码等动态变量及系统合规页脚。",
+    "viewAllLink": "浏览完整模板库与变量说明",
     "sampleBadge": "示例预览 · 真实发件组件渲染",
     "tabsAriaLabel": "选择电商邮件模板场景",
     "modeAriaLabel": "切换预览内容形态",
@@ -159,6 +168,84 @@
       }
     }
   },
+  "templatesPage": {
+    "breadcrumbsAria": "模板库面包屑导航",
+    "homeLabel": "首页",
+    "templatesLabel": "邮件模板",
+    "title": "6 套开箱即用的纯文本电商邮件模板",
+    "description": "覆盖独立站与外贸全生命周期的 6 个核心联络场景。所有工作区免费内置，不占用自定义模板额度，发前与真实 From 头、动态变量及签名退订页脚同屏核对。",
+    "builtinNotice": "全工作区免费内置：免费版额外可建 {customTemplates} 个自定义模板，专业版与团队版自定义模板不限数量。",
+    "filterAriaLabel": "按电商使用场景筛选模板",
+    "groups": {
+      "all": "全部模板（{count}）",
+      "acquisition": "获客与促销",
+      "conversion": "转化与履约",
+      "retention": "复购与口碑"
+    },
+    "variablesUsedLabel": "当前模板引用变量",
+    "copyButton": "复制纯文本示例",
+    "copiedButton": "已复制纯文本",
+    "copySuccess": "已复制「{name}」纯文本主题与正文",
+    "copyFailed": "未能写入剪贴板，请手动选中复制",
+    "catalogHeading": "全部 6 套预置模板一览",
+    "catalogDescription": "点击任意模板卡片可切回上方主画布核对发件头、变量填充与合规退订页脚。",
+    "inspectButton": "在画布中预览",
+    "inspectingButton": "正在预览",
+    "useCtaAnonymous": "免费创建工作区直接套用",
+    "useCtaSignedIn": "打开工作台模板库",
+    "variablesHeading": "7 个内置动态变量与安全回退规则",
+    "variablesDescription": "系统会在生成活动预览与锁定发送快照时按收件人资料实时替换变量；若单条客户记录缺少变量，会提前在预览校验中标出。",
+    "variables": {
+      "name": {
+        "label": "客户姓名",
+        "description": "优先取客户姓名；当某位客户未填写姓名时，系统会自动回退为邮箱 @ 前缀。"
+      },
+      "email": {
+        "label": "客户邮箱",
+        "description": "当前收件人的已验证联系邮箱地址。"
+      },
+      "store_name": {
+        "label": "店铺名称",
+        "description": "读取自工作区「邮局设置 → 店铺信息」，同时出现在系统合规页脚中。"
+      },
+      "sender_name": {
+        "label": "发件人署名",
+        "description": "读取自工作区发件署名设置，适合店主或客服团队落款。"
+      },
+      "discount": {
+        "label": "优惠信息",
+        "description": "在活动草稿中填入本次优惠码或折扣说明，统一注入所有套用该模板的邮件。"
+      },
+      "product": {
+        "label": "商品名称",
+        "description": "在活动草稿中指定本次主推或待评价商品名称。"
+      },
+      "order_number": {
+        "label": "订单号",
+        "description": "用于发货或售后跟进活动的订单编号字段。"
+      }
+    },
+    "complianceHeading": "纯文本送达原则与发前合规保障",
+    "complianceDescription": "卖家邮局默认以纯文本与轻量结构为主，尽量减少复杂营销 HTML 触发的促销折叠与样式错位，并把合规校验放进发送前一步。",
+    "complianceItems": {
+      "c1": {
+        "title": "发前锁定收件人与正文快照",
+        "body": "活动确认后即锁定当前渲染后的主题、正文与受众名单快照，避免发送过程中被后续模板修改干扰。"
+      },
+      "c2": {
+        "title": "系统自动追加双语合规页脚",
+        "body": "无论哪套模板，实际发出时均会自动附带店铺真实实体邮寄地址与 HMAC 签名的一键退订链接，防伪造且支持中英文双语退订页。"
+      },
+      "c3": {
+        "title": "自有 ESP 直连与回执闭环",
+        "body": "当前工作区正式开放阿里云邮件推送（DirectMail）直连；Amazon SES 与 SendGrid 适配器与回执已内置，待云资源验收后分批放开。"
+      }
+    },
+    "closingTitle": "一分钟创建工作区，直接编辑并预览这 6 套模板",
+    "closingDescription": "无需先绑卡：注册即可试用 6 套预置模板与发前核对单；当你准备好接入阿里云 DirectMail 发件域名时再发送测试信。",
+    "closingSecondaryPricing": "查看套餐与额度",
+    "closingSecondaryCompare": "对比其他邮件工具"
+  },
   "workflow": {
     "title": "从配置通道到稳妥发出，只需三步",
     "description": "把前置合规检查放到工作台流程里，不让「配置错了才发现」发生在发送之后。",
@@ -166,7 +253,7 @@
       "s1": {
         "step": "第 1 步",
         "title": "连接你的发信通道与实体地址",
-        "body": "保存店铺名称与页脚真实联系地址，接入你的阿里云 DirectMail、Amazon SES 或 SendGrid 密钥，向管理员邮箱发一封测试邮件确认通畅。"
+        "body": "保存店铺名称与页脚真实联系地址，接入你的阿里云 DirectMail 密钥（SES 与 SendGrid 适配器待分批开放），向管理员邮箱发一封测试邮件确认通畅。"
       },
       "s2": {
         "step": "第 2 步",
@@ -223,7 +310,7 @@
     "items": {
       "q1": {
         "question": "软件订阅费用包含 ESP 发信通道费用吗？",
-        "answer": "不包含，也不收任何加价。你在卖家邮局支付的是工作台软件订阅；实际的邮件投递通过你自己的阿里云 DirectMail、Amazon SES 或 SendGrid 账号发出，通道费用按服务商官方账单直接结算，因此发信量越大综合成本越可控。"
+        "answer": "不包含，也不收任何加价。你在卖家邮局支付的是工作台软件订阅；实际的邮件投递通过你自己的发信通道账号（当前正式开放阿里云 DirectMail，Amazon SES 与 SendGrid 适配器已内置、按批次开放）发出，通道费用按服务商官方账单直接结算。"
       },
       "q2": {
         "question": "为什么不直接内置共享代发，而要连我自己的账号？",
@@ -299,11 +386,12 @@
     "twoBills": {
       "title": "两笔账算清楚：工作台订阅 + 你的自有通道",
       "description": "不像传统按联系人阶梯加收高额发信费的平台，卖家邮局把软件能力和通道成本彻底分开。",
+      "compareLink": "阅读两笔账与竞品对比指南",
       "softwareTitle": "第 1 笔账 · 卖家邮局软件订阅",
       "softwareBody": "提供客户库与订阅授权隔离、6 套电商模板与变量预览、发前受众快照锁定、合规退订页脚与团队协作。费用固定封顶，不因邮件发送次数抽成。",
       "softwareNote": "免费版 $0 · 专业版 {proMonthly}/月 · 团队版 {teamMonthly}/月",
       "espTitle": "第 2 笔账 · 你的自有 ESP 发信通道",
-      "espBody": "直接绑定你自己的阿里云 DirectMail、Amazon SES 或 SendGrid 账号。每一封邮件走你名下的域名与密钥发出，费用按通道官方原价由服务商直接结算。",
+      "espBody": "直接绑定你自己的发信通道账号：当前正式支持阿里云 DirectMail，Amazon SES 与 SendGrid 适配器与回执已内置待开放。每一封邮件走你名下的域名与密钥发出，费用按官方原价由服务商结算。",
       "espNote": "零加价转售 · 域名信誉完全独立 · 日发信护栏仅作平台安全保护"
     },
     "comparison": {
@@ -336,8 +424,8 @@
         "auditLogs": "操作审计日志保留",
         "auditLogsPro": "近 {days} 天",
         "auditLogsTeam": "完整历史保留",
-        "espSupport": "自有 ESP 直连（DirectMail / SES / SendGrid）",
-        "espIncluded": "支持全部 3 家通道",
+        "espSupport": "自有 ESP 直连（DirectMail 已开放 / SES 与 SendGrid 适配中）",
+        "espIncluded": "DirectMail 已上线 · 多通道已适配",
         "dailySafeguard": "平台日发信安全护栏（非计费项）",
         "dailySafeguardFree": "{count} 封 / 日",
         "dailySafeguardPro": "{count} 封 / 日",
@@ -365,6 +453,26 @@
         }
       }
     }
+  },
+  "compare": {
+    "breadcrumbsAria": "方案对比面包屑导航",
+    "homeLabel": "首页",
+    "compareLabel": "方案对比",
+    "readDetailLabel": "查看完整对比",
+    "dimensionColumn": "对比维度",
+    "pixelEdmColumn": "卖家邮局（Pixel EDM）",
+    "bestForUsHeading": "什么情况更适合选卖家邮局",
+    "bestForOtherHeading": "什么情况更适合选对方（坦诚建议）",
+    "faqHeading": "选型与迁移常见问答",
+    "otherComparisonsHeading": "延伸对比阅读",
+    "overviewMatrixHeading": "三类模式一眼对比",
+    "overviewMatrixDescription": "先明确自己要解决的是「纯文本可信触达 + 自有通道低成本」，还是「重视觉自动化营销 / 底层 API 自研」。",
+    "guidesSectionHeading": "专题对比清单",
+    "guidesSectionDescription": "点击进入具体对比页，查看逐项架构差异、坦诚的场景取舍与常见迁移问答。",
+    "ctaRegister": "免费创建工作区",
+    "ctaWorkspace": "进入工作台",
+    "ctaPricing": "查看完整定价",
+    "ctaTemplates": "浏览 6 套内置模板"
   },
   "docs": {
     "title": "使用文档与发信接入指南",

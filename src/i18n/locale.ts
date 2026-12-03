@@ -2,6 +2,7 @@ import "server-only";
 
 import { cache } from "react";
 import { cookies, headers } from "next/headers";
+import { MARKETING_LOCALE_HEADER } from "@/lib/seo";
 import { serverClient } from "@/lib/supabase/server";
 import { hasSupabaseAuthCookie, isConfigured } from "@/lib/supabase/config";
 import type { Database } from "@/lib/supabase/database.types";
@@ -84,11 +85,21 @@ export async function resolveBrowserOrCookieLocale(): Promise<AppLocale> {
 }
 
 /**
- * 站点请求级语言协商（按方案 §4.3）：
- * - 登录后：members.locale → NEXT_LOCALE cookie → Accept-Language → zh-CN
- * - 未登录：NEXT_LOCALE cookie → Accept-Language → zh-CN
+ * 站点请求级语言协商：
+ * - 公开营销页：若存在由 proxy 按路径注入的 x-marketing-locale，优先返回该确定语言；
+ * - 登录后（工作台/认证页）：members.locale → NEXT_LOCALE cookie → Accept-Language → zh-CN
+ * - 未登录（认证页）：NEXT_LOCALE cookie → Accept-Language → zh-CN
  */
 export const resolveRequestLocale = cache(async (): Promise<AppLocale> => {
+  try {
+    const headerStore = await headers();
+    const marketingLocale = headerStore.get(MARKETING_LOCALE_HEADER);
+    if (isAppLocale(marketingLocale)) {
+      return marketingLocale;
+    }
+  } catch {
+    // 非请求上下文时回退 Cookie / 浏览器协商逻辑。
+  }
   try {
     const { member } = await getCachedAuthMember();
     if (member?.locale && isAppLocale(member.locale)) {

@@ -25,6 +25,7 @@ import {
   type HelpLocale,
   type LocalizedHelpSection,
 } from "@/features/help/docs-data";
+import { localizeMarketingPath } from "@/lib/seo";
 import styles from "./docs.module.css";
 
 const CATEGORY_ORDER: readonly HelpDocCategory[] = [
@@ -94,7 +95,9 @@ export function DocsIndexView({
               </p>
             </div>
             <Button asChild>
-              <Link href="/docs/directmail-setup">
+              <Link
+                href={localizeMarketingPath("/docs/directmail-setup", locale)}
+              >
                 {t("featuredAction")}
                 <ArrowRight aria-hidden="true" />
               </Link>
@@ -207,7 +210,10 @@ export function DocsIndexView({
                     return (
                       <Link
                         key={item.slug}
-                        href={`/docs/${item.slug}`}
+                        href={localizeMarketingPath(
+                          `/docs/${item.slug}`,
+                          locale,
+                        )}
                         className={styles.guideCard}
                       >
                         <div className={styles.guideCardHead}>
@@ -281,7 +287,9 @@ export function DocsIndexView({
                     </Link>
                   </Button>
                   <Button asChild variant="outline">
-                    <Link href="/pricing">{t("ctaPricing")}</Link>
+                    <Link href={localizeMarketingPath("/pricing", locale)}>
+                      {t("ctaPricing")}
+                    </Link>
                   </Button>
                 </>
               )}

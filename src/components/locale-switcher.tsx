@@ -1,7 +1,7 @@
 "use client";
 
 import { useTransition } from "react";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
 import { DropdownMenu } from "radix-ui";
 import { Check, Languages } from "lucide-react";
@@ -9,6 +9,7 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { setUserLocale } from "@/i18n/actions";
 import { isAppLocale, type AppLocale } from "@/i18n/config";
+import { switchMarketingPathLocale } from "@/lib/seo";
 
 const LOCALE_OPTIONS: readonly { value: AppLocale; labelKey: "zhCN" | "en" }[] =
   [
@@ -18,6 +19,7 @@ const LOCALE_OPTIONS: readonly { value: AppLocale; labelKey: "zhCN" | "en" }[] =
 
 function useLocaleSwitch() {
   const router = useRouter();
+  const pathname = usePathname();
   const rawLocale = useLocale();
   const currentLocale: AppLocale = isAppLocale(rawLocale) ? rawLocale : "zh-CN";
   const t = useTranslations("common.language");
@@ -30,6 +32,12 @@ function useLocaleSwitch() {
         const result = await setUserLocale(next);
         if (!result.ok) {
           toast.error(t("saveFailed"));
+          return;
+        }
+        const marketingTarget = switchMarketingPathLocale(pathname, next);
+        if (marketingTarget && marketingTarget !== pathname) {
+          // 跨中英文配对营销 URL 时整页跳转到目标路径，保证根布局 <html lang> 与语言上下文同步刷新。
+          window.location.assign(marketingTarget);
           return;
         }
         router.refresh();
