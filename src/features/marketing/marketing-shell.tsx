@@ -7,39 +7,76 @@ import { Brand } from "@/components/brand";
 import { LocaleToggle } from "@/components/locale-switcher";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { Button } from "@/components/ui/button";
+import type { AppLocale } from "@/i18n/config";
+import { localizeMarketingPath, stripMarketingLocalePrefix } from "@/lib/seo";
 import styles from "./marketing.module.css";
 
-export function MarketingHeader({ isSignedIn }: { isSignedIn: boolean }) {
+export function MarketingHeader({
+  isSignedIn,
+  locale,
+}: {
+  isSignedIn: boolean;
+  locale: AppLocale;
+}) {
   const pathname = usePathname();
   const t = useTranslations("marketing.nav");
+  const activeBasePath = stripMarketingLocalePrefix(pathname)?.basePath ?? "/";
+
+  const homeHref = localizeMarketingPath("/", locale);
+  const templatesHref = localizeMarketingPath("/email-templates", locale);
+  const compareHref = localizeMarketingPath("/compare", locale);
+  const pricingHref = localizeMarketingPath("/pricing", locale);
+  const docsHref = localizeMarketingPath("/docs", locale);
 
   return (
     <header className={styles.header}>
       <div className={styles.headerInner}>
         <div className={styles.headerLeft}>
-          <Link href="/" className={styles.brandLink}>
+          <Link href={homeHref} className={styles.brandLink}>
             <Brand />
           </Link>
           <nav className={styles.headerNav} aria-label={t("ariaLabel")}>
             <Link
-              href="/"
+              href={homeHref}
               className={styles.navLink}
-              aria-current={pathname === "/" ? "page" : undefined}
+              aria-current={activeBasePath === "/" ? "page" : undefined}
             >
               {t("home")}
             </Link>
             <Link
-              href="/pricing"
+              href={templatesHref}
               className={styles.navLink}
-              aria-current={pathname === "/pricing" ? "page" : undefined}
+              aria-current={
+                activeBasePath === "/email-templates" ? "page" : undefined
+              }
+            >
+              {t("templates")}
+            </Link>
+            <Link
+              href={compareHref}
+              className={styles.navLink}
+              aria-current={
+                activeBasePath === "/compare" ||
+                activeBasePath.startsWith("/compare/")
+                  ? "page"
+                  : undefined
+              }
+            >
+              {t("compare")}
+            </Link>
+            <Link
+              href={pricingHref}
+              className={styles.navLink}
+              aria-current={activeBasePath === "/pricing" ? "page" : undefined}
             >
               {t("pricing")}
             </Link>
             <Link
-              href="/docs"
+              href={docsHref}
               className={styles.navLink}
               aria-current={
-                pathname === "/docs" || pathname.startsWith("/docs/")
+                activeBasePath === "/docs" ||
+                activeBasePath.startsWith("/docs/")
                   ? "page"
                   : undefined
               }
@@ -76,7 +113,13 @@ export function MarketingHeader({ isSignedIn }: { isSignedIn: boolean }) {
   );
 }
 
-export function MarketingFooter({ isSignedIn }: { isSignedIn: boolean }) {
+export function MarketingFooter({
+  isSignedIn,
+  locale,
+}: {
+  isSignedIn: boolean;
+  locale: AppLocale;
+}) {
   const t = useTranslations("marketing.footer");
 
   return (
@@ -84,13 +127,34 @@ export function MarketingFooter({ isSignedIn }: { isSignedIn: boolean }) {
       <div className={`${styles.container} ${styles.footerInner}`}>
         <p className={styles.footerTagline}>{t("tagline")}</p>
         <nav className={styles.footerNav} aria-label={t("ariaLabel")}>
-          <Link href="/" className={styles.footerLink}>
+          <Link
+            href={localizeMarketingPath("/", locale)}
+            className={styles.footerLink}
+          >
             {t("home")}
           </Link>
-          <Link href="/pricing" className={styles.footerLink}>
+          <Link
+            href={localizeMarketingPath("/email-templates", locale)}
+            className={styles.footerLink}
+          >
+            {t("templates")}
+          </Link>
+          <Link
+            href={localizeMarketingPath("/compare", locale)}
+            className={styles.footerLink}
+          >
+            {t("compare")}
+          </Link>
+          <Link
+            href={localizeMarketingPath("/pricing", locale)}
+            className={styles.footerLink}
+          >
             {t("pricing")}
           </Link>
-          <Link href="/docs" className={styles.footerLink}>
+          <Link
+            href={localizeMarketingPath("/docs", locale)}
+            className={styles.footerLink}
+          >
             {t("docs")}
           </Link>
           {isSignedIn ? (

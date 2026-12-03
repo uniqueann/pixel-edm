@@ -1,15 +1,21 @@
 {
   "meta": {
     "homeTitle": "Pixel EDM · Calm Email Marketing on Your Own ESP",
-    "homeDescription": "Connect your own Alibaba Cloud DirectMail, Amazon SES, or SendGrid account. Import consented contacts, preview 6 e-commerce templates, and lock campaign snapshots with zero per-send markup.",
+    "homeDescription": "Connect your own Alibaba Cloud DirectMail account (Amazon SES & SendGrid adapters built-in, rolling out in batches). Import consented contacts, preview 6 e-commerce templates, and lock campaign snapshots with zero per-send markup.",
     "pricingTitle": "Pricing",
     "pricingDescription": "Compare Pixel EDM Free, Pro, and Team plans. Clear contact and collaboration tiers with zero markup on your own ESP delivery channel.",
     "docsTitle": "Documentation & Sending Guides",
-    "docsDescription": "Complete Pixel EDM guides covering Alibaba Cloud DirectMail DNS & EventBridge setup, consented contacts, campaign snapshot locking, and workspace roles."
+    "docsDescription": "Complete Pixel EDM guides covering Alibaba Cloud DirectMail DNS & EventBridge setup, consented contacts, campaign snapshot locking, and workspace roles.",
+    "templatesTitle": "E-Commerce Plain-Text Email Templates",
+    "templatesDescription": "Browse all 6 built-in plain-text e-commerce email templates included free in every Pixel EDM workspace: welcome, abandoned cart, promotions, shipping updates, win-back, and review requests.",
+    "compareTitle": "Compare Pixel EDM & Email Architectures",
+    "compareDescription": "Compare Pixel EDM's bring-your-own-ESP workspace model against Mailchimp, Klaviyo, or DIY cloud ESP scripts — honest billing, feature, and fit tradeoffs."
   },
   "nav": {
     "ariaLabel": "Public navigation",
     "home": "Home",
+    "templates": "Templates",
+    "compare": "Compare",
     "pricing": "Pricing",
     "docs": "Docs",
     "signIn": "Sign in",
@@ -20,6 +26,8 @@
     "ariaLabel": "Footer navigation",
     "tagline": "Pixel EDM · Your own sending domain, clear pricing, and predictable campaigns",
     "home": "Home",
+    "templates": "Templates",
+    "compare": "Compare",
     "pricing": "Pricing",
     "docs": "Docs",
     "signIn": "Sign in",
@@ -28,7 +36,7 @@
   },
   "hero": {
     "headline": "Connect your own sending channel and ship every customer email with confidence.",
-    "subtitle": "Built for DTC and export stores. Link your own Alibaba Cloud DirectMail, Amazon SES, or SendGrid account, verify consent and compliance footers before sending, and lock every audience snapshot prior to dispatch.",
+    "subtitle": "Built for DTC and export stores. Link your own Alibaba Cloud DirectMail account (with Amazon SES and SendGrid adapters built-in and rolling out), verify consent and compliance footers before sending, and lock every audience snapshot prior to dispatch.",
     "primaryCta": "Start free",
     "secondaryCta": "View pricing",
     "signedInCta": "Open workspace",
@@ -38,7 +46,7 @@
       "campaignName": "Autumn Drop · Returning Customer Note",
       "statusLocked": "Locked · Ready to confirm",
       "channelHeading": "1. Channel & domain verification",
-      "channelHint": "Click to inspect how each supported ESP connects",
+      "channelHint": "Click to inspect ESP channel profiles (DirectMail is live; SES / SendGrid adapters built-in, rolling out)",
       "channelVerified": "Verified",
       "fromLabel": "From",
       "dnsLabel": "DNS & auth",
@@ -62,18 +70,18 @@
         },
         "amazon_ses": {
           "label": "Amazon SES",
-          "region": "US East (us-east-1)",
+          "region": "US East (us-east-1 · staged)",
           "fromAlias": "Harbor Roast Studio",
           "fromEmail": "hello@harborroast.shop",
-          "dns": "Easy DKIM · Custom MAIL FROM verified",
+          "dns": "Easy DKIM · Custom MAIL FROM (adapter built-in)",
           "receipt": "Amazon SNS receipts (auto-confirmed)"
         },
         "sendgrid": {
           "label": "SendGrid",
-          "region": "Global (api.sendgrid.com)",
+          "region": "Global (api.sendgrid.com · staged)",
           "fromAlias": "Harbor Roast Studio",
           "fromEmail": "hello@harborroast.shop",
-          "dns": "Domain Authentication verified",
+          "dns": "Domain Authentication (adapter built-in)",
           "receipt": "Signed Event Webhook verification"
         }
       }
@@ -86,7 +94,7 @@
       "esp": {
         "index": "01",
         "title": "Direct connection to your own ESP, zero markup",
-        "summary": "Natively integrates Alibaba Cloud DirectMail, Amazon SES, and SendGrid. Credentials stay encrypted in your workspace while you pay your provider directly.",
+        "summary": "Alibaba Cloud DirectMail is live today; Amazon SES and SendGrid adapters and webhook handlers are built-in and rolling out after production verification. Credentials stay encrypted while you pay your provider directly.",
         "detail": "Dedicated domain reputation · Region selection · Encrypted credential keyring"
       },
       "consent": {
@@ -106,6 +114,7 @@
   "templates": {
     "title": "Six ready-to-edit e-commerce templates",
     "description": "Every workspace starts with 6 plain-text starter templates (excluded from custom template limits), supporting dynamic customer, store, and promo variables alongside the compliance footer.",
+    "viewAllLink": "Explore full template library & variables",
     "sampleBadge": "Sample preview · Live outbound preview components",
     "tabsAriaLabel": "Select an e-commerce email template",
     "modeAriaLabel": "Switch template preview mode",
@@ -159,6 +168,84 @@
       }
     }
   },
+  "templatesPage": {
+    "breadcrumbsAria": "Templates breadcrumbs",
+    "homeLabel": "Home",
+    "templatesLabel": "Templates",
+    "title": "Six ready-to-edit e-commerce plain-text email templates",
+    "description": "Cover the six essential customer lifecycle moments for DTC and export stores. Included free in every workspace without counting toward your custom template quota.",
+    "builtinNotice": "Included free in every workspace: Free adds {customTemplates} custom templates on top; Pro and Team unlock unlimited custom templates.",
+    "filterAriaLabel": "Filter templates by store lifecycle stage",
+    "groups": {
+      "all": "All templates ({count})",
+      "acquisition": "Acquisition & promos",
+      "conversion": "Conversion & shipping",
+      "retention": "Retention & reviews"
+    },
+    "variablesUsedLabel": "Variables in this template",
+    "copyButton": "Copy plain-text sample",
+    "copiedButton": "Copied plain text",
+    "copySuccess": "Copied subject and body for \"{name}\"",
+    "copyFailed": "Could not access clipboard. Please copy the preview text manually.",
+    "catalogHeading": "All 6 starter templates at a glance",
+    "catalogDescription": "Select any template card to load its From header, variable preview, and compliance footer in the interactive canvas above.",
+    "inspectButton": "Preview in canvas",
+    "inspectingButton": "Previewing",
+    "useCtaAnonymous": "Create free workspace to customize",
+    "useCtaSignedIn": "Open workspace templates",
+    "variablesHeading": "Seven supported variables & safe fallbacks",
+    "variablesDescription": "Variables resolve automatically per recipient when generating previews and locking campaign snapshots. Missing fields are flagged before dispatch.",
+    "variables": {
+      "name": {
+        "label": "Customer name",
+        "description": "Uses the contact's name and automatically falls back to the email local-part before @ when blank."
+      },
+      "email": {
+        "label": "Customer email",
+        "description": "The recipient's verified email address."
+      },
+      "store_name": {
+        "label": "Store name",
+        "description": "Pulled from Settings → Store details and mirrored inside the compliance footer."
+      },
+      "sender_name": {
+        "label": "Sender sign-off",
+        "description": "Pulled from your workspace sign-off name setting for personal founder or support signatures."
+      },
+      "discount": {
+        "label": "Discount / promo code",
+        "description": "Campaign-level promo code or offer label injected cleanly across all recipients."
+      },
+      "product": {
+        "label": "Product name",
+        "description": "Campaign-level featured or recently purchased product name."
+      },
+      "order_number": {
+        "label": "Order number",
+        "description": "Order identifier used in shipping or follow-up outreach."
+      }
+    },
+    "complianceHeading": "Plain-text deliverability & pre-send compliance",
+    "complianceDescription": "Plain-text and lightweight formatting avoid heavy layout breakage and promotions-tab clutter while enforcing compliance before queueing.",
+    "complianceItems": {
+      "c1": {
+        "title": "Immutable campaign snapshot before dispatch",
+        "body": "Confirming an audience freezes the rendered subject, body, and recipient snapshot so later template edits never alter a queued campaign."
+      },
+      "c2": {
+        "title": "Automatic bilingual physical address & unsubscribe footer",
+        "body": "Every sent message appends your real store mailing address and an HMAC-signed one-click unsubscribe link supporting English, Chinese, and bilingual recipients."
+      },
+      "c3": {
+        "title": "Direct connection to your own ESP",
+        "body": "Alibaba Cloud DirectMail is live across all workspaces today; Amazon SES and SendGrid adapters and signed webhook handlers are built-in and rolling out sequentially."
+      }
+    },
+    "closingTitle": "Create a workspace in one minute and customize all 6 templates",
+    "closingDescription": "No credit card required: edit starter templates, inspect variable previews, and send a live test once your DirectMail domain is ready.",
+    "closingSecondaryPricing": "View plans & limits",
+    "closingSecondaryCompare": "Compare architectures"
+  },
   "workflow": {
     "title": "From channel setup to verified dispatch in three steps",
     "description": "Compliance and sender readiness happen inside the workflow before a campaign can ever be queued.",
@@ -166,7 +253,7 @@
       "s1": {
         "step": "Step 1",
         "title": "Connect your ESP and store address",
-        "body": "Save your store name and physical footer address, add your Alibaba DirectMail, Amazon SES, or SendGrid credentials, and send a test email to your inbox."
+        "body": "Save your store name and physical footer address, add your Alibaba DirectMail credentials (SES and SendGrid adapters are built-in for staged rollout), and send a test email to your inbox."
       },
       "s2": {
         "step": "Step 2",
@@ -223,7 +310,7 @@
     "items": {
       "q1": {
         "question": "Does the subscription include email sending fees from my ESP?",
-        "answer": "No — and there is zero markup. Your Pixel EDM subscription covers the workspace software, while actual email delivery goes through your own Alibaba Cloud DirectMail, Amazon SES, or SendGrid account billed at their direct rates."
+        "answer": "No — and there is zero markup. Your Pixel EDM subscription covers the workspace software, while actual email delivery goes through your own ESP account (Alibaba Cloud DirectMail is live now, with Amazon SES and SendGrid adapters built-in for staged rollout) billed at their direct rates."
       },
       "q2": {
         "question": "Why bring my own ESP instead of using a shared sending pool?",
@@ -299,11 +386,12 @@
     "twoBills": {
       "title": "Two transparent bills: Workspace software + Your ESP",
       "description": "Instead of inflating ESP transport costs as your contact list grows, Pixel EDM separates software workflow pricing from raw email delivery.",
+      "compareLink": "See how the two-bill model compares",
       "softwareTitle": "Bill 1 · Pixel EDM Workspace",
       "softwareBody": "Covers contact consent tracking, 6 starter templates, variable preview, pre-send audience snapshot locking, compliance footers, and team roles. Fixed predictable pricing.",
       "softwareNote": "Free $0 · Pro {proMonthly}/mo · Team {teamMonthly}/mo",
       "espTitle": "Bill 2 · Your Own ESP Account",
-      "espBody": "Connect your own Alibaba Cloud DirectMail, Amazon SES, or SendGrid account. Every email dispatches through your verified domain at your provider's native rate.",
+      "espBody": "Connect your own sending provider: Alibaba Cloud DirectMail is live today, with Amazon SES and SendGrid adapters built-in for staged rollout. Every email dispatches through your verified domain at your provider's native rate.",
       "espNote": "Zero transport markup · Isolated sender reputation · Daily safeguard caps only"
     },
     "comparison": {
@@ -336,8 +424,8 @@
         "auditLogs": "Activity log retention",
         "auditLogsPro": "{days} days",
         "auditLogsTeam": "Full history",
-        "espSupport": "BYO ESP (DirectMail / Amazon SES / SendGrid)",
-        "espIncluded": "All 3 providers",
+        "espSupport": "BYO ESP (DirectMail live / SES & SendGrid staged)",
+        "espIncluded": "DirectMail live · adapters built-in",
         "dailySafeguard": "Platform daily safeguard cap (non-billing)",
         "dailySafeguardFree": "{count} / day",
         "dailySafeguardPro": "{count} / day",
@@ -365,6 +453,26 @@
         }
       }
     }
+  },
+  "compare": {
+    "breadcrumbsAria": "Comparison breadcrumbs",
+    "homeLabel": "Home",
+    "compareLabel": "Compare",
+    "readDetailLabel": "Read full comparison",
+    "dimensionColumn": "Dimension",
+    "pixelEdmColumn": "Pixel EDM",
+    "bestForUsHeading": "When Pixel EDM is the stronger fit",
+    "bestForOtherHeading": "When the alternative fits better (honest take)",
+    "faqHeading": "Evaluation & migration FAQ",
+    "otherComparisonsHeading": "More comparisons",
+    "overviewMatrixHeading": "Three models compared at a glance",
+    "overviewMatrixDescription": "Decide first whether you need calm plain-text outreach on your own ESP, full visual automation suites, or custom in-house API scripts.",
+    "guidesSectionHeading": "Detailed side-by-side comparisons",
+    "guidesSectionDescription": "Explore architecture tradeoffs, billing structures, and migration questions for each option.",
+    "ctaRegister": "Create free workspace",
+    "ctaWorkspace": "Open workspace",
+    "ctaPricing": "View pricing",
+    "ctaTemplates": "Browse 6 starter templates"
   },
   "docs": {
     "title": "Documentation & Sending Guides",

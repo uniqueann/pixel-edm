@@ -8,6 +8,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { isAppLocale } from "@/i18n/config";
 import { DEFAULT_LOCALE, formatNumber } from "@/i18n/format";
+import { localizeMarketingPath } from "@/lib/seo";
 import {
   EDM_PLAN_CATALOG,
   EDM_PLAN_ORDER,
@@ -261,11 +262,18 @@ export function PricingView({
 
       <section className={`${styles.section} ${styles.sectionBorder}`}>
         <div className={styles.container}>
-          <div className={styles.sectionHeader}>
-            <h2 className={styles.sectionTitle}>{t("twoBills.title")}</h2>
-            <p className={styles.sectionDescription}>
-              {t("twoBills.description")}
-            </p>
+          <div className={styles.sectionHeaderSplit}>
+            <div className={styles.sectionHeader}>
+              <h2 className={styles.sectionTitle}>{t("twoBills.title")}</h2>
+              <p className={styles.sectionDescription}>
+                {t("twoBills.description")}
+              </p>
+            </div>
+            <Button asChild variant="outline">
+              <Link href={localizeMarketingPath("/compare", locale)}>
+                {t("twoBills.compareLink")}
+              </Link>
+            </Button>
           </div>
           <div className={styles.twoBillsGrid}>
             <article className={styles.twoBillPanel}>

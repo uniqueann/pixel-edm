@@ -1,0 +1,463 @@
+/* 方案与竞品对比页（/compare 与 /compare/[slug]）样式：遵循 DESIGN.md 暖灰/深蓝语义变量、1px hairline 与表格响应式规则。 */
+
+.container {
+  width: 100%;
+  max-width: 1180px;
+  margin: 0 auto;
+  padding-inline: 20px;
+}
+
+.hero {
+  padding: 40px 0 32px;
+  border-bottom: 1px solid var(--border);
+}
+
+.breadcrumbs {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  margin-bottom: 16px;
+  font-size: 0.8125rem;
+  color: var(--muted-foreground);
+}
+
+.breadcrumbLink {
+  display: inline-flex;
+  align-items: center;
+  color: var(--muted-foreground);
+  text-decoration: none;
+  border-radius: 6px;
+  padding: 2px 4px;
+}
+
+.breadcrumbLink:hover {
+  color: var(--foreground);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.breadcrumbCurrent {
+  color: var(--foreground);
+  font-weight: 500;
+}
+
+.heroTitle {
+  margin: 0;
+  font-family: "Fraunces", "PingFang SC", serif;
+  font-size: clamp(1.75rem, 2.8vw, 2.35rem);
+  font-weight: 600;
+  line-height: 1.26;
+  letter-spacing: -0.015em;
+  color: var(--foreground);
+  max-width: 30ch;
+  text-wrap: balance;
+}
+
+.heroDescription {
+  margin: 12px 0 0;
+  max-width: 72ch;
+  font-size: 0.9375rem;
+  line-height: 1.72;
+  color: var(--muted-foreground);
+  text-wrap: pretty;
+}
+
+.tldrCard {
+  margin-top: 22px;
+  padding: 18px 20px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: var(--card);
+  max-width: 82ch;
+}
+
+.tldrText {
+  margin: 0;
+  font-size: 0.9375rem;
+  line-height: 1.72;
+  color: var(--foreground);
+  font-variant-numeric: tabular-nums;
+}
+
+.section {
+  padding: 44px 0;
+}
+
+.sectionBorder {
+  border-top: 1px solid var(--border);
+}
+
+.sectionHeader {
+  max-width: 70ch;
+  margin-bottom: 24px;
+}
+
+.sectionTitle {
+  margin: 0;
+  font-family: "Fraunces", "PingFang SC", serif;
+  font-size: clamp(1.3125rem, 2.1vw, 1.65rem);
+  font-weight: 600;
+  line-height: 1.35;
+  color: var(--foreground);
+}
+
+.sectionDescription {
+  margin: 8px 0 0;
+  font-size: 0.9375rem;
+  line-height: 1.68;
+  color: var(--muted-foreground);
+  text-wrap: pretty;
+}
+
+.cardsGrid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+  align-items: stretch;
+}
+
+.compareCard {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 18px;
+  padding: 22px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: var(--card);
+  text-decoration: none;
+  color: inherit;
+  transition:
+    border-color 150ms ease,
+    background-color 150ms ease;
+}
+
+.compareCard:hover {
+  border-color: var(--input);
+  background: color-mix(in oklab, var(--card) 92%, var(--muted));
+}
+
+.compareCardTitle {
+  margin: 0;
+  font-family: "Fraunces", "PingFang SC", serif;
+  font-size: 1.125rem;
+  font-weight: 600;
+  line-height: 1.4;
+  color: var(--foreground);
+}
+
+.compareCardSummary {
+  margin: 8px 0 0;
+  font-size: 0.875rem;
+  line-height: 1.68;
+  color: var(--muted-foreground);
+}
+
+.compareCardFoot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-top: 14px;
+  border-top: 1px solid var(--border);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  color: var(--foreground);
+}
+
+.ledger {
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+}
+
+.ledgerRow {
+  display: grid;
+  grid-template-columns: 3.5rem minmax(0, 1.05fr) minmax(0, 1.35fr);
+  align-items: start;
+  gap: 16px 24px;
+  padding: 22px 0;
+}
+
+.ledgerRow + .ledgerRow {
+  border-top: 1px solid var(--border);
+}
+
+.ledgerIndex {
+  font-family: "Fraunces", serif;
+  font-size: 1.125rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--muted-foreground);
+  line-height: 1.4;
+}
+
+.ledgerTitle {
+  margin: 0;
+  font-family: "Fraunces", "PingFang SC", serif;
+  font-size: 1.0625rem;
+  font-weight: 600;
+  line-height: 1.45;
+  color: var(--foreground);
+}
+
+.ledgerBody {
+  display: grid;
+  gap: 6px;
+}
+
+.ledgerSummary {
+  margin: 0;
+  font-size: 0.9375rem;
+  line-height: 1.65;
+  color: var(--foreground);
+  font-variant-numeric: tabular-nums;
+}
+
+.ledgerDetail {
+  margin: 0;
+  font-size: 0.8125rem;
+  line-height: 1.6;
+  color: var(--muted-foreground);
+}
+
+.tableWrap {
+  width: 100%;
+  max-width: 100%;
+  overflow-x: auto;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: var(--card);
+}
+
+.compareTable {
+  width: 100%;
+  min-width: 640px;
+  border-collapse: collapse;
+  text-align: left;
+  font-size: 0.875rem;
+}
+
+.compareTable th,
+.compareTable td {
+  padding: 14px 16px;
+  border-bottom: 1px solid var(--border);
+  vertical-align: top;
+  line-height: 1.62;
+  font-variant-numeric: tabular-nums;
+}
+
+.compareTable thead th {
+  background: var(--muted);
+  font-family: "Fraunces", "PingFang SC", serif;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  color: var(--foreground);
+}
+
+.compareTable tbody tr:last-child th,
+.compareTable tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.compareTable tbody th {
+  font-weight: 500;
+  color: var(--foreground);
+  width: 24%;
+}
+
+.compareTable tbody td {
+  color: var(--muted-foreground);
+}
+
+.cellHighlight {
+  color: var(--foreground) !important;
+  font-weight: 500;
+}
+
+.fitGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.fitPanel {
+  padding: 22px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: var(--card);
+  display: grid;
+  gap: 14px;
+  align-content: start;
+}
+
+.fitTitle {
+  margin: 0;
+  font-family: "Fraunces", "PingFang SC", serif;
+  font-size: 1.125rem;
+  font-weight: 600;
+  line-height: 1.4;
+  color: var(--foreground);
+}
+
+.fitList {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 10px;
+  font-size: 0.875rem;
+  line-height: 1.65;
+  color: var(--muted-foreground);
+}
+
+.fitList li {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+}
+
+.fitIconPositive {
+  flex-shrink: 0;
+  margin-top: 3px;
+  color: var(--green);
+}
+
+.fitIconNeutral {
+  flex-shrink: 0;
+  margin-top: 3px;
+  color: var(--muted-foreground);
+}
+
+.otherGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.otherLinkCard {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 16px 18px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--card);
+  text-decoration: none;
+  color: var(--foreground);
+  font-size: 0.9375rem;
+  font-weight: 600;
+  transition:
+    border-color 150ms ease,
+    background-color 150ms ease;
+}
+
+.otherLinkCard:hover {
+  border-color: var(--input);
+  background: var(--muted);
+}
+
+.closingCard {
+  padding: 28px;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px 24px;
+}
+
+.closingCopy {
+  max-width: 58ch;
+}
+
+.closingTitle {
+  margin: 0;
+  font-family: "Fraunces", "PingFang SC", serif;
+  font-size: clamp(1.3125rem, 2.2vw, 1.625rem);
+  font-weight: 600;
+  line-height: 1.35;
+  color: var(--foreground);
+}
+
+.closingDescription {
+  margin: 8px 0 0;
+  font-size: 0.9375rem;
+  line-height: 1.68;
+  color: var(--muted-foreground);
+}
+
+.closingActions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+@media (max-width: 960px) {
+  .cardsGrid,
+  .fitGrid,
+  .otherGrid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .ledgerRow {
+    grid-template-columns: 3rem minmax(0, 1fr);
+  }
+
+  .ledgerBody {
+    grid-column: 2;
+  }
+}
+
+@media (max-width: 640px), (pointer: coarse) {
+  .breadcrumbLink,
+  .compareCardFoot,
+  .otherLinkCard {
+    min-height: 44px;
+    min-width: 44px;
+  }
+}
+
+@media (max-width: 640px) {
+  .container {
+    padding-inline: 16px;
+  }
+
+  .hero {
+    padding: 28px 0 24px;
+  }
+
+  .section {
+    padding: 32px 0;
+  }
+
+  .ledgerRow {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+  }
+
+  .ledgerBody {
+    grid-column: 1;
+  }
+
+  .closingCard {
+    padding: 20px 18px;
+  }
+}
+
+@media (max-width: 360px) {
+  .container {
+    padding-inline: 12px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .compareCard,
+  .otherLinkCard {
+    transition: none;
+  }
+}

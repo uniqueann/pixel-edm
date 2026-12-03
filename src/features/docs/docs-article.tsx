@@ -16,6 +16,7 @@ import type {
   LocalizedHelpSection,
 } from "@/features/help/docs-data";
 import { InlineCodeText } from "@/features/help/inline-code";
+import { localizeMarketingPath } from "@/lib/seo";
 import styles from "./docs.module.css";
 
 export type DocsArticleCopy = {
@@ -69,7 +70,7 @@ export function DocsArticle({
                 {allSections.map((item) => (
                   <li key={item.slug}>
                     <Link
-                      href={`/docs/${item.slug}`}
+                      href={localizeMarketingPath(`/docs/${item.slug}`, locale)}
                       className={styles.sidebarLink}
                       aria-current={
                         item.slug === section.slug ? "page" : undefined
@@ -98,7 +99,10 @@ export function DocsArticle({
                   {allSections.map((item) => (
                     <li key={item.slug}>
                       <Link
-                        href={`/docs/${item.slug}`}
+                        href={localizeMarketingPath(
+                          `/docs/${item.slug}`,
+                          locale,
+                        )}
                         className={styles.sidebarLink}
                         aria-current={
                           item.slug === section.slug ? "page" : undefined
@@ -116,11 +120,17 @@ export function DocsArticle({
               className={styles.breadcrumbs}
               aria-label={copy.breadcrumbsAria}
             >
-              <Link href="/" className={styles.breadcrumbLink}>
+              <Link
+                href={localizeMarketingPath("/", locale)}
+                className={styles.breadcrumbLink}
+              >
                 {copy.homeLabel}
               </Link>
               <ChevronRight size={14} aria-hidden="true" />
-              <Link href="/docs" className={styles.breadcrumbLink}>
+              <Link
+                href={localizeMarketingPath("/docs", locale)}
+                className={styles.breadcrumbLink}
+              >
                 {copy.docsLabel}
               </Link>
               <ChevronRight size={14} aria-hidden="true" />
@@ -216,7 +226,10 @@ export function DocsArticle({
                   {relatedSections.map((related) => (
                     <li key={related.slug}>
                       <Link
-                        href={`/docs/${related.slug}`}
+                        href={localizeMarketingPath(
+                          `/docs/${related.slug}`,
+                          locale,
+                        )}
                         className={styles.relatedLink}
                       >
                         <span>{related.title}</span>
@@ -231,7 +244,10 @@ export function DocsArticle({
             <nav className={styles.pager} aria-label={copy.backToIndex}>
               {prevSection ? (
                 <Link
-                  href={`/docs/${prevSection.slug}`}
+                  href={localizeMarketingPath(
+                    `/docs/${prevSection.slug}`,
+                    locale,
+                  )}
                   className={styles.pagerLink}
                 >
                   <span className={styles.pagerLabel}>
@@ -241,7 +257,10 @@ export function DocsArticle({
                   <span className={styles.pagerTitle}>{prevSection.title}</span>
                 </Link>
               ) : (
-                <Link href="/docs" className={styles.pagerLink}>
+                <Link
+                  href={localizeMarketingPath("/docs", locale)}
+                  className={styles.pagerLink}
+                >
                   <span className={styles.pagerLabel}>
                     <ArrowLeft size={14} aria-hidden="true" />
                     {copy.backToIndex}
@@ -252,7 +271,10 @@ export function DocsArticle({
 
               {nextSection ? (
                 <Link
-                  href={`/docs/${nextSection.slug}`}
+                  href={localizeMarketingPath(
+                    `/docs/${nextSection.slug}`,
+                    locale,
+                  )}
                   className={`${styles.pagerLink} ${styles.pagerNext}`}
                 >
                   <span className={styles.pagerLabel}>
@@ -263,7 +285,7 @@ export function DocsArticle({
                 </Link>
               ) : (
                 <Link
-                  href="/docs"
+                  href={localizeMarketingPath("/docs", locale)}
                   className={`${styles.pagerLink} ${styles.pagerNext}`}
                 >
                   <span className={styles.pagerLabel}>
@@ -306,7 +328,9 @@ export function DocsArticle({
                       </Link>
                     </Button>
                     <Button asChild variant="outline">
-                      <Link href="/pricing">{copy.ctaPricing}</Link>
+                      <Link href={localizeMarketingPath("/pricing", locale)}>
+                        {copy.ctaPricing}
+                      </Link>
                     </Button>
                   </>
                 )}

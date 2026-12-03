@@ -2,9 +2,14 @@ import { Mail } from "lucide-react";
 import { NextIntlClientProvider } from "next-intl";
 import { getLocale, getMessages, getTranslations } from "next-intl/server";
 import { Brand } from "@/components/brand";
+import { DocumentLangSync } from "@/components/document-lang-sync";
 import { LocaleToggle } from "@/components/locale-switcher";
 import { ThemeToggle } from "@/components/theme-toggle";
-import { ROOT_CLIENT_NAMESPACES } from "@/i18n/config";
+import {
+  DEFAULT_LOCALE,
+  ROOT_CLIENT_NAMESPACES,
+  isAppLocale,
+} from "@/i18n/config";
 import { pickMessages } from "@/i18n/messages";
 
 export default async function Layout({
@@ -12,12 +17,13 @@ export default async function Layout({
 }: {
   children: React.ReactNode;
 }) {
-  const [locale, messages, tAuth, tShell] = await Promise.all([
+  const [rawLocale, messages, tAuth, tShell] = await Promise.all([
     getLocale(),
     getMessages(),
     getTranslations("auth"),
     getTranslations("shell"),
   ]);
+  const locale = isAppLocale(rawLocale) ? rawLocale : DEFAULT_LOCALE;
   // 认证路由组按需叠加 auth namespace，避免将全部业务词库注入登录页。
   const authMessages = pickMessages(messages, [
     ...ROOT_CLIENT_NAMESPACES,
@@ -25,6 +31,7 @@ export default async function Layout({
   ]);
   return (
     <NextIntlClientProvider locale={locale} messages={authMessages}>
+      <DocumentLangSync locale={locale} />
       <main className="auth-shell">
         <div className="auth-stack">
           <header className="auth-masthead">

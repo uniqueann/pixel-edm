@@ -46,17 +46,19 @@
 .headerNav {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 4px;
+  flex-wrap: wrap;
 }
 
 .navLink {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  padding: 6px 12px;
+  padding: 6px 11px;
   border-radius: 9px;
   font-size: 0.875rem;
   font-weight: 500;
+  white-space: nowrap;
   color: var(--muted-foreground);
   text-decoration: none;
   transition:
@@ -1061,6 +1063,15 @@
 
 /* —— 响应式收敛 —— */
 @media (max-width: 960px) {
+  .headerInner {
+    flex-wrap: wrap;
+  }
+
+  .headerLeft {
+    gap: 14px;
+    flex-wrap: wrap;
+  }
+
   .heroGrid {
     grid-template-columns: minmax(0, 1fr);
     gap: 28px;
