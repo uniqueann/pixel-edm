@@ -1,5 +1,6 @@
 import { NextIntlClientProvider } from "next-intl";
 import { getLocale, getMessages, getTranslations } from "next-intl/server";
+import { DocumentLangSync } from "@/components/document-lang-sync";
 import { resolveMarketingSignedIn } from "@/features/marketing/auth-status";
 import {
   MarketingFooter,
@@ -34,6 +35,7 @@ export default async function MarketingLayout({
 
   return (
     <NextIntlClientProvider locale={locale} messages={marketingMessages}>
+      <DocumentLangSync locale={locale} />
       <div className={styles.shell}>
         <a className="skip-link" href="#main-content">
           {tShell("skipToContent")}

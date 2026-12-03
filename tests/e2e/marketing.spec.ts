@@ -536,10 +536,17 @@ test("已登录用户停留公开页并展示进入工作台 CTA，双语全部�
     }
 
     await page.setViewportSize({ width: 1280, height: 800 });
-    await page.goto("/");
-    await expect(page.locator("html")).toHaveAttribute("lang", "zh-CN");
-    await header.getByRole("link", { name: "进入工作台" }).click();
+    // 验证从英文营销页 /en 软导航进入中文工作台时，AppShell 与 <html lang> 同步恢复成员偏好语言
+    await page.goto("/en");
+    await expect(page.locator("html")).toHaveAttribute("lang", "en");
+    await header.getByRole("link", { name: "Open workspace" }).click();
     await expect(page).toHaveURL(/\/dashboard$/);
+    await expect(page.locator("html")).toHaveAttribute("lang", "zh-CN");
+    await expect(
+      page
+        .getByRole("navigation", { name: "邮局导航" })
+        .getByRole("link", { name: "总览" }),
+    ).toBeVisible();
     await page.getByRole("button", { name: "退出当前账号" }).click();
     await expect(page).toHaveURL(/\/login$/);
   } finally {
