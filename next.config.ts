@@ -9,6 +9,9 @@ const privateLinkHeaders = [
 ];
 const config: NextConfig = {
   poweredByHeader: false,
+  experimental: {
+    globalNotFound: true,
+  },
   async headers() {
     return [
       { source: "/unsubscribe/:path*", headers: privateLinkHeaders },

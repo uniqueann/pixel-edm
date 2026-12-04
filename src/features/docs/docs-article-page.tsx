@@ -10,7 +10,6 @@ import {
   isHelpSectionId,
   type HelpLocale,
 } from "@/features/help/docs-data";
-import { resolveMarketingSignedIn } from "@/features/marketing/auth-status";
 import { buildDocsArticleJsonLd } from "@/lib/json-ld";
 import { buildMarketingAlternates } from "@/lib/seo";
 import { safeSiteUrl } from "@/lib/supabase/config";
@@ -70,10 +69,9 @@ export async function DocsArticlePageView({
     notFound();
   }
 
-  const [tDocs, tShell, isSignedIn] = await Promise.all([
+  const [tDocs, tShell] = await Promise.all([
     getTranslations({ locale, namespace: "marketing.docs" }),
     getTranslations({ locale, namespace: "shell" }),
-    resolveMarketingSignedIn(),
   ]);
   const section = getHelpSectionBySlug(slug, locale);
   if (!section) {
@@ -109,7 +107,6 @@ export async function DocsArticlePageView({
         nextSection={next}
         relatedSections={relatedSections}
         locale={locale}
-        isSignedIn={isSignedIn}
         copy={{
           breadcrumbsAria: tDocs("breadcrumbsAria"),
           homeLabel: tDocs("homeLabel"),

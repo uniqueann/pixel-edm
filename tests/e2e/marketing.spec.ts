@@ -40,6 +40,7 @@ test("未登录公开首页、定价、模板库、对比页与文档中心路�
   // 非法路由与不存在的 slug 均返回 404
   for (const notFoundRoute of [
     "/unknown-route-check-404",
+    "/en/nonexistent",
     "/docs/nonexistent-guide",
     "/en/docs/nonexistent-guide",
     "/compare/nonexistent",
@@ -384,10 +385,17 @@ test("未登录模板库、对比页、文档中心、OG 图、robots/sitemap、
     ]);
   }
 
-  // 9. 未知路径 404 页面渲染验证
+  // 9. 未知路径 404 页面渲染验证（含中文顶层 404 与英文根组 404）
   await page.goto("/unknown-route-check-404");
+  await expect(page.locator("html")).toHaveAttribute("lang", "zh-CN");
   await expect(
     page.getByRole("heading", { name: "没有找到这个页面", level: 1 }),
+  ).toBeVisible();
+
+  await page.goto("/en/nonexistent");
+  await expect(page.locator("html")).toHaveAttribute("lang", "en");
+  await expect(
+    page.getByRole("heading", { name: "Page not found", level: 1 }),
   ).toBeVisible();
 
   // 10. robots.txt 与 sitemap.xml 包含新增中英文路由与 hreflang
@@ -477,6 +485,15 @@ test("已登录用户停留公开页并展示进入工作台 CTA，双语全部�
       "/pricing",
       "/docs",
     ]) {
+      const signedInRes = await page.request.get(publicRoute, {
+        maxRedirects: 0,
+      });
+      expect(signedInRes.status(), `已登录 ${publicRoute}`).toBe(200);
+      expect(
+        signedInRes.headers()["cache-control"] ?? "",
+        `已登录 ${publicRoute} Cache-Control`,
+      ).not.toContain("private");
+
       await page.goto(publicRoute);
       await expect(page).toHaveURL(
         new RegExp(`${publicRoute === "/" ? "\\/$" : `${publicRoute}$`}`),
@@ -487,6 +504,15 @@ test("已登录用户停留公开页并展示进入工作台 CTA，双语全部�
     }
 
     for (const enRoute of ["/en", "/en/email-templates", "/en/compare"]) {
+      const signedInEnRes = await page.request.get(enRoute, {
+        maxRedirects: 0,
+      });
+      expect(signedInEnRes.status(), `已登录 ${enRoute}`).toBe(200);
+      expect(
+        signedInEnRes.headers()["cache-control"] ?? "",
+        `已登录 ${enRoute} Cache-Control`,
+      ).not.toContain("private");
+
       await page.goto(enRoute);
       await expect(page.locator("html")).toHaveAttribute("lang", "en");
       await expect(

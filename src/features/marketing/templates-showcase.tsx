@@ -20,6 +20,7 @@ import {
   type TemplateValues,
 } from "@/features/templates/model";
 import type { AppLocale } from "@/i18n/config";
+import { useMarketingAuth } from "./marketing-auth-context";
 import { STARTER_TEMPLATE_PREVIEWS } from "./starter-templates-preview";
 import styles from "./templates-showcase.module.css";
 
@@ -60,15 +61,10 @@ function extractVariables(subject: string, body: string): string[] {
 }
 
 /** 公开模板库交互画布：场景筛选、变量/原始模式切换、纯文本一键复制与 6 套模板目录。 */
-export function TemplatesShowcase({
-  locale,
-  isSignedIn,
-}: {
-  locale: AppLocale;
-  isSignedIn: boolean;
-}) {
+export function TemplatesShowcase({ locale }: { locale: AppLocale }) {
   const tTemplates = useTranslations("marketing.templates");
   const tPage = useTranslations("marketing.templatesPage");
+  const { isSignedIn } = useMarketingAuth();
   const baseId = useId();
 
   const [group, setGroup] = useState<TemplateGroup>("all");

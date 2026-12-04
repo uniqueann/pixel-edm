@@ -16,6 +16,10 @@ import type {
   LocalizedHelpSection,
 } from "@/features/help/docs-data";
 import { InlineCodeText } from "@/features/help/inline-code";
+import {
+  MarketingDocsCtaCard,
+  MarketingSignedInOnly,
+} from "@/features/marketing/marketing-auth-cta";
 import { localizeMarketingPath } from "@/lib/seo";
 import styles from "./docs.module.css";
 
@@ -47,7 +51,6 @@ export function DocsArticle({
   nextSection,
   relatedSections,
   locale,
-  isSignedIn,
   copy,
 }: {
   section: LocalizedHelpSection;
@@ -56,7 +59,6 @@ export function DocsArticle({
   nextSection: LocalizedHelpSection | null;
   relatedSections: LocalizedHelpSection[];
   locale: HelpLocale;
-  isSignedIn: boolean;
   copy: DocsArticleCopy;
 }) {
   return (
@@ -157,11 +159,7 @@ export function DocsArticle({
 
               {section.slug === "directmail-setup" ? (
                 <div className={styles.directmailBody}>
-                  <DirectMailSetupGuide
-                    locale={locale}
-                    mode="public"
-                    isSignedIn={isSignedIn}
-                  />
+                  <DirectMailSetupGuide locale={locale} mode="public" />
                 </div>
               ) : (
                 <div className={styles.articleProse}>
@@ -203,17 +201,19 @@ export function DocsArticle({
                     </Notice>
                   ) : null}
 
-                  {isSignedIn && section.links?.length ? (
-                    <div className="flex flex-wrap gap-3 pt-1">
-                      {section.links.map((link) => (
-                        <Button key={link.href} asChild variant="outline">
-                          <Link href={link.href}>
-                            {link.label}
-                            <ArrowRight aria-hidden="true" />
-                          </Link>
-                        </Button>
-                      ))}
-                    </div>
+                  {section.links?.length ? (
+                    <MarketingSignedInOnly>
+                      <div className="flex flex-wrap gap-3 pt-1">
+                        {section.links.map((link) => (
+                          <Button key={link.href} asChild variant="outline">
+                            <Link href={link.href}>
+                              {link.label}
+                              <ArrowRight aria-hidden="true" />
+                            </Link>
+                          </Button>
+                        ))}
+                      </div>
+                    </MarketingSignedInOnly>
                   ) : null}
                 </div>
               )}
@@ -297,45 +297,7 @@ export function DocsArticle({
               )}
             </nav>
 
-            <div className={styles.ctaCard}>
-              <div className={styles.ctaCopy}>
-                <h2 className={styles.ctaTitle}>{copy.ctaTitle}</h2>
-                <p className={styles.ctaDescription}>
-                  {isSignedIn
-                    ? copy.ctaSignedInDescription
-                    : copy.ctaDescription}
-                </p>
-              </div>
-              <div className={styles.ctaActions}>
-                {isSignedIn ? (
-                  <>
-                    <Button asChild>
-                      <Link href="/dashboard">
-                        {copy.ctaWorkspace}
-                        <ArrowRight aria-hidden="true" />
-                      </Link>
-                    </Button>
-                    <Button asChild variant="outline">
-                      <Link href="/help">{copy.ctaWorkspaceHelp}</Link>
-                    </Button>
-                  </>
-                ) : (
-                  <>
-                    <Button asChild>
-                      <Link href="/register">
-                        {copy.ctaRegister}
-                        <ArrowRight aria-hidden="true" />
-                      </Link>
-                    </Button>
-                    <Button asChild variant="outline">
-                      <Link href={localizeMarketingPath("/pricing", locale)}>
-                        {copy.ctaPricing}
-                      </Link>
-                    </Button>
-                  </>
-                )}
-              </div>
-            </div>
+            <MarketingDocsCtaCard locale={locale} copy={copy} />
           </div>
         </div>
       </div>

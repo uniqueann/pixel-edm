@@ -5,7 +5,10 @@ import { getTranslations } from "next-intl/server";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { JsonLd } from "@/components/json-ld";
-import { resolveMarketingSignedIn } from "@/features/marketing/auth-status";
+import {
+  MarketingAuthLinkButton,
+  MarketingClosingActions,
+} from "@/features/marketing/marketing-auth-cta";
 import { FaqList, type FaqItem } from "@/features/marketing/faq-list";
 import { HeroChecklistPreview } from "@/features/marketing/hero-checklist-preview";
 import styles from "@/features/marketing/marketing.module.css";
@@ -75,7 +78,6 @@ export async function HomePageView({ locale }: { locale: AppLocale }) {
     tClosing,
     tMeta,
     tShell,
-    isSignedIn,
   ] = await Promise.all([
     getTranslations({ locale, namespace: "marketing.hero" }),
     getTranslations({ locale, namespace: "marketing.capabilities" }),
@@ -86,7 +88,6 @@ export async function HomePageView({ locale }: { locale: AppLocale }) {
     getTranslations({ locale, namespace: "marketing.closingCta" }),
     getTranslations({ locale, namespace: "marketing.meta" }),
     getTranslations({ locale, namespace: "shell" }),
-    resolveMarketingSignedIn(),
   ]);
   const savingsPercent = yearlySavingsPercent("pro");
   const pricingHref = localizeMarketingPath("/pricing", locale);
@@ -122,31 +123,17 @@ export async function HomePageView({ locale }: { locale: AppLocale }) {
             <h1 className={styles.heroTitle}>{tHero("headline")}</h1>
             <p className={styles.heroSubtitle}>{tHero("subtitle")}</p>
             <div className={styles.heroActions}>
-              {isSignedIn ? (
-                <>
-                  <Button asChild size="lg">
-                    <Link href="/dashboard">
-                      {tHero("signedInCta")}
-                      <ArrowRight aria-hidden />
-                    </Link>
-                  </Button>
-                  <Button asChild variant="outline" size="lg">
-                    <Link href={pricingHref}>{tHero("secondaryCta")}</Link>
-                  </Button>
-                </>
-              ) : (
-                <>
-                  <Button asChild size="lg">
-                    <Link href="/register">
-                      {tHero("primaryCta")}
-                      <ArrowRight aria-hidden />
-                    </Link>
-                  </Button>
-                  <Button asChild variant="outline" size="lg">
-                    <Link href={pricingHref}>{tHero("secondaryCta")}</Link>
-                  </Button>
-                </>
-              )}
+              <MarketingAuthLinkButton
+                signedInHref="/dashboard"
+                signedInLabel={tHero("signedInCta")}
+                anonymousHref="/register"
+                anonymousLabel={tHero("primaryCta")}
+                size="lg"
+                showArrow
+              />
+              <Button asChild variant="outline" size="lg">
+                <Link href={pricingHref}>{tHero("secondaryCta")}</Link>
+              </Button>
             </div>
             <p className={styles.heroTrust}>
               {tHero("trustLine", {
@@ -348,25 +335,16 @@ export async function HomePageView({ locale }: { locale: AppLocale }) {
                     </ul>
                   </div>
 
-                  <Button
-                    asChild
+                  <MarketingAuthLinkButton
+                    signedInHref="/settings#settings-billing"
+                    signedInLabel={tHero("signedInCta")}
+                    anonymousHref={
+                      planKey === "free" ? "/register" : pricingHref
+                    }
+                    anonymousLabel={tPricing(`plans.${planKey}.cta`)}
                     variant={spec.recommended ? "default" : "outline"}
                     className="w-full"
-                  >
-                    <Link
-                      href={
-                        isSignedIn
-                          ? "/settings#settings-billing"
-                          : planKey === "free"
-                            ? "/register"
-                            : pricingHref
-                      }
-                    >
-                      {isSignedIn
-                        ? tHero("signedInCta")
-                        : tPricing(`plans.${planKey}.cta`)}
-                    </Link>
-                  </Button>
+                  />
                 </article>
               );
             })}
@@ -390,28 +368,12 @@ export async function HomePageView({ locale }: { locale: AppLocale }) {
                 {tClosing("description")}
               </p>
             </div>
-            <div className={styles.closingActions}>
-              {isSignedIn ? (
-                <Button asChild size="lg">
-                  <Link href="/dashboard">
-                    {tClosing("signedInCta")}
-                    <ArrowRight aria-hidden />
-                  </Link>
-                </Button>
-              ) : (
-                <>
-                  <Button asChild size="lg">
-                    <Link href="/register">
-                      {tClosing("primaryCta")}
-                      <ArrowRight aria-hidden />
-                    </Link>
-                  </Button>
-                  <Button asChild variant="outline" size="lg">
-                    <Link href={pricingHref}>{tClosing("secondaryCta")}</Link>
-                  </Button>
-                </>
-              )}
-            </div>
+            <MarketingClosingActions
+              signedInLabel={tClosing("signedInCta")}
+              primaryLabel={tClosing("primaryCta")}
+              secondaryLabel={tClosing("secondaryCta")}
+              secondaryHref={pricingHref}
+            />
           </div>
         </div>
       </section>

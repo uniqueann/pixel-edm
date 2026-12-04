@@ -5,7 +5,7 @@ import { ArrowRight, Check, ChevronRight, Minus } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 import { JsonLd } from "@/components/json-ld";
 import { Button } from "@/components/ui/button";
-import { resolveMarketingSignedIn } from "@/features/marketing/auth-status";
+import { MarketingAuthLinkButton } from "@/features/marketing/marketing-auth-cta";
 import {
   getAllCompareDetails,
   getCompareDetail,
@@ -73,10 +73,9 @@ export async function CompareDetailPageView({
     notFound();
   }
 
-  const [tCompare, tClosing, isSignedIn] = await Promise.all([
+  const [tCompare, tClosing] = await Promise.all([
     getTranslations({ locale, namespace: "marketing.compare" }),
     getTranslations({ locale, namespace: "marketing.closingCta" }),
-    resolveMarketingSignedIn(),
   ]);
 
   const detail = getCompareDetail(slug, locale);
@@ -247,14 +246,14 @@ export async function CompareDetailPageView({
               </p>
             </div>
             <div className={styles.closingActions}>
-              <Button asChild size="lg">
-                <Link href={isSignedIn ? "/dashboard" : "/register"}>
-                  {isSignedIn
-                    ? tCompare("ctaWorkspace")
-                    : tCompare("ctaRegister")}
-                  <ArrowRight aria-hidden="true" />
-                </Link>
-              </Button>
+              <MarketingAuthLinkButton
+                signedInHref="/dashboard"
+                signedInLabel={tCompare("ctaWorkspace")}
+                anonymousHref="/register"
+                anonymousLabel={tCompare("ctaRegister")}
+                size="lg"
+                showArrow
+              />
               <Button asChild variant="outline" size="lg">
                 <Link href={pricingHref}>{tCompare("ctaPricing")}</Link>
               </Button>

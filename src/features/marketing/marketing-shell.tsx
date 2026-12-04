@@ -1,5 +1,6 @@
 "use client";
 
+import type { ReactNode } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useTranslations } from "next-intl";
@@ -9,17 +10,13 @@ import { ThemeToggle } from "@/components/theme-toggle";
 import { Button } from "@/components/ui/button";
 import type { AppLocale } from "@/i18n/config";
 import { localizeMarketingPath, stripMarketingLocalePrefix } from "@/lib/seo";
+import { useMarketingAuth } from "./marketing-auth-context";
 import styles from "./marketing.module.css";
 
-export function MarketingHeader({
-  isSignedIn,
-  locale,
-}: {
-  isSignedIn: boolean;
-  locale: AppLocale;
-}) {
+export function MarketingHeader({ locale }: { locale: AppLocale }) {
   const pathname = usePathname();
   const t = useTranslations("marketing.nav");
+  const { isSignedIn } = useMarketingAuth();
   const activeBasePath = stripMarketingLocalePrefix(pathname)?.basePath ?? "/";
 
   const homeHref = localizeMarketingPath("/", locale);
@@ -113,14 +110,9 @@ export function MarketingHeader({
   );
 }
 
-export function MarketingFooter({
-  isSignedIn,
-  locale,
-}: {
-  isSignedIn: boolean;
-  locale: AppLocale;
-}) {
+export function MarketingFooter({ locale }: { locale: AppLocale }) {
   const t = useTranslations("marketing.footer");
+  const { isSignedIn } = useMarketingAuth();
 
   return (
     <footer className={styles.footer}>
@@ -174,5 +166,29 @@ export function MarketingFooter({
         </nav>
       </div>
     </footer>
+  );
+}
+
+/** 公开营销页共享外框（挂载于多根布局内，同语种页面间切换保持不卸载）。 */
+export function MarketingShell({
+  locale,
+  skipToContent,
+  children,
+}: {
+  locale: AppLocale;
+  skipToContent: string;
+  children: ReactNode;
+}) {
+  return (
+    <div className={styles.shell}>
+      <a className="skip-link" href="#main-content">
+        {skipToContent}
+      </a>
+      <MarketingHeader locale={locale} />
+      <main id="main-content" className={styles.main}>
+        {children}
+      </main>
+      <MarketingFooter locale={locale} />
+    </div>
   );
 }
