@@ -1,7 +1,5 @@
 import type { MetadataRoute } from "next";
 
-export const MARKETING_LOCALE_HEADER = "x-marketing-locale";
-
 export type MarketingLocale = "zh-CN" | "en";
 
 export const PUBLIC_MARKETING_PATHS = [

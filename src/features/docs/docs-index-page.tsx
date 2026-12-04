@@ -3,7 +3,6 @@ import { getTranslations } from "next-intl/server";
 import { JsonLd } from "@/components/json-ld";
 import { DocsIndexView } from "@/features/docs/docs-index-view";
 import { getHelpSections, type HelpLocale } from "@/features/help/docs-data";
-import { resolveMarketingSignedIn } from "@/features/marketing/auth-status";
 import { buildDocsIndexJsonLd } from "@/lib/json-ld";
 import { buildMarketingAlternates } from "@/lib/seo";
 import { safeSiteUrl } from "@/lib/supabase/config";
@@ -42,10 +41,9 @@ export async function buildDocsIndexMetadata(
 }
 
 export async function DocsIndexPageView({ locale }: { locale: HelpLocale }) {
-  const [tMeta, tDocs, isSignedIn] = await Promise.all([
+  const [tMeta, tDocs] = await Promise.all([
     getTranslations({ locale, namespace: "marketing.meta" }),
     getTranslations({ locale, namespace: "marketing.docs" }),
-    resolveMarketingSignedIn(),
   ]);
   const sections = getHelpSections(locale);
   const siteOrigin = safeSiteUrl();
@@ -63,11 +61,7 @@ export async function DocsIndexPageView({ locale }: { locale: HelpLocale }) {
   return (
     <>
       <JsonLd data={jsonLd} />
-      <DocsIndexView
-        sections={sections}
-        locale={locale}
-        isSignedIn={isSignedIn}
-      />
+      <DocsIndexView sections={sections} locale={locale} />
     </>
   );
 }

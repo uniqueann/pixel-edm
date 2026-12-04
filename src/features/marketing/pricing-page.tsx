@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import { JsonLd } from "@/components/json-ld";
-import { resolveMarketingSignedIn } from "@/features/marketing/auth-status";
 import type { FaqItem } from "@/features/marketing/faq-list";
 import { PricingView } from "@/features/marketing/pricing-view";
 import type { AppLocale } from "@/i18n/config";
@@ -49,11 +48,10 @@ export async function buildPricingMetadata(
 }
 
 export async function PricingPageView({ locale }: { locale: AppLocale }) {
-  const [tMeta, tPricing, tShell, isSignedIn] = await Promise.all([
+  const [tMeta, tPricing, tShell] = await Promise.all([
     getTranslations({ locale, namespace: "marketing.meta" }),
     getTranslations({ locale, namespace: "marketing.pricing" }),
     getTranslations({ locale, namespace: "shell" }),
-    resolveMarketingSignedIn(),
   ]);
 
   const faqItems: FaqItem[] = (["q1", "q2", "q3", "q4"] as const).map(
@@ -96,7 +94,7 @@ export async function PricingPageView({ locale }: { locale: AppLocale }) {
   return (
     <>
       <JsonLd data={pricingJsonLd} />
-      <PricingView isSignedIn={isSignedIn} faqItems={faqItems} />
+      <PricingView faqItems={faqItems} />
     </>
   );
 }

@@ -4,13 +4,13 @@ import { readFile } from "node:fs/promises";
 import {
   DEFAULT_PUBLIC_SITE_URL,
   authCookieName,
+  hasBrowserSupabaseAuthCookie,
   hasSupabaseAuthCookie,
   safeSiteUrl,
   siteUrl,
 } from "../src/lib/supabase/config.ts";
 import {
   DISALLOWED_ROBOT_PATHS,
-  MARKETING_LOCALE_HEADER,
   PUBLIC_COMPARE_SLUGS,
   PUBLIC_DOC_SLUGS,
   PUBLIC_MARKETING_PATHS,
@@ -46,7 +46,7 @@ test("safeSiteUrl 提供构建期安全回退且不破坏 siteUrl 严格校验",
   }
 });
 
-test("hasSupabaseAuthCookie 精确识别会话 Cookie 并忽略 PKCE 临时 Cookie", () => {
+test("hasSupabaseAuthCookie 与 hasBrowserSupabaseAuthCookie 精确识别会话 Cookie 并忽略 PKCE 临时 Cookie", () => {
   assert.equal(hasSupabaseAuthCookie([]), false);
   assert.equal(
     hasSupabaseAuthCookie([{ name: `${authCookieName}-code-verifier` }]),
@@ -55,6 +55,26 @@ test("hasSupabaseAuthCookie 精确识别会话 Cookie 并忽略 PKCE 临时 Cook
   assert.equal(hasSupabaseAuthCookie([{ name: authCookieName }]), true);
   assert.equal(hasSupabaseAuthCookie([{ name: `${authCookieName}.0` }]), true);
   assert.equal(hasSupabaseAuthCookie([{ name: "NEXT_LOCALE" }]), false);
+
+  assert.equal(hasBrowserSupabaseAuthCookie(""), false);
+  assert.equal(
+    hasBrowserSupabaseAuthCookie("NEXT_LOCALE=en; theme=dark"),
+    false,
+  );
+  assert.equal(
+    hasBrowserSupabaseAuthCookie(`${authCookieName}-code-verifier=abc`),
+    false,
+  );
+  assert.equal(
+    hasBrowserSupabaseAuthCookie(`NEXT_LOCALE=zh-CN; ${authCookieName}=token`),
+    true,
+  );
+  assert.equal(
+    hasBrowserSupabaseAuthCookie(
+      `${authCookieName}.0=part0; ${authCookieName}.1=part1`,
+    ),
+    true,
+  );
 });
 
 test("混合式双语路径解析、切换、canonical 与 hreflang 互指正确", () => {
@@ -197,7 +217,7 @@ test("SEO robots 与 sitemap 在预览环境和生产环境输出完整双语条
   }
 });
 
-test("src/proxy.ts 先清除伪造头再注入路径语言头，且 matcher 排除全部 OG 图与站点元数据", async () => {
+test("src/proxy.ts 直接放行全部公开营销页并保留受保护路径鉴权，且 matcher 排除全部 OG 图与站点元数据", async () => {
   const source = await readFile("src/proxy.ts", "utf8");
   for (const token of [
     "robots\\\\.txt",
@@ -206,15 +226,19 @@ test("src/proxy.ts 先清除伪造头再注入路径语言头，且 matcher 排�
     ".*opengraph-image",
     ".*twitter-image",
     "ico|webp|avif",
-    "MARKETING_LOCALE_HEADER",
-    "getPublicMarketingPathLocale",
     "isPublicMarketingPath",
-    "hasSupabaseAuthCookie",
-    `requestHeaders.delete(${MARKETING_LOCALE_HEADER ? "MARKETING_LOCALE_HEADER" : ""})`,
-    "requestHeaders.set(MARKETING_LOCALE_HEADER, marketingLocale)",
+    "if (isPublicMarketingPath(pathname))",
+    "return NextResponse.next();",
+    "await supabase.auth.getUser();",
+    'response.headers.set("Cache-Control", "private, no-store");',
   ]) {
     assert.ok(source.includes(token), `src/proxy.ts 应包含 ${token}`);
   }
+  assert.equal(
+    source.includes("x-marketing-locale"),
+    false,
+    "src/proxy.ts 不再需要注入 x-marketing-locale",
+  );
 
   const matcherMatch = source.match(/matcher:\s*\[\s*("[^"]+")/);
   assert.ok(matcherMatch, "src/proxy.ts 应声明 matcher");

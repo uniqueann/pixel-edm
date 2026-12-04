@@ -217,7 +217,6 @@ export function HelpGuide({ role }: { role: string }) {
                 key={section.id}
                 locale={locale}
                 mode="workspace"
-                isSignedIn
               />
             );
           }

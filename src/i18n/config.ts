@@ -42,6 +42,13 @@ export const ROOT_CLIENT_NAMESPACES: readonly MessageNamespace[] = [
   "validation",
 ];
 
+/** 公开静态营销页按需加载与下发的最小命名空间集合，避免加载工作台 JSON。 */
+export const MARKETING_CLIENT_NAMESPACES: readonly MessageNamespace[] = [
+  "common",
+  "shell",
+  "marketing",
+];
+
 export function isAppLocale(value: unknown): value is AppLocale {
   return value === "zh-CN" || value === "en";
 }

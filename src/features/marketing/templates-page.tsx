@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowRight, ChevronRight } from "lucide-react";
+import { ChevronRight } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 import { JsonLd } from "@/components/json-ld";
 import { Button } from "@/components/ui/button";
-import { resolveMarketingSignedIn } from "@/features/marketing/auth-status";
+import { MarketingAuthLinkButton } from "@/features/marketing/marketing-auth-cta";
 import { TemplatesShowcase } from "@/features/marketing/templates-showcase";
 import {
   DEFAULT_TEMPLATE_SEEDS,
@@ -60,11 +60,10 @@ export async function buildTemplatesMetadata(
 }
 
 export async function TemplatesPageView({ locale }: { locale: AppLocale }) {
-  const [tMeta, tTemplates, tPage, isSignedIn] = await Promise.all([
+  const [tMeta, tTemplates, tPage] = await Promise.all([
     getTranslations({ locale, namespace: "marketing.meta" }),
     getTranslations({ locale, namespace: "marketing.templates" }),
     getTranslations({ locale, namespace: "marketing.templatesPage" }),
-    resolveMarketingSignedIn(),
   ]);
 
   const homeHref = localizeMarketingPath("/", locale);
@@ -116,7 +115,7 @@ export async function TemplatesPageView({ locale }: { locale: AppLocale }) {
 
       <section className={styles.section}>
         <div className={styles.container}>
-          <TemplatesShowcase locale={locale} isSignedIn={isSignedIn} />
+          <TemplatesShowcase locale={locale} />
         </div>
       </section>
 
@@ -178,14 +177,14 @@ export async function TemplatesPageView({ locale }: { locale: AppLocale }) {
               </p>
             </div>
             <div className={styles.closingActions}>
-              <Button asChild size="lg">
-                <Link href={isSignedIn ? "/templates" : "/register"}>
-                  {isSignedIn
-                    ? tPage("useCtaSignedIn")
-                    : tPage("useCtaAnonymous")}
-                  <ArrowRight aria-hidden="true" />
-                </Link>
-              </Button>
+              <MarketingAuthLinkButton
+                signedInHref="/templates"
+                signedInLabel={tPage("useCtaSignedIn")}
+                anonymousHref="/register"
+                anonymousLabel={tPage("useCtaAnonymous")}
+                size="lg"
+                showArrow
+              />
               <Button asChild variant="outline" size="lg">
                 <Link href={pricingHref}>
                   {tPage("closingSecondaryPricing")}

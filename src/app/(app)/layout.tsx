@@ -1,14 +1,12 @@
 import type { Metadata } from "next";
-import { NextIntlClientProvider } from "next-intl";
+import type { ReactNode } from "react";
 import { getLocale, getMessages, getTranslations } from "next-intl/server";
-import "@fontsource/fraunces/600.css";
-import "@fontsource/ibm-plex-sans/400.css";
-import "@fontsource/ibm-plex-sans/500.css";
-import "@fontsource/ibm-plex-sans/600.css";
-import "@fontsource/ibm-plex-mono/400.css";
-import "./globals.css";
-import { Providers } from "@/components/providers";
-import { ROOT_CLIENT_NAMESPACES } from "@/i18n/config";
+import { RootDocumentShell } from "@/components/root-document-shell";
+import {
+  DEFAULT_LOCALE,
+  ROOT_CLIENT_NAMESPACES,
+  isAppLocale,
+} from "@/i18n/config";
 import { pickMessages } from "@/i18n/messages";
 import { safeSiteUrl } from "@/lib/supabase/config";
 
@@ -42,21 +40,19 @@ export async function generateMetadata(): Promise<Metadata> {
   };
 }
 
-export default async function Layout({
+export default async function AppRootLayout({
   children,
 }: {
-  children: React.ReactNode;
+  children: ReactNode;
 }) {
-  const [locale, messages] = await Promise.all([getLocale(), getMessages()]);
-  // 根布局仅向客户端下发公共小包，各业务路由按需局部注入自身 namespace。
+  const [rawLocale, messages] = await Promise.all([getLocale(), getMessages()]);
+  const locale = isAppLocale(rawLocale) ? rawLocale : DEFAULT_LOCALE;
+  // 动态应用根仅向客户端下发公共小包，各业务路由按需局部注入自身 namespace。
   const rootMessages = pickMessages(messages, ROOT_CLIENT_NAMESPACES);
+
   return (
-    <html lang={locale} suppressHydrationWarning>
-      <body>
-        <NextIntlClientProvider locale={locale} messages={rootMessages}>
-          <Providers>{children}</Providers>
-        </NextIntlClientProvider>
-      </body>
-    </html>
+    <RootDocumentShell locale={locale} messages={rootMessages}>
+      {children}
+    </RootDocumentShell>
   );
 }

@@ -8,6 +8,7 @@ import {
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Notice } from "@/components/ui/notice";
+import { DirectMailPublicPrimaryLink } from "@/features/marketing/marketing-auth-cta";
 import {
   getDirectMailGuide,
   type DirectMailDnsReferenceRow,
@@ -215,23 +216,11 @@ function StepCard({
 export function DirectMailSetupGuide({
   locale = "zh-CN",
   mode = "workspace",
-  isSignedIn = false,
 }: {
   locale?: HelpLocale;
   mode?: "workspace" | "public";
-  isSignedIn?: boolean;
 }) {
   const guide = getDirectMailGuide(locale);
-  const primaryHref =
-    mode === "workspace" || isSignedIn
-      ? "/settings"
-      : "/register?next=/settings";
-  const primaryLabel =
-    mode === "workspace"
-      ? guide.ctaPrimaryWorkspace
-      : isSignedIn
-        ? guide.ctaPrimaryPublicSignedIn
-        : guide.ctaPrimaryPublicAnonymous;
 
   return (
     <section
@@ -319,13 +308,20 @@ export function DirectMailSetupGuide({
           ))}
         </ol>
         <div className="mt-5 flex flex-col gap-2.5 sm:flex-row sm:items-center">
-          <Link
-            href={primaryHref}
-            className="inline-flex min-h-11 items-center justify-center gap-2 rounded-[11px] bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition-opacity hover:opacity-90 sm:min-h-10"
-          >
-            {primaryLabel}
-            <ArrowUpRight className="size-4" aria-hidden="true" />
-          </Link>
+          {mode === "workspace" ? (
+            <Link
+              href="/settings"
+              className="inline-flex min-h-11 items-center justify-center gap-2 rounded-[11px] bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition-opacity hover:opacity-90 sm:min-h-10"
+            >
+              {guide.ctaPrimaryWorkspace}
+              <ArrowUpRight className="size-4" aria-hidden="true" />
+            </Link>
+          ) : (
+            <DirectMailPublicPrimaryLink
+              signedInLabel={guide.ctaPrimaryPublicSignedIn}
+              anonymousLabel={guide.ctaPrimaryPublicAnonymous}
+            />
+          )}
           <a
             href={guide.ctaEventsHref}
             target="_blank"

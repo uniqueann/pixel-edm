@@ -92,7 +92,9 @@
 .headerCtas {
   display: inline-flex;
   align-items: center;
+  justify-content: flex-end;
   gap: 8px;
+  min-width: 160px;
 }
 
 .main {
@@ -1159,6 +1161,7 @@
 
   .headerCtas {
     margin-left: auto;
+    min-width: 0;
     flex-wrap: wrap;
   }
 

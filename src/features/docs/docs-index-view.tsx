@@ -25,6 +25,7 @@ import {
   type HelpLocale,
   type LocalizedHelpSection,
 } from "@/features/help/docs-data";
+import { useMarketingAuth } from "@/features/marketing/marketing-auth-context";
 import { localizeMarketingPath } from "@/lib/seo";
 import styles from "./docs.module.css";
 
@@ -52,13 +53,12 @@ const SECTION_ICONS: Record<
 export function DocsIndexView({
   sections,
   locale,
-  isSignedIn,
 }: {
   sections: LocalizedHelpSection[];
   locale: HelpLocale;
-  isSignedIn: boolean;
 }) {
   const t = useTranslations("marketing.docs");
+  const { isSignedIn } = useMarketingAuth();
   const [query, setQuery] = useState("");
   const [selectedCategory, setSelectedCategory] = useState<
     "all" | HelpDocCategory

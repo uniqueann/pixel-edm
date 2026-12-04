@@ -41,6 +41,22 @@ export function hasSupabaseAuthCookie(
   );
 }
 
+/** 解析浏览器 `document.cookie` 字符串并检测是否存在 Supabase 会话 Cookie。 */
+export function hasBrowserSupabaseAuthCookie(cookieString: string): boolean {
+  if (!cookieString) return false;
+  const parsedCookies = cookieString
+    .split(";")
+    .map((entry) => {
+      const separatorIndex = entry.indexOf("=");
+      const name = (
+        separatorIndex === -1 ? entry : entry.slice(0, separatorIndex)
+      ).trim();
+      return { name };
+    })
+    .filter((entry) => entry.name.length > 0);
+  return hasSupabaseAuthCookie(parsedCookies);
+}
+
 /**
  * 注册、OAuth 的回调。普通注册只用精确 /auth/callback（引导页由回调默认），
  * 只有重置密码和邀请才附带 next，避免未入白名单的地址回退到共享 Site URL。

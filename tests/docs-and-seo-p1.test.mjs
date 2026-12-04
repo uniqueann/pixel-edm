@@ -235,12 +235,12 @@ test("JSON-LD 构建器安全转义并严格同步 EDM_PLAN_CATALOG 报价", () 
 
 test("非公开系统页显式声明 noindex 且退订页保留既有配置", async () => {
   const noindexFiles = [
-    "src/app/setup/page.tsx",
-    "src/app/(auth)/disabled/page.tsx",
-    "src/app/(auth)/forgot-password/page.tsx",
-    "src/app/(auth)/reset-password/page.tsx",
-    "src/app/(auth)/invite/[token]/page.tsx",
-    "src/app/(auth)/onboarding/page.tsx",
+    "src/app/(app)/setup/page.tsx",
+    "src/app/(app)/(auth)/disabled/page.tsx",
+    "src/app/(app)/(auth)/forgot-password/page.tsx",
+    "src/app/(app)/(auth)/reset-password/page.tsx",
+    "src/app/(app)/(auth)/invite/[token]/page.tsx",
+    "src/app/(app)/(auth)/onboarding/page.tsx",
   ];
 
   for (const file of noindexFiles) {
@@ -253,7 +253,7 @@ test("非公开系统页显式声明 noindex 且退订页保留既有配置", as
   }
 
   const unsubscribe = await readFile(
-    "src/app/unsubscribe/[token]/page.tsx",
+    "src/app/(app)/unsubscribe/[token]/page.tsx",
     "utf8",
   );
   assert.match(

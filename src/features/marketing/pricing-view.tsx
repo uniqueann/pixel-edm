@@ -19,16 +19,12 @@ import {
   yearlySavingsUsd,
 } from "@/lib/billing/edm-plan-catalog";
 import { FaqList, type FaqItem } from "./faq-list";
+import { useMarketingAuth } from "./marketing-auth-context";
 import styles from "./marketing.module.css";
 
-export function PricingView({
-  isSignedIn,
-  faqItems,
-}: {
-  isSignedIn: boolean;
-  faqItems: FaqItem[];
-}) {
+export function PricingView({ faqItems }: { faqItems: FaqItem[] }) {
   const t = useTranslations("marketing.pricing");
+  const { isSignedIn } = useMarketingAuth();
   const rawLocale = useLocale();
   const locale = isAppLocale(rawLocale) ? rawLocale : DEFAULT_LOCALE;
   const [interval, setInterval] = useState<"monthly" | "yearly">("monthly");
