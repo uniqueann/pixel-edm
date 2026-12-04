@@ -26,29 +26,49 @@ const MarketingAuthContext = createContext<MarketingAuthContextValue>({
  * 公开营销页非阻塞客户端登录态提供器：
  * - 首屏与静态 SSR 保持一致为匿名态，零水合不匹配；
  * - 匿名访客未携带 Supabase 会话 Cookie 时同步短路，0 网络请求、0 状态切换、0 闪烁；
- * - 存在会话 Cookie 时先本地解码会话立即切换 CTA，再后台非阻塞校准有效性并监听会话变更。
+ * - 存在会话 Cookie 时先本地解码会话立即切换 CTA，再后台非阻塞校准有效性并监听会话变更；
+ * - 标签页重新聚焦或恢复可见时检查会话 Cookie 变化，确保跨标签页登录/登出可自动同步。
  */
 export function MarketingAuthProvider({ children }: { children: ReactNode }) {
   const [isSignedIn, setIsSignedIn] = useState(false);
 
   useEffect(() => {
-    if (!isConfigured() || !hasBrowserSupabaseAuthCookie(document.cookie)) {
+    if (!isConfigured()) {
       return;
     }
 
     let cancelled = false;
-    const supabase = browserClient();
+    let syncing = false;
+    let client: ReturnType<typeof browserClient> | null = null;
+    let subscription: { unsubscribe: () => void } | null = null;
 
-    const {
-      data: { subscription },
-    } = supabase.auth.onAuthStateChange((_event, session) => {
-      if (!cancelled) {
-        setIsSignedIn(Boolean(session?.user));
+    const ensureClientSubscribed = () => {
+      if (!client) {
+        client = browserClient();
+        const authSubscription = client.auth.onAuthStateChange(
+          (_event, session) => {
+            if (!cancelled) {
+              setIsSignedIn(Boolean(session?.user));
+            }
+          },
+        );
+        subscription = authSubscription.data.subscription;
       }
-    });
+      return client;
+    };
 
-    void (async () => {
+    const syncAuthFromCookie = async () => {
+      if (cancelled) return;
+      if (!hasBrowserSupabaseAuthCookie(document.cookie)) {
+        setIsSignedIn(false);
+        return;
+      }
+      if (syncing) return;
+      syncing = true;
+
       try {
+        const supabase = ensureClientSubscribed();
+
         // 先读取本地 Cookie 会话（0 远程 RTT），立即响应已登录用户 CTA 切换。
         const {
           data: { session },
@@ -70,12 +90,30 @@ export function MarketingAuthProvider({ children }: { children: ReactNode }) {
         }
       } catch {
         // 瞬态网络故障保留本地会话态，避免公开页按钮来回闪烁。
+      } finally {
+        syncing = false;
       }
-    })();
+    };
+
+    const handleWindowFocus = () => {
+      void syncAuthFromCookie();
+    };
+
+    const handleVisibilityChange = () => {
+      if (document.visibilityState === "visible") {
+        void syncAuthFromCookie();
+      }
+    };
+
+    void syncAuthFromCookie();
+    window.addEventListener("focus", handleWindowFocus);
+    document.addEventListener("visibilitychange", handleVisibilityChange);
 
     return () => {
       cancelled = true;
-      subscription.unsubscribe();
+      window.removeEventListener("focus", handleWindowFocus);
+      document.removeEventListener("visibilitychange", handleVisibilityChange);
+      subscription?.unsubscribe();
     };
   }, []);
 

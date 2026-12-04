@@ -463,11 +463,27 @@ test("已登录用户停留公开页并展示进入工作台 CTA，双语全部�
   const errors: string[] = [];
   page.on("pageerror", (error) => errors.push(error.message));
 
-  await page.goto("/login");
-  await page.getByLabel("邮箱", { exact: true }).fill("owner@example.test");
-  await page.getByLabel("密码", { exact: true }).fill("edm-test-password");
-  await page.getByRole("button", { name: "登录", exact: true }).click();
-  await expect(page).toHaveURL(/\/dashboard$/);
+  // 先在标签页 A 匿名访问首页，再在标签页 B 完成登录，验证切回焦点后免刷新同步为已登录态
+  await page.goto("/");
+  await expect(
+    page.locator("header").getByRole("link", { name: "登录" }),
+  ).toBeVisible();
+
+  const loginPage = await page.context().newPage();
+  await loginPage.goto("/login");
+  await loginPage
+    .getByLabel("邮箱", { exact: true })
+    .fill("owner@example.test");
+  await loginPage.getByLabel("密码", { exact: true }).fill("edm-test-password");
+  await loginPage.getByRole("button", { name: "登录", exact: true }).click();
+  await expect(loginPage).toHaveURL(/\/dashboard$/);
+  await loginPage.close();
+
+  await page.bringToFront();
+  await page.evaluate(() => window.dispatchEvent(new Event("focus")));
+  await expect(
+    page.locator("header").getByRole("link", { name: "进入工作台" }),
+  ).toHaveAttribute("href", "/dashboard");
 
   try {
     await page.goto("/onboarding");
