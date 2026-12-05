@@ -43,6 +43,16 @@ type ComparisonGroup = {
   rows: ComparisonRow[];
 };
 
+/** 套餐权益标记：included 用绿色对勾；limit（上限/单人/不含）用中性减号。 */
+type PlanFeatureKind = "included" | "limit";
+
+type PlanFeature = {
+  text: string;
+  kind: PlanFeatureKind;
+  /** “不支持 …”这类否定项额外降低文字对比度，与普通上限区分。 */
+  excluded?: boolean;
+};
+
 export function PricingView({ faqItems }: { faqItems: FaqItem[] }) {
   const t = useTranslations("marketing.pricing");
   const { isSignedIn } = useMarketingAuth();
@@ -332,24 +342,33 @@ export function PricingView({ faqItems }: { faqItems: FaqItem[] }) {
                 locale,
               );
 
-              const features: { text: string; excluded?: boolean }[] =
+              const features: PlanFeature[] =
                 planKey === "free"
                   ? [
-                      { text: t("tiers.free.f1", { contacts: contactsText }) },
+                      {
+                        text: t("tiers.free.f1", { contacts: contactsText }),
+                        kind: "limit",
+                      },
                       {
                         text: t("tiers.free.f2", {
                           customTemplates: spec.maxCustomTemplates ?? 0,
                           starterTemplates: STARTER_TEMPLATE_COUNT,
                         }),
+                        kind: "limit",
                       },
                       {
                         text: t("tiers.free.f3", {
                           campaigns: spec.maxConfirmedCampaignsPerMonth ?? 0,
                           recipients: recipientsText,
                         }),
+                        kind: "limit",
                       },
-                      { text: t("tiers.free.f4") },
-                      { text: t("tiers.free.f5"), excluded: true },
+                      { text: t("tiers.free.f4"), kind: "limit" },
+                      {
+                        text: t("tiers.free.f5"),
+                        kind: "limit",
+                        excluded: true,
+                      },
                     ]
                   : planKey === "pro"
                     ? [
@@ -358,15 +377,17 @@ export function PricingView({ faqItems }: { faqItems: FaqItem[] }) {
                             contacts: contactsText,
                             recipients: recipientsText,
                           }),
+                          kind: "limit",
                         },
-                        { text: t("tiers.pro.f2") },
-                        { text: t("tiers.pro.f3") },
+                        { text: t("tiers.pro.f2"), kind: "included" },
+                        { text: t("tiers.pro.f3"), kind: "included" },
                         {
                           text: t("tiers.pro.f4", {
                             logDays: spec.activityLogRetentionDays ?? 7,
                           }),
+                          kind: "included",
                         },
-                        { text: t("tiers.pro.f5") },
+                        { text: t("tiers.pro.f5"), kind: "limit" },
                       ]
                     : [
                         {
@@ -374,15 +395,17 @@ export function PricingView({ faqItems }: { faqItems: FaqItem[] }) {
                             contacts: contactsText,
                             recipients: recipientsText,
                           }),
+                          kind: "limit",
                         },
                         {
                           text: t("tiers.team.f2", {
                             seats: spec.maxActiveMembers,
                           }),
+                          kind: "limit",
                         },
-                        { text: t("tiers.team.f3") },
-                        { text: t("tiers.team.f4") },
-                        { text: t("tiers.team.f5") },
+                        { text: t("tiers.team.f3"), kind: "included" },
+                        { text: t("tiers.team.f4"), kind: "included" },
+                        { text: t("tiers.team.f5"), kind: "included" },
                       ];
 
               const ctaHref = isSignedIn
@@ -445,13 +468,16 @@ export function PricingView({ faqItems }: { faqItems: FaqItem[] }) {
                       {features.map((item) => (
                         <li
                           key={item.text}
+                          data-feature-kind={item.kind}
                           className={
                             item.excluded
                               ? styles.planFeatureExcluded
-                              : undefined
+                              : item.kind === "limit"
+                                ? styles.planFeatureLimit
+                                : undefined
                           }
                         >
-                          {item.excluded ? (
+                          {item.kind === "limit" ? (
                             <Minus size={16} aria-hidden />
                           ) : (
                             <Check size={16} aria-hidden />

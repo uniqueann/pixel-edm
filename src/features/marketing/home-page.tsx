@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import Link from "next/link";
-import { ArrowRight, Check, ShieldCheck } from "lucide-react";
+import { ArrowRight, Check, Minus, ShieldCheck } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -26,6 +26,17 @@ import {
 import { buildHomeJsonLd } from "@/lib/json-ld";
 import { buildMarketingAlternates, localizeMarketingPath } from "@/lib/seo";
 import { safeSiteUrl } from "@/lib/supabase/config";
+
+/**
+ * 套餐权益分两类：真正包含的能力用对勾；上限、单人席位与不含项用中性减号，
+ * 避免把限制画成收益（绿色对勾只保留给 included）。
+ */
+type PlanFeatureKind = "included" | "limit";
+
+type PlanFeatureLine = {
+  text: string;
+  kind: PlanFeatureKind;
+};
 
 /**
  * 中文标题里“每一封 / 第一封”必须保持完整：文案用 <nw> 标记，
@@ -101,6 +112,7 @@ export async function HomePageView({ locale }: { locale: AppLocale }) {
   const savingsPercent = yearlySavingsPercent("pro");
   const pricingHref = localizeMarketingPath("/pricing", locale);
   const templatesHref = localizeMarketingPath("/email-templates", locale);
+  const compareHref = localizeMarketingPath("/compare", locale);
 
   const capabilityKeys = ["esp", "consent", "snapshot"] as const;
   const workflowKeys = ["s1", "s2", "s3"] as const;
@@ -264,50 +276,97 @@ export async function HomePageView({ locale }: { locale: AppLocale }) {
           <div className={styles.plansGrid}>
             {EDM_PLAN_ORDER.map((planKey) => {
               const spec = EDM_PLAN_CATALOG[planKey];
-              const priceLabel =
-                spec.monthlyUsd === 0
-                  ? tPricing("freePrice")
-                  : formatUsd(spec.monthlyUsd);
+              const isFreePlan = spec.monthlyUsd === 0;
+              const priceLabel = isFreePlan
+                ? tPricing("freePrice")
+                : formatUsd(spec.monthlyUsd);
+              // 免费档不按月续费，后缀改为“永久免费”；付费档保留“/ 月”。
+              const priceSuffix = isFreePlan
+                ? tPricing("freePeriodSuffix")
+                : tPricing("perMonth");
               const contactsText = formatNumber(
                 spec.maxBillableContacts,
                 locale,
               );
-              const lines =
+              const lines: PlanFeatureLine[] =
                 planKey === "free"
                   ? [
-                      tPricing("plans.free.line1", { contacts: contactsText }),
-                      tPricing("plans.free.line2", {
-                        customTemplates: spec.maxCustomTemplates ?? 0,
-                        starterTemplates: STARTER_TEMPLATE_COUNT,
-                      }),
-                      tPricing("plans.free.line3", {
-                        campaigns: spec.maxConfirmedCampaignsPerMonth ?? 0,
-                      }),
-                      tPricing("plans.free.line4"),
+                      {
+                        text: tPricing("plans.free.line1", {
+                          contacts: contactsText,
+                        }),
+                        kind: "limit",
+                      },
+                      {
+                        text: tPricing("plans.free.line2", {
+                          customTemplates: spec.maxCustomTemplates ?? 0,
+                          starterTemplates: STARTER_TEMPLATE_COUNT,
+                        }),
+                        kind: "limit",
+                      },
+                      {
+                        text: tPricing("plans.free.line3", {
+                          campaigns: spec.maxConfirmedCampaignsPerMonth ?? 0,
+                        }),
+                        kind: "limit",
+                      },
+                      {
+                        text: tPricing("plans.free.line4"),
+                        kind: "limit",
+                      },
                     ]
                   : planKey === "pro"
                     ? [
-                        tPricing("plans.pro.line1", { contacts: contactsText }),
-                        tPricing("plans.pro.line2"),
-                        tPricing("plans.pro.line3", {
-                          logDays: spec.activityLogRetentionDays ?? 7,
-                        }),
-                        tPricing("plans.pro.line4", { savingsPercent }),
+                        {
+                          text: tPricing("plans.pro.line1", {
+                            contacts: contactsText,
+                          }),
+                          kind: "limit",
+                        },
+                        {
+                          text: tPricing("plans.pro.line2"),
+                          kind: "included",
+                        },
+                        {
+                          text: tPricing("plans.pro.line3", {
+                            logDays: spec.activityLogRetentionDays ?? 7,
+                          }),
+                          kind: "included",
+                        },
+                        {
+                          text: tPricing("plans.pro.line4", {
+                            savingsPercent,
+                          }),
+                          kind: "limit",
+                        },
                       ]
                     : [
-                        tPricing("plans.team.line1", {
-                          contacts: contactsText,
-                        }),
-                        tPricing("plans.team.line2", {
-                          seats: spec.maxActiveMembers,
-                        }),
-                        tPricing("plans.team.line3"),
-                        tPricing("plans.team.line4"),
+                        {
+                          text: tPricing("plans.team.line1", {
+                            contacts: contactsText,
+                          }),
+                          kind: "limit",
+                        },
+                        {
+                          text: tPricing("plans.team.line2", {
+                            seats: spec.maxActiveMembers,
+                          }),
+                          kind: "limit",
+                        },
+                        {
+                          text: tPricing("plans.team.line3"),
+                          kind: "included",
+                        },
+                        {
+                          text: tPricing("plans.team.line4"),
+                          kind: "included",
+                        },
                       ];
 
               return (
                 <article
                   key={planKey}
+                  data-testid={`home-plan-${planKey}`}
                   className={
                     spec.recommended
                       ? `${styles.planCard} ${styles.planCardRecommended}`
@@ -335,16 +394,28 @@ export async function HomePageView({ locale }: { locale: AppLocale }) {
                           {priceLabel}
                         </strong>
                         <span className={styles.planPriceSuffix}>
-                          {tPricing("perMonth")}
+                          {priceSuffix}
                         </span>
                       </div>
                     </div>
 
                     <ul className={styles.planFeatureList}>
                       {lines.map((line) => (
-                        <li key={line}>
-                          <Check size={16} aria-hidden />
-                          <span>{line}</span>
+                        <li
+                          key={line.text}
+                          data-feature-kind={line.kind}
+                          className={
+                            line.kind === "limit"
+                              ? styles.planFeatureLimit
+                              : undefined
+                          }
+                        >
+                          {line.kind === "limit" ? (
+                            <Minus size={16} aria-hidden />
+                          ) : (
+                            <Check size={16} aria-hidden />
+                          )}
+                          <span>{line.text}</span>
                         </li>
                       ))}
                     </ul>
@@ -363,6 +434,17 @@ export async function HomePageView({ locale }: { locale: AppLocale }) {
                 </article>
               );
             })}
+          </div>
+
+          {/* 价格区脚注：定义“有效客户”、说明两笔账，并提供对比指南上下文入口。 */}
+          <div className={styles.planNotes}>
+            <p>{tPricing("activeContactsNote")}</p>
+            <p>{tPricing("subscriptionNote")}</p>
+            <p>
+              <Link href={compareHref} className={styles.noteLink}>
+                {tPricing("compareLink")}
+              </Link>
+            </p>
           </div>
         </div>
       </section>

@@ -49,7 +49,7 @@
       "campaignName": "秋季上新 · 老客户首单回馈",
       "statusLocked": "已锁定，待确认发送",
       "channelHeading": "1. 发件通道与域名验证",
-      "channelHint": "点击切换预览不同自有 ESP 通道配置（DirectMail 已上线，SES / SendGrid 适配器已内置、即将开放）",
+      "channelHint": "点击切换预览不同自有 ESP 通道配置（SES / SendGrid 即将开放）",
       "channelVerified": "通道已验证",
       "channelPendingBadge": "适配器已内置 · 尚未开放",
       "comingSoonTag": "即将开放",
@@ -99,7 +99,7 @@
       "esp": {
         "index": "01",
         "title": "自有 ESP 直连，不收发信加价",
-        "summary": "当前正式支持阿里云 DirectMail 直连，Amazon SES 与 SendGrid 适配器与回执已内置、待生产验收后分批开放。凭据加密保存在工作区内，通道费用直接由服务商按原价结算。",
+        "summary": "当前正式支持阿里云 DirectMail 直连。凭据加密保存在工作区内，通道费用直接由服务商按原价结算。",
         "detail": "独立域名信誉 · 支持自定义速率与区域 · 凭据加密存储"
       },
       "consent": {
@@ -258,7 +258,7 @@
       "s1": {
         "step": "第 1 步",
         "title": "连接你的发信通道与实体地址",
-        "body": "保存店铺名称与页脚真实联系地址，接入你的阿里云 DirectMail 密钥（SES 与 SendGrid 适配器待分批开放），向管理员邮箱发一封测试邮件确认通畅。"
+        "body": "保存店铺名称与页脚真实联系地址，接入你的阿里云 DirectMail 密钥，向管理员邮箱发一封测试邮件确认通畅。"
       },
       "s2": {
         "step": "第 2 步",
@@ -278,6 +278,10 @@
     "viewDetailsLink": "查看完整权益对比与年付详情",
     "perMonth": "/ 月",
     "freePrice": "$0",
+    "freePeriodSuffix": "· 永久免费",
+    "activeContactsNote": "有效客户 = 未归档联系人（与「客户」页的「有效客户」筛选一致）。",
+    "subscriptionNote": "以上为工作台订阅；ESP 通道费按服务商官方账单另计。",
+    "compareLink": "阅读两笔账与竞品对比指南",
     "plans": {
       "free": {
         "name": "免费版",
@@ -286,7 +290,7 @@
         "line2": "{customTemplates} 个自定义模板（另含 {starterTemplates} 套预置模板）",
         "line3": "每月可确认 {campaigns} 场发信活动",
         "line4": "单人使用，自有 ESP 通道零加价",
-        "cta": "免费注册使用"
+        "cta": "免费开始使用"
       },
       "pro": {
         "name": "专业版",
@@ -296,7 +300,7 @@
         "line2": "自定义模板与每月确认活动不限",
         "line3": "支持邮件打开 / 点击行为统计与 {logDays} 日操作日志",
         "line4": "单人使用（年付可省 {savingsPercent}%）",
-        "cta": "注册并升级专业版"
+        "cta": "了解专业版"
       },
       "team": {
         "name": "团队版",
@@ -305,7 +309,7 @@
         "line2": "最多 {seats} 个团队席位，支持邀请成员",
         "line3": "管理员 / 运营 / 查看者三档精细角色权限",
         "line4": "完整历史操作日志与打开 / 点击统计",
-        "cta": "注册并选用团队版"
+        "cta": "了解团队版"
       }
     }
   },
@@ -355,7 +359,7 @@
     "monthlyPeriodNote": "按月自动续费，可随时取消",
     "recommendedBadge": "推荐",
     "ctaSignedIn": "进入工作台管理订阅",
-    "ctaFree": "免费注册开始",
+    "ctaFree": "免费开始使用",
     "ctaPaid": "注册后在设置中升级",
     "tiers": {
       "free": {
@@ -439,7 +443,7 @@
         "auditLogsPro": "近 {days} 天",
         "auditLogsTeam": "完整历史保留",
         "espSupport": "自有 ESP 直连（DirectMail 已开放 / SES 与 SendGrid 适配中）",
-        "espIncluded": "DirectMail 已上线 · 多通道已适配",
+        "espIncluded": "已包含",
         "dailySafeguard": "平台日发信安全护栏（非计费项）",
         "dailySafeguardFree": "{count} 封 / 日",
         "dailySafeguardPro": "{count} 封 / 日",

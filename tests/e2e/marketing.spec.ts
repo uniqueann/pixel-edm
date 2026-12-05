@@ -885,6 +885,204 @@ test("模板画廊移动端网格、tablist 键盘语义、深色选中态与中
   expect(errors).toEqual([]);
 });
 
+test("P3 套餐标记、CTA 目的地、价格脚注与 SES 说明收敛", async ({ page }) => {
+  const errors: string[] = [];
+  page.on("pageerror", (error) => errors.push(error.message));
+
+  // 1. 首页三档套餐：上限/限制用中性减号，真正包含项保留绿色对勾。
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/");
+
+  const freePlan = page.getByTestId("home-plan-free");
+  const proPlan = page.getByTestId("home-plan-pro");
+  const teamPlan = page.getByTestId("home-plan-team");
+  await expect(freePlan.locator('[data-feature-kind="limit"]')).toHaveCount(4);
+  await expect(freePlan.locator('[data-feature-kind="included"]')).toHaveCount(
+    0,
+  );
+  await expect(proPlan.locator('[data-feature-kind="limit"]')).toHaveCount(2);
+  await expect(proPlan.locator('[data-feature-kind="included"]')).toHaveCount(
+    2,
+  );
+  await expect(teamPlan.locator('[data-feature-kind="limit"]')).toHaveCount(2);
+  await expect(teamPlan.locator('[data-feature-kind="included"]')).toHaveCount(
+    2,
+  );
+  await expect(
+    proPlan.locator('[data-feature-kind="limit"] svg').first(),
+  ).toHaveClass(/lucide-minus/);
+  await expect(
+    proPlan.locator('[data-feature-kind="included"] svg').first(),
+  ).toHaveClass(/lucide-check/);
+
+  // 明暗主题下 limit == muted-foreground，included == green，两者始终可辨。
+  const markerColors = await page.evaluate(() => {
+    const probe = document.createElement("span");
+    probe.style.position = "absolute";
+    probe.style.visibility = "hidden";
+    document.body.append(probe);
+    const readVar = (name: string) => {
+      probe.style.color = `var(${name})`;
+      return getComputedStyle(probe).color;
+    };
+    const card = document.querySelector<HTMLElement>(
+      '[data-testid="home-plan-pro"]',
+    )!;
+    const read = () => ({
+      limit: getComputedStyle(
+        card.querySelector<SVGElement>('[data-feature-kind="limit"] svg')!,
+      ).color,
+      included: getComputedStyle(
+        card.querySelector<SVGElement>('[data-feature-kind="included"] svg')!,
+      ).color,
+      muted: readVar("--muted-foreground"),
+      green: readVar("--green"),
+    });
+    const light = read();
+    document.documentElement.classList.add("dark");
+    const dark = read();
+    document.documentElement.classList.remove("dark");
+    probe.remove();
+    return { light, dark };
+  });
+  for (const theme of ["light", "dark"] as const) {
+    expect(markerColors[theme].limit, `${theme} limit 应为 muted`).toBe(
+      markerColors[theme].muted,
+    );
+    expect(markerColors[theme].included, `${theme} included 应为 green`).toBe(
+      markerColors[theme].green,
+    );
+    expect(markerColors[theme].limit).not.toBe(markerColors[theme].included);
+  }
+
+  // 2. CTA 与目的地一致：免费注册指向 /register，付费详情指向 /pricing。
+  await expect(
+    freePlan.getByRole("link", { name: "免费开始使用" }),
+  ).toHaveAttribute("href", "/register");
+  await expect(
+    proPlan.getByRole("link", { name: "了解专业版" }),
+  ).toHaveAttribute("href", "/pricing");
+  await expect(
+    teamPlan.getByRole("link", { name: "了解团队版" }),
+  ).toHaveAttribute("href", "/pricing");
+
+  // 3. 免费档不按月续费；价格脚注与对比指南入口到位。
+  await expect(freePlan).toContainText("$0");
+  await expect(freePlan).toContainText("· 永久免费");
+  await expect(freePlan).not.toContainText("/ 月");
+  await expect(proPlan).toContainText("$14.90");
+  await expect(proPlan).toContainText("/ 月");
+  await expect(
+    page.getByText(
+      "有效客户 = 未归档联系人（与「客户」页的「有效客户」筛选一致）。",
+    ),
+  ).toBeVisible();
+  await expect(
+    page.getByText("以上为工作台订阅；ESP 通道费按服务商官方账单另计。"),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("link", { name: "阅读两笔账与竞品对比指南" }),
+  ).toHaveAttribute("href", "/compare");
+
+  // 4. SES / SendGrid 说明收敛：核对单提示只保留“即将开放”，
+  //    Hero 副标题与 FAQ q1 仍保留完整说明。
+  await expect(
+    page.getByText(
+      "点击切换预览不同自有 ESP 通道配置（SES / SendGrid 即将开放）",
+    ),
+  ).toBeVisible();
+  await expect(page.getByText(/待生产验收后分批开放/)).toHaveCount(0);
+  await expect(page.getByText(/SES 与 SendGrid 适配器待分批开放/)).toHaveCount(
+    0,
+  );
+  await expect(
+    page.locator("p").filter({ hasText: "卖家邮局为独立站与外贸店铺而建" }),
+  ).toContainText("Amazon SES 与 SendGrid 适配器已内置、按批次开放");
+  const channelFaq = page.locator("details").filter({
+    hasText: "软件订阅费用包含 ESP 发信通道费用吗？",
+  });
+  await expect(channelFaq.locator("p")).toContainText(
+    "Amazon SES 与 SendGrid 适配器已内置、按批次开放",
+  );
+
+  // 5. 模板预览页脚的“退订”是占位文本，不再带链接样式。
+  const footerPreview = page
+    .getByTestId("email-outbound-footer-preview")
+    .first();
+  const unsubscribePlaceholder = footerPreview.getByText("Unsubscribe / 退订");
+  await expect(unsubscribePlaceholder).toHaveCount(1);
+  const unsubscribeStyle = await unsubscribePlaceholder.evaluate((el) => {
+    const style = getComputedStyle(el);
+    return {
+      textDecorationLine: style.textDecorationLine,
+      cursor: style.cursor,
+      insideLink: Boolean(el.closest("a")),
+    };
+  });
+  expect(unsubscribeStyle.textDecorationLine).toBe("none");
+  expect(unsubscribeStyle.cursor).toBe("default");
+  expect(unsubscribeStyle.insideLink).toBe(false);
+
+  // 6. 英文首页同步：短 CTA、免费永久、脚注与本地化对比链接。
+  await page.goto("/en");
+  await expect(
+    freePlan.getByRole("link", { name: "Start free" }),
+  ).toHaveAttribute("href", "/register");
+  await expect(
+    proPlan.getByRole("link", { name: "See Pro plan" }),
+  ).toHaveAttribute("href", "/en/pricing");
+  await expect(
+    teamPlan.getByRole("link", { name: "See Team plan" }),
+  ).toHaveAttribute("href", "/en/pricing");
+  await expect(freePlan).toContainText("· free forever");
+  await expect(freePlan).not.toContainText("/ mo");
+  await expect(
+    page.getByText(
+      "Active contacts = non-archived contacts (same as the Active contacts filter on the Contacts page).",
+    ),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("link", { name: "See how the two-bill model compares" }),
+  ).toHaveAttribute("href", "/en/compare");
+
+  // 7. /pricing 同样区分“包含”与“上限/不含”，免费 CTA 与目的地保持一致。
+  await page.goto("/pricing");
+  const pricingFree = page.getByTestId("pricing-card-free");
+  const pricingPro = page.getByTestId("pricing-card-pro");
+  const pricingTeam = page.getByTestId("pricing-card-team");
+  await expect(pricingFree.locator('[data-feature-kind="limit"]')).toHaveCount(
+    5,
+  );
+  await expect(
+    pricingFree.locator('[data-feature-kind="included"]'),
+  ).toHaveCount(0);
+  await expect(
+    pricingPro.locator('[data-feature-kind="included"]'),
+  ).toHaveCount(3);
+  await expect(pricingPro.locator('[data-feature-kind="limit"]')).toHaveCount(
+    2,
+  );
+  await expect(
+    pricingPro
+      .locator('li[data-feature-kind="limit"]')
+      .filter({ hasText: "单人使用（不含团队成员邀请）" }),
+  ).toHaveCount(1);
+  await expect(
+    pricingTeam.locator('[data-feature-kind="included"]'),
+  ).toHaveCount(3);
+  await expect(
+    pricingFree.getByRole("link", { name: "免费开始使用" }),
+  ).toHaveAttribute("href", "/register");
+  await expect(
+    pricingPro.getByRole("link", { name: "注册后在设置中升级" }),
+  ).toHaveAttribute("href", "/register?next=/settings");
+  await expect(page.getByText("DirectMail 已上线 · 多通道已适配")).toHaveCount(
+    0,
+  );
+
+  expect(errors).toEqual([]);
+});
+
 test("移动端单行头部、折叠菜单键盘行为与定价三档同卡对比", async ({ page }) => {
   const errors: string[] = [];
   page.on("pageerror", (error) => errors.push(error.message));
