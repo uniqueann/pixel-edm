@@ -85,6 +85,49 @@ test("6 套预置电商模板双语预览正文完整、英文零中文残留", 
   }
 });
 
+test("中文模板样例不使用英文式变量空格，单位与破折号保持中文排印", () => {
+  // 中文取值的变量直接贴合中文；discount / order_number 等拉丁值仍可保留自然空格。
+  const cjkVariables = /(?:name|store_name|product|sender_name)/;
+  const afterVariable = new RegExp(
+    String.raw`\{\{\s*(?:${cjkVariables.source})\s*\}\}[ \t]+[一-鿿]`,
+  );
+  const beforeVariable = new RegExp(
+    String.raw`[一-鿿][ \t]+\{\{\s*(?:${cjkVariables.source})\s*\}\}`,
+  );
+
+  for (const [key, copy] of Object.entries(
+    STARTER_TEMPLATE_PREVIEWS["zh-CN"],
+  )) {
+    const source = `${copy.subject}\n${copy.body}`;
+    assert.doesNotMatch(source, afterVariable, `zh 模板 ${key} 变量后残留空格`);
+    assert.doesNotMatch(
+      source,
+      beforeVariable,
+      `zh 模板 ${key} 变量前残留空格`,
+    );
+    assert.doesNotMatch(source, /9\s+折/, `zh 模板 ${key} 不应写成“9 折”`);
+    assert.doesNotMatch(
+      source,
+      /\s——\s/,
+      `zh 模板 ${key} 破折号两侧不应保留英文空格`,
+    );
+  }
+
+  assert.match(
+    STARTER_TEMPLATE_PREVIEWS["zh-CN"].welcome.subject,
+    /欢迎来到\{\{store_name\}\}/,
+  );
+  assert.match(
+    STARTER_TEMPLATE_PREVIEWS["zh-CN"].welcome.body,
+    /\{\{name\}\}，你好，/,
+  );
+  assert.match(STARTER_TEMPLATE_PREVIEWS["zh-CN"].welcome.body, /（9折礼遇）/);
+  assert.match(
+    STARTER_TEMPLATE_PREVIEWS["zh-CN"].winback.subject,
+    /好久不见，\{\{name\}\}——/,
+  );
+});
+
 test("JSON-LD 构建器支持 /en/* 路径与模板库、对比页结构化数据", () => {
   const homeEn = buildHomeJsonLd({
     siteOrigin: "https://edm.contentup.cc",

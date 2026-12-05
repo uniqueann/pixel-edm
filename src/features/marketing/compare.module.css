@@ -374,6 +374,11 @@
   max-width: 58ch;
 }
 
+/* 中文标题中的“第一封”作为不可拆分的语义单位。 */
+.noWrap {
+  white-space: nowrap;
+}
+
 .closingTitle {
   margin: 0;
   font-family: "Fraunces", "PingFang SC", serif;

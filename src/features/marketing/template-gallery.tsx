@@ -17,6 +17,7 @@ import {
 } from "@/features/templates/model";
 import { DEFAULT_LOCALE, isAppLocale } from "@/i18n/config";
 import { STARTER_TEMPLATE_PREVIEWS } from "./starter-templates-preview";
+import { useRovingTablist } from "./use-roving-tablist";
 import styles from "./marketing.module.css";
 
 const TEMPLATE_KEYS = Object.keys(
@@ -33,6 +34,11 @@ export function MarketingTemplateGallery() {
   const [previewMode, setPreviewMode] = useState<"rendered" | "raw">(
     "rendered",
   );
+  const { registerTab, handleKeyDown, getTabIndex } = useRovingTablist({
+    keys: TEMPLATE_KEYS,
+    activeKey,
+    onActivate: setActiveKey,
+  });
 
   const sampleValues: TemplateValues = useMemo(
     () => ({
@@ -73,12 +79,15 @@ export function MarketingTemplateGallery() {
             <button
               key={key}
               id={`${baseId}-tab-${key}`}
+              ref={registerTab(key)}
               type="button"
               role="tab"
               aria-selected={selected}
               aria-controls={`${baseId}-panel`}
+              tabIndex={getTabIndex(key)}
               className={styles.galleryTab}
               onClick={() => setActiveKey(key)}
+              onKeyDown={handleKeyDown}
             >
               <span className={styles.galleryTabTitle}>
                 {t(`items.${key}.label`)}

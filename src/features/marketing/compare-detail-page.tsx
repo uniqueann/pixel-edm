@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import type { ReactNode } from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowRight, Check, ChevronRight, Minus } from "lucide-react";
@@ -20,6 +21,11 @@ import {
 } from "@/lib/seo";
 import { safeSiteUrl } from "@/lib/supabase/config";
 import styles from "./compare.module.css";
+
+/** 收口标题中的“第一封”在窄屏不拆行，与首页使用同一份富文本文案。 */
+const keepTogether = (chunks: ReactNode) => (
+  <span className={styles.noWrap}>{chunks}</span>
+);
 
 export async function buildCompareDetailMetadata(
   slug: string,
@@ -240,7 +246,9 @@ export async function CompareDetailPageView({
 
           <div className={`${styles.closingCard} mt-10`}>
             <div className={styles.closingCopy}>
-              <h2 className={styles.closingTitle}>{tClosing("title")}</h2>
+              <h2 className={styles.closingTitle}>
+                {tClosing.rich("title", { nw: keepTogether })}
+              </h2>
               <p className={styles.closingDescription}>
                 {tClosing("description")}
               </p>

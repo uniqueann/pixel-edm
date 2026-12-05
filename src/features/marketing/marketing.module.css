@@ -151,6 +151,11 @@
   text-wrap: pretty;
 }
 
+/* 中文标题中的“每一封 / 第一封”作为不可拆分的语义单位。 */
+.noWrap {
+  white-space: nowrap;
+}
+
 .heroActions {
   display: flex;
   flex-wrap: wrap;
@@ -249,7 +254,7 @@
 
 .checklistHint {
   margin: 0 0 10px;
-  font-size: 0.75rem;
+  font-size: 0.8125rem;
   color: var(--muted-foreground);
 }
 
@@ -517,12 +522,20 @@
 }
 
 .galleryTab:hover {
-  background: color-mix(in oklab, var(--card) 75%, transparent);
+  /* 以 muted 为底叠加前景色：浅色下略深、深色下略亮，两个主题都不会“凹陷”。 */
+  background: color-mix(in oklab, var(--foreground) 4%, var(--muted));
 }
 
 .galleryTab[aria-selected="true"] {
   background: var(--card);
   border-color: var(--border);
+  /* 2px 主色内嵌指示条，不改变布局，明暗主题都能读出选中态。 */
+  box-shadow: inset 2px 0 0 var(--primary);
+}
+
+/* 深色主题的 muted 比 card 更亮，选中态改用 accent，避免选中反而变暗。 */
+:global(.dark) .galleryTab[aria-selected="true"] {
+  background: var(--accent);
 }
 
 .galleryTabTitle {
@@ -532,7 +545,7 @@
 }
 
 .galleryTabMeta {
-  font-size: 0.75rem;
+  font-size: 0.8125rem;
   color: var(--muted-foreground);
 }
 
@@ -584,6 +597,13 @@
 .modeButton[aria-pressed="true"] {
   background: var(--card);
   color: var(--foreground);
+  /* 底部主色条区分“当前预览形态”，深色下也不会比未选中更暗。 */
+  box-shadow: inset 0 -2px 0 var(--primary);
+}
+
+/* 与场景 tab 相同的深色主题修正：用更亮的 accent 承载选中态。 */
+:global(.dark) .modeButton[aria-pressed="true"] {
+  background: var(--accent);
 }
 
 .mailCanvas {
@@ -593,7 +613,7 @@
 
 .mailLabel {
   margin: 0 0 4px;
-  font-size: 0.75rem;
+  font-size: 0.8125rem;
   color: var(--muted-foreground);
 }
 
@@ -1176,6 +1196,16 @@
   .galleryTab,
   .faqSummary {
     min-height: 44px;
+  }
+
+  /* 44px 仅用于触控宽度；galleryTab 的宽度由布局决定（桌面整列 / 平板 152px / 手机 2×3 网格），
+     避免这里的 min-width 覆盖 @media (max-width: 960px) 的 152px 意图。 */
+  .navLink,
+  .footerLink,
+  .providerTab,
+  .modeButton,
+  .intervalButton,
+  .faqSummary {
     min-width: 44px;
   }
 }
@@ -1426,6 +1456,19 @@
 
   .galleryPreview {
     padding: 16px;
+  }
+
+  /* 6 个场景在手机上以 2×3 网格全部露出，不再依赖横向滑动。 */
+  .galleryList {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px;
+    overflow-x: visible;
+  }
+
+  .galleryTab {
+    width: 100%;
+    min-width: 0;
   }
 
   .galleryTopBar {
