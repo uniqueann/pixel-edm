@@ -254,6 +254,18 @@ export function MarketingFooter({ locale }: { locale: AppLocale }) {
               </Link>
             </>
           )}
+          <Link
+            href={localizeMarketingPath("/privacy", locale)}
+            className={styles.footerLink}
+          >
+            {t("privacy")}
+          </Link>
+          <Link
+            href={localizeMarketingPath("/terms", locale)}
+            className={styles.footerLink}
+          >
+            {t("terms")}
+          </Link>
         </nav>
       </div>
     </footer>
