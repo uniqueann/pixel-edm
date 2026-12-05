@@ -49,7 +49,7 @@
       "campaignName": "Autumn Drop · Returning Customer Note",
       "statusLocked": "Locked · Ready to confirm",
       "channelHeading": "1. Channel & domain verification",
-      "channelHint": "Click to inspect ESP channel profiles (DirectMail is live; SES / SendGrid adapters are built in and coming soon)",
+      "channelHint": "Click to inspect ESP channel profiles (SES / SendGrid coming soon)",
       "channelVerified": "Verified",
       "channelPendingBadge": "Adapter built-in · Not yet available",
       "comingSoonTag": "Coming soon",
@@ -99,7 +99,7 @@
       "esp": {
         "index": "01",
         "title": "Direct connection to your own ESP, zero markup",
-        "summary": "Alibaba Cloud DirectMail is live today; Amazon SES and SendGrid adapters and webhook handlers are built-in and rolling out after production verification. Credentials stay encrypted while you pay your provider directly.",
+        "summary": "Alibaba Cloud DirectMail is live today. Credentials stay encrypted while you pay your provider directly.",
         "detail": "Dedicated domain reputation · Region selection · Encrypted credential keyring"
       },
       "consent": {
@@ -258,7 +258,7 @@
       "s1": {
         "step": "Step 1",
         "title": "Connect your ESP and store address",
-        "body": "Save your store name and physical footer address, add your Alibaba DirectMail credentials (SES and SendGrid adapters are built-in for staged rollout), and send a test email to your inbox."
+        "body": "Save your store name and physical footer address, add your Alibaba DirectMail credentials, and send a test email to your inbox."
       },
       "s2": {
         "step": "Step 2",
@@ -278,6 +278,10 @@
     "viewDetailsLink": "Compare all plan limits & annual pricing",
     "perMonth": "/ mo",
     "freePrice": "$0",
+    "freePeriodSuffix": "· free forever",
+    "activeContactsNote": "Active contacts = non-archived contacts (same as the Active contacts filter on the Contacts page).",
+    "subscriptionNote": "Prices above cover the workspace subscription; ESP delivery fees are billed separately by your provider.",
+    "compareLink": "See how the two-bill model compares",
     "plans": {
       "free": {
         "name": "Free",
@@ -286,7 +290,7 @@
         "line2": "{customTemplates} custom templates (+ {starterTemplates} starter templates)",
         "line3": "{campaigns} confirmed campaigns per month",
         "line4": "Single seat · zero markup on your ESP",
-        "cta": "Create free account"
+        "cta": "Start free"
       },
       "pro": {
         "name": "Pro",
@@ -296,7 +300,7 @@
         "line2": "Unlimited custom templates & campaign confirmations",
         "line3": "Open/click analytics & {logDays}-day activity log",
         "line4": "Single seat (save {savingsPercent}% yearly)",
-        "cta": "Start & upgrade to Pro"
+        "cta": "See Pro plan"
       },
       "team": {
         "name": "Team",
@@ -305,7 +309,7 @@
         "line2": "Up to {seats} team seats with email invites",
         "line3": "Admin, Editor, and Viewer role permissions",
         "line4": "Full activity log history & engagement analytics",
-        "cta": "Start & choose Team"
+        "cta": "See Team plan"
       }
     }
   },
@@ -355,7 +359,7 @@
     "monthlyPeriodNote": "Renews monthly · cancel anytime",
     "recommendedBadge": "Recommended",
     "ctaSignedIn": "Manage plan in workspace",
-    "ctaFree": "Create free account",
+    "ctaFree": "Start free",
     "ctaPaid": "Sign up & upgrade in Settings",
     "tiers": {
       "free": {
@@ -439,7 +443,7 @@
         "auditLogsPro": "{days} days",
         "auditLogsTeam": "Full history",
         "espSupport": "BYO ESP (DirectMail live / SES & SendGrid staged)",
-        "espIncluded": "DirectMail live · adapters built-in",
+        "espIncluded": "Included",
         "dailySafeguard": "Platform daily safeguard cap (non-billing)",
         "dailySafeguardFree": "{count} / day",
         "dailySafeguardPro": "{count} / day",

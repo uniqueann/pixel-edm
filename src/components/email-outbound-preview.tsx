@@ -107,11 +107,8 @@ export function EmailOutboundFooterPreview({
           </p>
         )}
         <p>
-          <span
-            className="cursor-default text-primary underline underline-offset-2"
-            aria-disabled="true"
-            title={t("unsubscribeTitle")}
-          >
+          {/* 退订是发送时才会替换的占位符：不加下划线、不用链接色，避免看起来可点。 */}
+          <span className="cursor-default" title={t("unsubscribeTitle")}>
             Unsubscribe / 退订
           </span>
         </p>

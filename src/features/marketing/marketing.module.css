@@ -797,6 +797,37 @@
   color: var(--muted-foreground);
 }
 
+/* 上限、单人席位与不含项不再使用绿色对勾，统一为中性减号。 */
+.planFeatureLimit svg {
+  color: var(--muted-foreground);
+}
+
+/* 价格区脚注：定义“有效客户”、说明两笔账，并承载对比指南上下文链接。 */
+.planNotes {
+  display: grid;
+  gap: 6px;
+  margin-top: 16px;
+  font-size: 0.8125rem;
+  line-height: 1.6;
+  color: var(--muted-foreground);
+}
+
+.planNotes p {
+  margin: 0;
+}
+
+.noteLink {
+  color: var(--foreground);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  text-decoration-color: var(--border);
+  transition: text-decoration-color 150ms ease;
+}
+
+.noteLink:hover {
+  text-decoration-color: currentColor;
+}
+
 /* —— 定价页月付/年付切换、支付说明、两笔账、对比表 —— */
 .pricingHero {
   padding: 48px 0 36px;
