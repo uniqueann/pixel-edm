@@ -284,7 +284,7 @@ test("页脚法律入口：隐私政策与服务条款双语路由、目录锚�
     page.getByRole("heading", { level: 2, name: "11. 联系我们" }),
   ).toBeVisible();
   await expect(page.getByText("生效日期", { exact: true })).toBeVisible();
-  await expect(page.getByText("2026-12-05")).toBeVisible();
+  await expect(page.getByText("2026-12-06")).toBeVisible();
   await expect(page.getByText("Pixel EDM（个人开发者）").first()).toBeVisible();
   await expect(
     page.locator('a[href="mailto:uniqueainn@gmail.com"]').first(),

@@ -6,7 +6,7 @@ import type { MarketingLocale } from "@/lib/seo";
  * 邮箱地址会自动渲染为 mailto 链接。
  */
 
-export const LEGAL_EFFECTIVE_DATE = "2026-12-05";
+export const LEGAL_EFFECTIVE_DATE = "2026-12-06";
 export const LEGAL_OPERATOR_ZH = "Pixel EDM（个人开发者）";
 export const LEGAL_OPERATOR_EN = "Pixel EDM (individual developer)";
 export const LEGAL_CONTACT_EMAIL = "uniqueainn@gmail.com";

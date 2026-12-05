@@ -35,7 +35,7 @@ test("隐私政策 11 节、服务条款 14 节，中英文结构一一对应", 
 });
 
 test("法律页固定事实：生效日期、运营主体与联系邮箱", () => {
-  assert.equal(LEGAL_EFFECTIVE_DATE, "2026-12-05");
+  assert.equal(LEGAL_EFFECTIVE_DATE, "2026-12-06");
   assert.equal(LEGAL_CONTACT_EMAIL, "uniqueainn@gmail.com");
   assert.equal(LEGAL_OPERATOR_ZH, "Pixel EDM（个人开发者）");
   assert.equal(LEGAL_OPERATOR_EN, "Pixel EDM (individual developer)");
