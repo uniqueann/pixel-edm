@@ -629,6 +629,262 @@ test("已登录用户停留公开页并展示进入工作台 CTA，双语全部�
   expect(errors).toEqual([]);
 });
 
+test("模板画廊移动端网格、tablist 键盘语义、深色选中态与中文排印", async ({
+  page,
+}) => {
+  const errors: string[] = [];
+  page.on("pageerror", (error) => errors.push(error.message));
+
+  // 1. 390×844：6 个场景在 2×3 网格内全部可见，tablist 不再横向滚动。
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/");
+  const gallery = page.getByTestId("template-gallery");
+  const galleryTabs = gallery.getByRole("tab");
+  const galleryTablist = gallery.getByRole("tablist");
+  await expect(galleryTabs).toHaveCount(6);
+
+  const tabMetrics = await galleryTablist.evaluate((el) => {
+    const tabs = Array.from(el.querySelectorAll<HTMLElement>('[role="tab"]'));
+    const listRect = el.getBoundingClientRect();
+    return {
+      scrollWidth: el.scrollWidth,
+      clientWidth: el.clientWidth,
+      tabsInside: tabs.every((tab) => {
+        const rect = tab.getBoundingClientRect();
+        return (
+          rect.left >= listRect.left - 1 &&
+          rect.right <= listRect.right + 1 &&
+          rect.width >= 44
+        );
+      }),
+      firstRowTop: tabs[0]?.getBoundingClientRect().top ?? 0,
+      firstRowSecondTop: tabs[1]?.getBoundingClientRect().top ?? 0,
+      secondRowTop: tabs[2]?.getBoundingClientRect().top ?? 0,
+    };
+  });
+  expect(tabMetrics.scrollWidth).toBeLessThanOrEqual(
+    tabMetrics.clientWidth + 1,
+  );
+  expect(tabMetrics.tabsInside).toBe(true);
+  // 每行两个：第 1、2 个同高，第 3 个换到下一行。
+  expect(tabMetrics.firstRowSecondTop).toBe(tabMetrics.firstRowTop);
+  expect(tabMetrics.secondRowTop).toBeGreaterThan(tabMetrics.firstRowTop);
+
+  // 2. Roving tabindex：只有当前 tab 进入 Tab 顺序，方向键 / Home / End 切换选中并移动焦点。
+  const welcomeTab = gallery.getByRole("tab", { name: /欢迎新客户/ });
+  const cartTab = gallery.getByRole("tab", { name: /弃购挽回/ });
+  const reviewTab = gallery.getByRole("tab", { name: /评价邀请/ });
+  await expect(welcomeTab).toHaveAttribute("tabindex", "0");
+  await expect(cartTab).toHaveAttribute("tabindex", "-1");
+  await expect(welcomeTab).toHaveAttribute("aria-selected", "true");
+
+  await welcomeTab.focus();
+  await page.keyboard.press("ArrowRight");
+  await expect(cartTab).toBeFocused();
+  await expect(cartTab).toHaveAttribute("aria-selected", "true");
+  await expect(cartTab).toHaveAttribute("tabindex", "0");
+  await expect(welcomeTab).toHaveAttribute("tabindex", "-1");
+  await expect(page.getByTestId("template-preview-subject")).toContainText(
+    "手工植鞣帆布托特包",
+  );
+
+  await page.keyboard.press("End");
+  await expect(reviewTab).toBeFocused();
+  await expect(reviewTab).toHaveAttribute("aria-selected", "true");
+  await page.keyboard.press("Home");
+  await expect(welcomeTab).toBeFocused();
+  await expect(welcomeTab).toHaveAttribute("aria-selected", "true");
+
+  const galleryPanel = gallery.getByRole("tabpanel");
+  await expect(galleryPanel).toHaveAttribute(
+    "aria-labelledby",
+    (await welcomeTab.getAttribute("id"))!,
+  );
+
+  // 3. Hero 发件通道同样是完整 tabs 模式：roving tabindex、aria-controls 与 tabpanel。
+  const checklist = page.getByTestId("hero-checklist-preview");
+  const directMailTab = checklist.getByRole("tab", {
+    name: /阿里云 DirectMail/,
+  });
+  const sesTab = checklist.getByRole("tab", { name: /Amazon SES/ });
+  const checklistPanel = checklist.getByRole("tabpanel");
+  await expect(directMailTab).toHaveAttribute("tabindex", "0");
+  await expect(sesTab).toHaveAttribute("tabindex", "-1");
+  await expect(checklistPanel).toHaveAttribute(
+    "aria-labelledby",
+    (await directMailTab.getAttribute("id"))!,
+  );
+  await expect(directMailTab).toHaveAttribute(
+    "aria-controls",
+    (await checklistPanel.getAttribute("id"))!,
+  );
+
+  await directMailTab.focus();
+  await page.keyboard.press("ArrowRight");
+  await expect(sesTab).toBeFocused();
+  await expect(sesTab).toHaveAttribute("aria-selected", "true");
+  await expect(checklistPanel).toHaveAttribute(
+    "aria-labelledby",
+    (await sesTab.getAttribute("id"))!,
+  );
+  // 键盘切换后仍保持 P1 的“即将开放”语义，不出现可发送状态。
+  await expect(checklist.getByText("通道已验证")).toHaveCount(0);
+  await expect(checklist.getByText("已锁定，待确认发送")).toHaveCount(0);
+
+  // 4. 核对单内部标题降为 H3，不再与页面级 H2 同级。
+  await expect(
+    page.getByRole("heading", { level: 3, name: "1. 发件通道与域名验证" }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("heading", { level: 3, name: "2. 授权名单与自动抑制" }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("heading", { level: 3, name: "3. 合规页脚与发前锁定" }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("heading", { level: 2, name: "1. 发件通道与域名验证" }),
+  ).toHaveCount(0);
+
+  // 5. 中文模板样例不再出现英文式机器空格。
+  await welcomeTab.click();
+  await expect(page.getByTestId("template-preview-subject")).toContainText(
+    "欢迎来到晨雾手作工坊",
+  );
+  await expect(page.getByTestId("template-preview-body")).toContainText(
+    "林敏，你好，",
+  );
+  await expect(page.getByTestId("template-preview-body")).toContainText(
+    "谢谢你关注晨雾手作工坊。",
+  );
+  await expect(page.getByTestId("template-preview-body")).toContainText(
+    "（9折礼遇）",
+  );
+  await expect(page.getByTestId("template-preview-body")).not.toContainText(
+    "林敏 你好",
+  );
+
+  await gallery.getByRole("tab", { name: /复购唤醒/ }).click();
+  await expect(page.getByTestId("template-preview-subject")).toContainText(
+    "好久不见，林敏——备好了一份老客礼遇",
+  );
+
+  // 6. “每一封 / 第一封”用 nowrap span 保持完整，1440 与 390 都只占一个行盒。
+  for (const width of [1440, 390]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto("/");
+    const heroKeepTogether = page
+      .locator("h1")
+      .locator("span")
+      .filter({ hasText: "每一封" });
+    const closingKeepTogether = page
+      .getByRole("heading", { name: /先用免费版把第一封客户邮件发对/ })
+      .locator("span")
+      .filter({ hasText: "第一封" });
+    await expect(heroKeepTogether).toHaveCount(1);
+    await expect(closingKeepTogether).toHaveCount(1);
+    expect(
+      await heroKeepTogether.evaluate((el) => el.getClientRects().length),
+      `H1 每一封 @ ${width}`,
+    ).toBe(1);
+    expect(
+      await closingKeepTogether.evaluate((el) => el.getClientRects().length),
+      `收口标题 第一封 @ ${width}`,
+    ).toBe(1);
+  }
+
+  // 7. 营销页 12px 元数据提升到 13px。
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/");
+  const metaFontSizes = await page.evaluate(() => {
+    const galleryEl = document.querySelector<HTMLElement>(
+      '[data-testid="template-gallery"]',
+    )!;
+    const checklistEl = document.querySelector<HTMLElement>(
+      '[data-testid="hero-checklist-preview"]',
+    )!;
+    const tabMeta = galleryEl.querySelector<HTMLElement>(
+      '[role="tab"] span:last-child',
+    )!;
+    const hint = Array.from(
+      checklistEl.querySelectorAll<HTMLElement>("p"),
+    ).find((el) => el.textContent?.includes("点击切换预览"))!;
+    const mailLabel = Array.from(
+      galleryEl.querySelectorAll<HTMLElement>("p"),
+    ).find((el) => el.textContent === "邮件主题")!;
+    return {
+      tabMeta: getComputedStyle(tabMeta).fontSize,
+      hint: getComputedStyle(hint).fontSize,
+      mailLabel: getComputedStyle(mailLabel).fontSize,
+    };
+  });
+  expect(metaFontSizes).toEqual({
+    tabMeta: "13px",
+    hint: "13px",
+    mailLabel: "13px",
+  });
+
+  // 8. 深色模式下模板 tab 与预览形态切换的选中态比未选中更亮，并带主色指示。
+  const selectedState = await page.evaluate(() => {
+    const parseLuminance = (value: string) => {
+      const match = value.match(/rgba?\(([^)]+)\)/);
+      if (!match) return null;
+      const [r, g, b] = match[1].split(/[\s,/]+/).map(Number);
+      return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+    };
+    const galleryEl = document.querySelector<HTMLElement>(
+      '[data-testid="template-gallery"]',
+    )!;
+    const tablist = galleryEl.querySelector<HTMLElement>('[role="tablist"]')!;
+    const selectedTab = tablist.querySelector<HTMLElement>(
+      '[role="tab"][aria-selected="true"]',
+    )!;
+    const modeGroup = galleryEl.querySelector<HTMLElement>('[role="group"]')!;
+    const pressedMode = modeGroup.querySelector<HTMLElement>(
+      '[aria-pressed="true"]',
+    )!;
+
+    const measure = (theme: "light" | "dark") => {
+      document.documentElement.classList.toggle("dark", theme === "dark");
+      const tabSelected = getComputedStyle(selectedTab);
+      const list = getComputedStyle(tablist);
+      const modeSelected = getComputedStyle(pressedMode);
+      const modeGroupStyle = getComputedStyle(modeGroup);
+      return {
+        tabSelectedLum: parseLuminance(tabSelected.backgroundColor),
+        tabListLum: parseLuminance(list.backgroundColor),
+        tabShadow: tabSelected.boxShadow,
+        modeSelectedLum: parseLuminance(modeSelected.backgroundColor),
+        modeGroupLum: parseLuminance(modeGroupStyle.backgroundColor),
+        modeShadow: modeSelected.boxShadow,
+      };
+    };
+    const light = measure("light");
+    const dark = measure("dark");
+    document.documentElement.classList.toggle("dark", false);
+    return { light, dark };
+  });
+
+  for (const theme of ["light", "dark"] as const) {
+    const values = selectedState[theme];
+    expect(values.tabSelectedLum).not.toBeNull();
+    expect(values.tabListLum).not.toBeNull();
+    expect(
+      values.tabSelectedLum!,
+      `${theme} 模板选中态应比 tablist 更亮`,
+    ).toBeGreaterThan(values.tabListLum!);
+    expect(values.tabShadow).toContain("inset");
+    expect(values.modeSelectedLum).not.toBeNull();
+    expect(values.modeGroupLum).not.toBeNull();
+    expect(
+      values.modeSelectedLum!,
+      `${theme} 预览形态选中态应比容器更亮`,
+    ).toBeGreaterThan(values.modeGroupLum!);
+    expect(values.modeShadow).toContain("inset");
+  }
+
+  expect(errors).toEqual([]);
+});
+
 test("移动端单行头部、折叠菜单键盘行为与定价三档同卡对比", async ({ page }) => {
   const errors: string[] = [];
   page.on("pageerror", (error) => errors.push(error.message));

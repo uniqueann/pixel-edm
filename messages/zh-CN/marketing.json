@@ -37,7 +37,7 @@
     "goToDashboard": "进入工作台"
   },
   "hero": {
-    "headline": "连接你的发信通道，让每一封客户邮件都发得踏实。",
+    "headline": "连接你的<nw>发信通道</nw>，让<nw>每一封</nw><nw>客户邮件</nw>都发得踏实。",
     "subtitle": "卖家邮局为独立站与外贸店铺而建：直连你自己的阿里云 DirectMail 账号（Amazon SES 与 SendGrid 适配器已内置、按批次开放），发前核对授权名单、退订页脚与发件人信息，锁定快照再由管理员确认投递。",
     "primaryCta": "免费开始使用",
     "secondaryCta": "查看套餐定价",
@@ -336,7 +336,7 @@
     }
   },
   "closingCta": {
-    "title": "先用免费版把第一封客户邮件发对",
+    "title": "先用免费版把<nw>第一封</nw>客户邮件发对",
     "description": "创建个人工作区只要一分钟：测试好你的自有通道、导入首批订阅客户，随时按业务规模再决定是否升级。",
     "primaryCta": "免费开始使用",
     "secondaryCta": "查看完整定价",

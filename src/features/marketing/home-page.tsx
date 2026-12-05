@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import type { ReactNode } from "react";
 import Link from "next/link";
 import { ArrowRight, Check, ShieldCheck } from "lucide-react";
 import { getTranslations } from "next-intl/server";
@@ -25,6 +26,14 @@ import {
 import { buildHomeJsonLd } from "@/lib/json-ld";
 import { buildMarketingAlternates, localizeMarketingPath } from "@/lib/seo";
 import { safeSiteUrl } from "@/lib/supabase/config";
+
+/**
+ * 中文标题里“每一封 / 第一封”必须保持完整：文案用 <nw> 标记，
+ * 这里渲染为 nowrap span，避免交给 text-wrap: balance 碰运气。
+ */
+const keepTogether = (chunks: ReactNode) => (
+  <span className={styles.noWrap}>{chunks}</span>
+);
 
 export async function buildHomeMetadata(locale: AppLocale): Promise<Metadata> {
   const [tMarketing, tShell] = await Promise.all([
@@ -120,7 +129,9 @@ export async function HomePageView({ locale }: { locale: AppLocale }) {
       <section className={styles.heroSection}>
         <div className={`${styles.container} ${styles.heroGrid}`}>
           <div className={styles.heroCopy}>
-            <h1 className={styles.heroTitle}>{tHero("headline")}</h1>
+            <h1 className={styles.heroTitle}>
+              {tHero.rich("headline", { nw: keepTogether })}
+            </h1>
             <p className={styles.heroSubtitle}>{tHero("subtitle")}</p>
             <div className={styles.heroActions}>
               <MarketingAuthLinkButton
@@ -367,7 +378,9 @@ export async function HomePageView({ locale }: { locale: AppLocale }) {
 
           <div className={`${styles.closingCard} mt-10`}>
             <div className={styles.closingCopy}>
-              <h2 className={styles.closingTitle}>{tClosing("title")}</h2>
+              <h2 className={styles.closingTitle}>
+                {tClosing.rich("title", { nw: keepTogether })}
+              </h2>
               <p className={styles.closingDescription}>
                 {tClosing("description")}
               </p>

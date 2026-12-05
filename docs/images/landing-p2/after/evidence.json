@@ -1,0 +1,254 @@
+[
+  {
+    "shot": {
+      "name": "hero-1440-light-zh",
+      "width": 1440,
+      "height": 900,
+      "url": "/",
+      "theme": "light",
+      "target": "hero"
+    },
+    "file": "docs/images/landing-p2/after/hero-1440-light-zh.jpg",
+    "metrics": {
+      "tablistScrollWidth": 299,
+      "tablistClientWidth": 299,
+      "tabWidths": [279, 279, 279, 279, 279, 279],
+      "tabMinWidths": ["auto", "auto", "auto", "auto", "auto", "auto"],
+      "documentOverflow": 0
+    }
+  },
+  {
+    "shot": {
+      "name": "hero-1440-dark-zh",
+      "width": 1440,
+      "height": 900,
+      "url": "/",
+      "theme": "dark",
+      "target": "hero"
+    },
+    "file": "docs/images/landing-p2/after/hero-1440-dark-zh.jpg",
+    "metrics": {
+      "tablistScrollWidth": 299,
+      "tablistClientWidth": 299,
+      "tabWidths": [279, 279, 279, 279, 279, 279],
+      "tabMinWidths": ["auto", "auto", "auto", "auto", "auto", "auto"],
+      "documentOverflow": 0
+    }
+  },
+  {
+    "shot": {
+      "name": "hero-390-light-zh",
+      "width": 390,
+      "height": 844,
+      "url": "/",
+      "theme": "light",
+      "target": "hero"
+    },
+    "file": "docs/images/landing-p2/after/hero-390-light-zh.jpg",
+    "metrics": {
+      "tablistScrollWidth": 356,
+      "tablistClientWidth": 356,
+      "tabWidths": [163, 163, 163, 163, 163, 163],
+      "tabMinWidths": ["0px", "0px", "0px", "0px", "0px", "0px"],
+      "documentOverflow": 0
+    }
+  },
+  {
+    "shot": {
+      "name": "hero-390-dark-zh",
+      "width": 390,
+      "height": 844,
+      "url": "/",
+      "theme": "dark",
+      "target": "hero"
+    },
+    "file": "docs/images/landing-p2/after/hero-390-dark-zh.jpg",
+    "metrics": {
+      "tablistScrollWidth": 356,
+      "tablistClientWidth": 356,
+      "tabWidths": [163, 163, 163, 163, 163, 163],
+      "tabMinWidths": ["0px", "0px", "0px", "0px", "0px", "0px"],
+      "documentOverflow": 0
+    }
+  },
+  {
+    "shot": {
+      "name": "closing-390-light-zh",
+      "width": 390,
+      "height": 844,
+      "url": "/",
+      "theme": "light",
+      "target": "closing"
+    },
+    "file": "docs/images/landing-p2/after/closing-390-light-zh.jpg",
+    "metrics": {
+      "tablistScrollWidth": 356,
+      "tablistClientWidth": 356,
+      "tabWidths": [163, 163, 163, 163, 163, 163],
+      "tabMinWidths": ["0px", "0px", "0px", "0px", "0px", "0px"],
+      "documentOverflow": 0
+    }
+  },
+  {
+    "shot": {
+      "name": "gallery-1440-light-zh-welcome",
+      "width": 1440,
+      "height": 900,
+      "url": "/",
+      "theme": "light",
+      "target": "gallery"
+    },
+    "file": "docs/images/landing-p2/after/gallery-1440-light-zh-welcome.jpg",
+    "metrics": {
+      "tablistScrollWidth": 299,
+      "tablistClientWidth": 299,
+      "tabWidths": [279, 279, 279, 279, 279, 279],
+      "tabMinWidths": ["auto", "auto", "auto", "auto", "auto", "auto"],
+      "documentOverflow": 0
+    }
+  },
+  {
+    "shot": {
+      "name": "gallery-1440-dark-zh-welcome",
+      "width": 1440,
+      "height": 900,
+      "url": "/",
+      "theme": "dark",
+      "target": "gallery"
+    },
+    "file": "docs/images/landing-p2/after/gallery-1440-dark-zh-welcome.jpg",
+    "metrics": {
+      "tablistScrollWidth": 299,
+      "tablistClientWidth": 299,
+      "tabWidths": [279, 279, 279, 279, 279, 279],
+      "tabMinWidths": ["auto", "auto", "auto", "auto", "auto", "auto"],
+      "documentOverflow": 0
+    }
+  },
+  {
+    "shot": {
+      "name": "gallery-390-light-zh-welcome",
+      "width": 390,
+      "height": 844,
+      "url": "/",
+      "theme": "light",
+      "target": "gallery"
+    },
+    "file": "docs/images/landing-p2/after/gallery-390-light-zh-welcome.jpg",
+    "metrics": {
+      "tablistScrollWidth": 356,
+      "tablistClientWidth": 356,
+      "tabWidths": [163, 163, 163, 163, 163, 163],
+      "tabMinWidths": ["0px", "0px", "0px", "0px", "0px", "0px"],
+      "documentOverflow": 0
+    }
+  },
+  {
+    "shot": {
+      "name": "gallery-390-dark-zh-winback",
+      "width": 390,
+      "height": 844,
+      "url": "/",
+      "theme": "dark",
+      "target": "gallery"
+    },
+    "file": "docs/images/landing-p2/after/gallery-390-dark-zh-winback.jpg",
+    "metrics": {
+      "tablistScrollWidth": 356,
+      "tablistClientWidth": 356,
+      "tabWidths": [163, 163, 163, 163, 163, 163],
+      "tabMinWidths": ["0px", "0px", "0px", "0px", "0px", "0px"],
+      "documentOverflow": 0
+    }
+  },
+  {
+    "shot": {
+      "name": "gallery-1440-light-en",
+      "width": 1440,
+      "height": 900,
+      "url": "/en",
+      "theme": "light",
+      "target": "gallery"
+    },
+    "file": "docs/images/landing-p2/after/gallery-1440-light-en.jpg",
+    "metrics": {
+      "tablistScrollWidth": 299,
+      "tablistClientWidth": 299,
+      "tabWidths": [279, 279, 279, 279, 279, 279],
+      "tabMinWidths": ["auto", "auto", "auto", "auto", "auto", "auto"],
+      "documentOverflow": 0
+    }
+  },
+  {
+    "shot": {
+      "name": "gallery-1440-dark-en",
+      "width": 1440,
+      "height": 900,
+      "url": "/en",
+      "theme": "dark",
+      "target": "gallery"
+    },
+    "file": "docs/images/landing-p2/after/gallery-1440-dark-en.jpg",
+    "metrics": {
+      "tablistScrollWidth": 299,
+      "tablistClientWidth": 299,
+      "tabWidths": [279, 279, 279, 279, 279, 279],
+      "tabMinWidths": ["auto", "auto", "auto", "auto", "auto", "auto"],
+      "documentOverflow": 0
+    }
+  },
+  {
+    "shot": {
+      "name": "gallery-390-light-en",
+      "width": 390,
+      "height": 844,
+      "url": "/en",
+      "theme": "light",
+      "target": "gallery"
+    },
+    "file": "docs/images/landing-p2/after/gallery-390-light-en.jpg",
+    "metrics": {
+      "tablistScrollWidth": 356,
+      "tablistClientWidth": 356,
+      "tabWidths": [163, 163, 163, 163, 163, 163],
+      "tabMinWidths": ["0px", "0px", "0px", "0px", "0px", "0px"],
+      "documentOverflow": 0
+    }
+  },
+  {
+    "shot": {
+      "name": "gallery-390-dark-en",
+      "width": 390,
+      "height": 844,
+      "url": "/en",
+      "theme": "dark",
+      "target": "gallery"
+    },
+    "file": "docs/images/landing-p2/after/gallery-390-dark-en.jpg",
+    "metrics": {
+      "tablistScrollWidth": 356,
+      "tablistClientWidth": 356,
+      "tabWidths": [163, 163, 163, 163, 163, 163],
+      "tabMinWidths": ["0px", "0px", "0px", "0px", "0px", "0px"],
+      "documentOverflow": 0
+    }
+  },
+  {
+    "shot": {
+      "name": "galleryTabs-390-dark-zh-keyboard",
+      "width": 390,
+      "height": 844,
+      "url": "/",
+      "theme": "dark",
+      "target": "galleryTabs"
+    },
+    "file": "docs/images/landing-p2/after/galleryTabs-390-dark-zh-keyboard.jpg",
+    "metrics": {
+      "tablistScrollWidth": 356,
+      "tablistClientWidth": 356,
+      "tabWidths": [163, 163, 163, 163, 163, 163],
+      "tabMinWidths": ["0px", "0px", "0px", "0px", "0px", "0px"],
+      "documentOverflow": 0
+    }
+  }
+]

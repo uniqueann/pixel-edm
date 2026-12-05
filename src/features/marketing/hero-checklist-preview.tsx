@@ -1,12 +1,13 @@
 "use client";
 
-import { useState } from "react";
+import { useId, useState } from "react";
 import { Check, Lock, ShieldCheck } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { Badge } from "@/components/ui/badge";
 import { isAppLocale } from "@/i18n/config";
 import { DEFAULT_LOCALE, formatNumber } from "@/i18n/format";
 import { formatOutboundFromLine } from "@/lib/email-outbound-preview";
+import { useRovingTablist } from "./use-roving-tablist";
 import styles from "./marketing.module.css";
 
 const PROVIDER_KEYS = ["aliyun_directmail", "amazon_ses", "sendgrid"] as const;
@@ -18,9 +19,15 @@ export function HeroChecklistPreview() {
   const t = useTranslations("marketing.hero.checklist");
   const rawLocale = useLocale();
   const locale = isAppLocale(rawLocale) ? rawLocale : DEFAULT_LOCALE;
+  const baseId = useId();
   const [provider, setProvider] = useState<ProviderKey>("aliyun_directmail");
   // SES / SendGrid 目前仅提供适配器预览，不能呈现“已验证 / 可发送”状态。
   const isLiveProvider = provider === "aliyun_directmail";
+  const { registerTab, handleKeyDown, getTabIndex } = useRovingTablist({
+    keys: PROVIDER_KEYS,
+    activeKey: provider,
+    onActivate: setProvider,
+  });
 
   return (
     <aside
@@ -45,9 +52,9 @@ export function HeroChecklistPreview() {
 
       <section className={styles.checklistSection}>
         <div className={styles.checklistSectionHead}>
-          <h2 className={styles.checklistSectionTitle}>
+          <h3 className={styles.checklistSectionTitle}>
             {t("channelHeading")}
-          </h2>
+          </h3>
           {isLiveProvider ? (
             <Badge variant="success">
               <ShieldCheck aria-hidden />
@@ -68,11 +75,16 @@ export function HeroChecklistPreview() {
             return (
               <button
                 key={key}
+                id={`${baseId}-provider-tab-${key}`}
+                ref={registerTab(key)}
                 type="button"
                 role="tab"
                 aria-selected={provider === key}
+                aria-controls={`${baseId}-provider-panel`}
+                tabIndex={getTabIndex(key)}
                 className={styles.providerTab}
                 onClick={() => setProvider(key)}
+                onKeyDown={handleKeyDown}
               >
                 <span>{t(`providers.${key}.label`)}</span>
                 {comingSoon ? (
@@ -84,37 +96,45 @@ export function HeroChecklistPreview() {
             );
           })}
         </div>
-        <dl className={styles.kvList}>
-          <div className={styles.kvRow}>
-            <dt className={styles.kvTerm}>{t("fromLabel")}</dt>
-            <dd className={`${styles.kvDesc} ${styles.monoValue}`}>
-              {formatOutboundFromLine(
-                t(`providers.${provider}.fromAlias`),
-                t(`providers.${provider}.fromEmail`),
-              )}
-            </dd>
-          </div>
-          <div className={styles.kvRow}>
-            <dt className={styles.kvTerm}>{t("dnsLabel")}</dt>
-            <dd className={styles.kvDesc}>
-              {t(`providers.${provider}.dns`)} ·{" "}
-              {t(`providers.${provider}.region`)}
-            </dd>
-          </div>
-          <div className={styles.kvRow}>
-            <dt className={styles.kvTerm}>{t("receiptLabel")}</dt>
-            <dd className={styles.kvDesc}>
-              {t(`providers.${provider}.receipt`)}
-            </dd>
-          </div>
-        </dl>
+        {/* 通道明细作为 tabpanel 与当前 tab 关联；内部无独立可聚焦控件，因此自身进入 Tab 顺序。 */}
+        <div
+          id={`${baseId}-provider-panel`}
+          role="tabpanel"
+          aria-labelledby={`${baseId}-provider-tab-${provider}`}
+          tabIndex={0}
+        >
+          <dl className={styles.kvList}>
+            <div className={styles.kvRow}>
+              <dt className={styles.kvTerm}>{t("fromLabel")}</dt>
+              <dd className={`${styles.kvDesc} ${styles.monoValue}`}>
+                {formatOutboundFromLine(
+                  t(`providers.${provider}.fromAlias`),
+                  t(`providers.${provider}.fromEmail`),
+                )}
+              </dd>
+            </div>
+            <div className={styles.kvRow}>
+              <dt className={styles.kvTerm}>{t("dnsLabel")}</dt>
+              <dd className={styles.kvDesc}>
+                {t(`providers.${provider}.dns`)} ·{" "}
+                {t(`providers.${provider}.region`)}
+              </dd>
+            </div>
+            <div className={styles.kvRow}>
+              <dt className={styles.kvTerm}>{t("receiptLabel")}</dt>
+              <dd className={styles.kvDesc}>
+                {t(`providers.${provider}.receipt`)}
+              </dd>
+            </div>
+          </dl>
+        </div>
       </section>
 
       <section className={styles.checklistSection}>
         <div className={styles.checklistSectionHead}>
-          <h2 className={styles.checklistSectionTitle}>
+          <h3 className={styles.checklistSectionTitle}>
             {t("audienceHeading")}
-          </h2>
+          </h3>
         </div>
         <div className={styles.audienceStats}>
           <div className={styles.audienceRow}>
@@ -141,9 +161,9 @@ export function HeroChecklistPreview() {
 
       <section className={styles.checklistSection}>
         <div className={styles.checklistSectionHead}>
-          <h2 className={styles.checklistSectionTitle}>
+          <h3 className={styles.checklistSectionTitle}>
             {t("complianceHeading")}
-          </h2>
+          </h3>
         </div>
         <ul className={styles.checklistLines}>
           <li>
