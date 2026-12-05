@@ -19,6 +19,8 @@ export function HeroChecklistPreview() {
   const rawLocale = useLocale();
   const locale = isAppLocale(rawLocale) ? rawLocale : DEFAULT_LOCALE;
   const [provider, setProvider] = useState<ProviderKey>("aliyun_directmail");
+  // SES / SendGrid 目前仅提供适配器预览，不能呈现“已验证 / 可发送”状态。
+  const isLiveProvider = provider === "aliyun_directmail";
 
   return (
     <aside
@@ -32,10 +34,12 @@ export function HeroChecklistPreview() {
         </div>
         <div className={styles.checklistBadges}>
           <Badge variant="outline">{t("sampleBadge")}</Badge>
-          <Badge variant="warning">
-            <Lock aria-hidden />
-            {t("statusLocked")}
-          </Badge>
+          {isLiveProvider ? (
+            <Badge variant="warning">
+              <Lock aria-hidden />
+              {t("statusLocked")}
+            </Badge>
+          ) : null}
         </div>
       </div>
 
@@ -44,10 +48,14 @@ export function HeroChecklistPreview() {
           <h2 className={styles.checklistSectionTitle}>
             {t("channelHeading")}
           </h2>
-          <Badge variant="success">
-            <ShieldCheck aria-hidden />
-            {t("channelVerified")}
-          </Badge>
+          {isLiveProvider ? (
+            <Badge variant="success">
+              <ShieldCheck aria-hidden />
+              {t("channelVerified")}
+            </Badge>
+          ) : (
+            <Badge variant="secondary">{t("channelPendingBadge")}</Badge>
+          )}
         </div>
         <p className={styles.checklistHint}>{t("channelHint")}</p>
         <div
@@ -55,18 +63,26 @@ export function HeroChecklistPreview() {
           role="tablist"
           aria-label={t("channelHeading")}
         >
-          {PROVIDER_KEYS.map((key) => (
-            <button
-              key={key}
-              type="button"
-              role="tab"
-              aria-selected={provider === key}
-              className={styles.providerTab}
-              onClick={() => setProvider(key)}
-            >
-              <span>{t(`providers.${key}.label`)}</span>
-            </button>
-          ))}
+          {PROVIDER_KEYS.map((key) => {
+            const comingSoon = key !== "aliyun_directmail";
+            return (
+              <button
+                key={key}
+                type="button"
+                role="tab"
+                aria-selected={provider === key}
+                className={styles.providerTab}
+                onClick={() => setProvider(key)}
+              >
+                <span>{t(`providers.${key}.label`)}</span>
+                {comingSoon ? (
+                  <span className={styles.providerTabTag}>
+                    {t("comingSoonTag")}
+                  </span>
+                ) : null}
+              </button>
+            );
+          })}
         </div>
         <dl className={styles.kvList}>
           <div className={styles.kvRow}>

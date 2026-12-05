@@ -80,6 +80,10 @@ test("未登录公开首页、定价、模板库、对比页与文档中心路�
       level: 1,
     }),
   ).toBeVisible();
+  // Hero 主 CTA 下的风险反转行：三项事实均已在代码中确认。
+  await expect(
+    page.getByText("无需绑卡 · 凭据加密 · 可随时撤销"),
+  ).toBeVisible();
   await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
     "href",
     /^http:\/\/localhost:3100\/?$/,
@@ -110,13 +114,36 @@ test("未登录公开首页、定价、模板库、对比页与文档中心路�
     ),
   ).toEqual(["0", "14.90", "149.90", "44.90", "449.90"]);
 
+  // FAQ 凭据安全条目：答案只引用已实现的加密与权限事实。
+  const credentialFaq = page.locator("details").filter({
+    hasText: "我的 ESP 密钥如何保存、能否随时撤销、团队里谁能看到？",
+  });
+  await credentialFaq.locator("summary").click();
+  await expect(credentialFaq.locator("p")).toContainText(
+    "AES-256-GCM 加密保存",
+  );
+
   // 交互检查 1：Hero 发前核对单示例切换 ESP 通道
   const checklist = page.getByTestId("hero-checklist-preview");
   await expect(checklist.getByText("示例预览")).toBeVisible();
+  await expect(checklist.getByText("通道已验证")).toBeVisible();
+  await expect(checklist.getByText("已锁定，待确认发送")).toBeVisible();
   await checklist.getByRole("tab", { name: "Amazon SES" }).click();
   await expect(checklist.getByText(/Easy DKIM · .*MAIL FROM/)).toBeVisible();
+  // 未开放通道只展示适配器预览，不得出现“已验证 / 已锁定”等可发送状态。
+  await expect(
+    checklist.getByRole("tab", { name: "Amazon SES" }),
+  ).toContainText("即将开放");
+  await expect(checklist.getByText("适配器已内置 · 尚未开放")).toBeVisible();
+  await expect(checklist.getByText("通道已验证")).toHaveCount(0);
+  await expect(checklist.getByText("已锁定，待确认发送")).toHaveCount(0);
   await checklist.getByRole("tab", { name: "SendGrid" }).click();
   await expect(checklist.getByText(/Signed Event Webhook/)).toBeVisible();
+  await expect(checklist.getByText("适配器已内置 · 尚未开放")).toBeVisible();
+  // 切回 DirectMail 后恢复已验证与锁定状态。
+  await checklist.getByRole("tab", { name: "阿里云 DirectMail" }).click();
+  await expect(checklist.getByText("通道已验证")).toBeVisible();
+  await expect(checklist.getByText("已锁定，待确认发送")).toBeVisible();
 
   // 交互检查 2：首页 6 套电商模板画廊切换及变量/原始视图切换
   const gallery = page.getByTestId("template-gallery");
@@ -598,6 +625,127 @@ test("已登录用户停留公开页并展示进入工作台 CTA，双语全部�
       await page.getByRole("menuitem", { name: "简体中文" }).click();
     }
   }
+
+  expect(errors).toEqual([]);
+});
+
+test("移动端单行头部、折叠菜单键盘行为与定价三档同卡对比", async ({ page }) => {
+  const errors: string[] = [];
+  page.on("pageerror", (error) => errors.push(error.message));
+
+  // 1. 390×844：头部收敛为 56–64px 单行，主导航与切换项收进菜单。
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/");
+  const header = page.locator("header");
+  const headerBox = await header.boundingBox();
+  expect(headerBox).not.toBeNull();
+  expect(headerBox!.height).toBeGreaterThanOrEqual(56);
+  expect(headerBox!.height).toBeLessThanOrEqual(64);
+
+  const brandBox = await header.locator("a").first().boundingBox();
+  expect(brandBox!.height).toBeGreaterThanOrEqual(44);
+
+  const registerCta = header.getByRole("link", { name: "免费开始" });
+  await expect(registerCta).toBeVisible();
+  const ctaBox = await registerCta.boundingBox();
+  expect(ctaBox!.height).toBeGreaterThanOrEqual(44);
+
+  const menuButton = header.getByRole("button", { name: "导航菜单" });
+  await expect(menuButton).toBeVisible();
+  await expect(menuButton).toHaveAttribute("aria-expanded", "false");
+  await expect(menuButton).toHaveAttribute(
+    "aria-controls",
+    "marketing-mobile-menu",
+  );
+  const menuPanel = page.locator("#marketing-mobile-menu");
+  await expect(menuPanel).toBeHidden();
+  await expect(header.locator("nav")).toBeHidden();
+
+  const menuBox = await menuButton.boundingBox();
+  expect(menuBox!.width).toBeGreaterThanOrEqual(44);
+  expect(menuBox!.height).toBeGreaterThanOrEqual(44);
+
+  // 2. 菜单可键盘操作：展开内容、Esc 关闭并把焦点交还触发器。
+  await menuButton.click();
+  await expect(menuButton).toHaveAttribute("aria-expanded", "true");
+  await expect(menuPanel).toBeVisible();
+  await expect(menuPanel.getByRole("link", { name: "模板" })).toBeVisible();
+  await expect(menuPanel.getByRole("link", { name: "登录" })).toBeVisible();
+  const localeToggle = menuPanel.getByRole("button", {
+    name: "切换界面语言",
+  });
+  await expect(localeToggle).toBeVisible();
+  await expect(
+    menuPanel.getByRole("button", { name: "切换主题" }),
+  ).toBeVisible();
+  const localeBox = await localeToggle.boundingBox();
+  expect(localeBox!.height).toBeGreaterThanOrEqual(44);
+
+  await menuPanel.getByRole("link", { name: "模板" }).focus();
+  await page.keyboard.press("Escape");
+  await expect(menuPanel).toBeHidden();
+  await expect(menuButton).toHaveAttribute("aria-expanded", "false");
+  await expect(menuButton).toBeFocused();
+
+  // 3. 中英文页面在 320/360/390 与 640×360 横屏均无横向溢出。
+  for (const width of [320, 360, 390]) {
+    await page.setViewportSize({ width, height: 844 });
+    for (const route of ["/", "/en", "/pricing", "/en/pricing"]) {
+      await page.goto(route);
+      const overflow = await page.evaluate(
+        () => document.documentElement.scrollWidth - window.innerWidth,
+      );
+      expect(overflow, `${route} @ ${width}`).toBeLessThanOrEqual(1);
+    }
+  }
+
+  await page.setViewportSize({ width: 640, height: 360 });
+  for (const route of ["/", "/en"]) {
+    await page.goto(route);
+    const overflow = await page.evaluate(
+      () => document.documentElement.scrollWidth - window.innerWidth,
+    );
+    expect(overflow, `${route} @ 640x360`).toBeLessThanOrEqual(1);
+    const landscapeHeader = await header.boundingBox();
+    expect(landscapeHeader!.height).toBeGreaterThanOrEqual(56);
+    expect(landscapeHeader!.height).toBeLessThanOrEqual(64);
+  }
+
+  // 4. /pricing ≤640px：三档同卡呈现，横向表格不再出现。
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/pricing");
+  const cards = page.getByTestId("pricing-comparison-cards");
+  await expect(cards).toBeVisible();
+  await expect(page.locator("table")).toBeHidden();
+  const contactsCard = cards
+    .locator("dl > div")
+    .filter({ hasText: "有效客户上限（未归档）" });
+  await expect(contactsCard).toHaveCount(1);
+  await expect(contactsCard).toContainText("免费版");
+  await expect(contactsCard).toContainText("专业版");
+  await expect(contactsCard).toContainText("团队版");
+  await expect(contactsCard).toContainText("500 位");
+  await expect(contactsCard).toContainText("5,000 位");
+  await expect(contactsCard).toContainText("25,000 位");
+
+  // 英文长文案在 320 宽不溢出，三档仍同卡。
+  await page.setViewportSize({ width: 320, height: 844 });
+  await page.goto("/en/pricing");
+  await expect(page.getByTestId("pricing-comparison-cards")).toBeVisible();
+  await expect(page.locator("table")).toBeHidden();
+  const enContactsCard = page
+    .getByTestId("pricing-comparison-cards")
+    .locator("dl > div")
+    .filter({ hasText: "Active contacts (non-archived)" });
+  await expect(enContactsCard).toContainText("Free");
+  await expect(enContactsCard).toContainText("Pro");
+  await expect(enContactsCard).toContainText("Team");
+
+  // 5. 1440×900：保留桌面表格，隐藏移动卡片。
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/pricing");
+  await expect(page.locator("table")).toBeVisible();
+  await expect(page.getByTestId("pricing-comparison-cards")).toBeHidden();
 
   expect(errors).toEqual([]);
 });

@@ -13,6 +13,8 @@
   },
   "nav": {
     "ariaLabel": "公开页面导航",
+    "menuLabel": "导航菜单",
+    "menuAriaLabel": "移动端导航",
     "home": "首页",
     "templates": "模板",
     "compare": "对比",
@@ -40,14 +42,17 @@
     "primaryCta": "免费开始使用",
     "secondaryCta": "查看套餐定价",
     "signedInCta": "进入工作台",
+    "riskReversal": "无需绑卡 · 凭据加密 · 可随时撤销",
     "trustLine": "免费版即含 {contacts} 位有效客户 · {templates} 套可编辑电商模板 · 接入自有 ESP 零加价",
     "checklist": {
       "sampleBadge": "示例预览",
       "campaignName": "秋季上新 · 老客户首单回馈",
       "statusLocked": "已锁定，待确认发送",
       "channelHeading": "1. 发件通道与域名验证",
-      "channelHint": "点击切换预览不同自有 ESP 通道配置（DirectMail 已上线，SES / SendGrid 适配中）",
+      "channelHint": "点击切换预览不同自有 ESP 通道配置（DirectMail 已上线，SES / SendGrid 适配器已内置、即将开放）",
       "channelVerified": "通道已验证",
+      "channelPendingBadge": "适配器已内置 · 尚未开放",
+      "comingSoonTag": "即将开放",
       "fromLabel": "发件人",
       "dnsLabel": "域名与鉴权",
       "receiptLabel": "回执方式",
@@ -323,6 +328,10 @@
       "q4": {
         "question": "客户列表里的「未确认」和「已退订」客户会误发吗？",
         "answer": "不会。系统在生成活动受众预览与锁定发送快照时，只会纳入处于已订阅且未被抑制的客户；未确认、已退订与发生过硬退信/投诉的邮箱会被自动隔离，无法进入投递队列。"
+      },
+      "q5": {
+        "question": "我的 ESP 密钥如何保存、能否随时撤销、团队里谁能看到？",
+        "answer": "发信凭据在服务器端使用 AES-256-GCM 加密保存，页面不回显明文，只向工作区管理员显示密钥末四位提示。只有管理员可以连接、替换或断开发信通道；断开时已保存的凭据密文会从数据库中删除。运营与查看者可以查看通道配置与状态，但看不到凭据信息，也不能修改通道。"
       }
     }
   },
@@ -400,6 +409,11 @@
       "featureColumn": "能力项",
       "unlimited": "不限",
       "notIncluded": "不支持",
+      "groups": {
+        "limits": "名单与额度",
+        "collaboration": "协作与统计",
+        "sending": "发信与安全"
+      },
       "rows": {
         "contacts": "有效客户上限（未归档）",
         "contactsFree": "{count} 位",

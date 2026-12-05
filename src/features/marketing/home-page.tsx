@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowRight, Check } from "lucide-react";
+import { ArrowRight, Check, ShieldCheck } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -95,7 +95,7 @@ export async function HomePageView({ locale }: { locale: AppLocale }) {
 
   const capabilityKeys = ["esp", "consent", "snapshot"] as const;
   const workflowKeys = ["s1", "s2", "s3"] as const;
-  const faqItems: FaqItem[] = (["q1", "q2", "q3", "q4"] as const).map(
+  const faqItems: FaqItem[] = (["q1", "q2", "q3", "q4", "q5"] as const).map(
     (key) => ({
       id: key,
       question: tFaq(`items.${key}.question`),
@@ -135,6 +135,10 @@ export async function HomePageView({ locale }: { locale: AppLocale }) {
                 <Link href={pricingHref}>{tHero("secondaryCta")}</Link>
               </Button>
             </div>
+            <p className={styles.heroRiskReversal}>
+              <ShieldCheck size={15} aria-hidden />
+              <span>{tHero("riskReversal")}</span>
+            </p>
             <p className={styles.heroTrust}>
               {tHero("trustLine", {
                 contacts: formatNumber(
