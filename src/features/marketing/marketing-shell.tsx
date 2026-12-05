@@ -1,9 +1,10 @@
 "use client";
 
-import type { ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useTranslations } from "next-intl";
+import { Menu, X } from "lucide-react";
 import { Brand } from "@/components/brand";
 import { LocaleToggle } from "@/components/locale-switcher";
 import { ThemeToggle } from "@/components/theme-toggle";
@@ -13,17 +14,84 @@ import { localizeMarketingPath, stripMarketingLocalePrefix } from "@/lib/seo";
 import { useMarketingAuth } from "./marketing-auth-context";
 import styles from "./marketing.module.css";
 
+/** 移动端折叠菜单面板的固定 id，供菜单按钮 aria-controls 引用。 */
+const MOBILE_MENU_ID = "marketing-mobile-menu";
+
 export function MarketingHeader({ locale }: { locale: AppLocale }) {
   const pathname = usePathname();
   const t = useTranslations("marketing.nav");
   const { isSignedIn } = useMarketingAuth();
   const activeBasePath = stripMarketingLocalePrefix(pathname)?.basePath ?? "/";
+  const [mobileOpen, setMobileOpen] = useState(false);
+  const menuTriggerRef = useRef<HTMLButtonElement>(null);
 
   const homeHref = localizeMarketingPath("/", locale);
   const templatesHref = localizeMarketingPath("/email-templates", locale);
   const compareHref = localizeMarketingPath("/compare", locale);
   const pricingHref = localizeMarketingPath("/pricing", locale);
   const docsHref = localizeMarketingPath("/docs", locale);
+
+  const navItems = [
+    {
+      key: "home" as const,
+      href: homeHref,
+      current: activeBasePath === "/",
+    },
+    {
+      key: "templates" as const,
+      href: templatesHref,
+      current: activeBasePath === "/email-templates",
+    },
+    {
+      key: "compare" as const,
+      href: compareHref,
+      current:
+        activeBasePath === "/compare" || activeBasePath.startsWith("/compare/"),
+    },
+    {
+      key: "pricing" as const,
+      href: pricingHref,
+      current: activeBasePath === "/pricing",
+    },
+    {
+      key: "docs" as const,
+      href: docsHref,
+      current:
+        activeBasePath === "/docs" || activeBasePath.startsWith("/docs/"),
+    },
+  ];
+
+  // 路由变化后收起面板，避免软导航后菜单悬挂在内容上方。
+  useEffect(() => {
+    // 路由变化是外部导航事件；此处同步收起仅触发一次额外渲染。
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setMobileOpen(false);
+  }, [pathname]);
+
+  // 视口回到桌面宽度时收起面板，保证 aria-expanded 与可见性一致。
+  useEffect(() => {
+    const desktopQuery = window.matchMedia("(min-width: 641px)");
+    const handleChange = () => {
+      if (desktopQuery.matches) setMobileOpen(false);
+    };
+    desktopQuery.addEventListener("change", handleChange);
+    return () => desktopQuery.removeEventListener("change", handleChange);
+  }, []);
+
+  // Esc 关闭移动菜单并把焦点交还菜单按钮。
+  useEffect(() => {
+    if (!mobileOpen) return;
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key !== "Escape") return;
+      event.preventDefault();
+      setMobileOpen(false);
+      menuTriggerRef.current?.focus();
+    };
+    document.addEventListener("keydown", handleKeyDown);
+    return () => document.removeEventListener("keydown", handleKeyDown);
+  }, [mobileOpen]);
+
+  const closeMobileMenu = () => setMobileOpen(false);
 
   return (
     <header className={styles.header}>
@@ -33,53 +101,16 @@ export function MarketingHeader({ locale }: { locale: AppLocale }) {
             <Brand />
           </Link>
           <nav className={styles.headerNav} aria-label={t("ariaLabel")}>
-            <Link
-              href={homeHref}
-              className={styles.navLink}
-              aria-current={activeBasePath === "/" ? "page" : undefined}
-            >
-              {t("home")}
-            </Link>
-            <Link
-              href={templatesHref}
-              className={styles.navLink}
-              aria-current={
-                activeBasePath === "/email-templates" ? "page" : undefined
-              }
-            >
-              {t("templates")}
-            </Link>
-            <Link
-              href={compareHref}
-              className={styles.navLink}
-              aria-current={
-                activeBasePath === "/compare" ||
-                activeBasePath.startsWith("/compare/")
-                  ? "page"
-                  : undefined
-              }
-            >
-              {t("compare")}
-            </Link>
-            <Link
-              href={pricingHref}
-              className={styles.navLink}
-              aria-current={activeBasePath === "/pricing" ? "page" : undefined}
-            >
-              {t("pricing")}
-            </Link>
-            <Link
-              href={docsHref}
-              className={styles.navLink}
-              aria-current={
-                activeBasePath === "/docs" ||
-                activeBasePath.startsWith("/docs/")
-                  ? "page"
-                  : undefined
-              }
-            >
-              {t("docs")}
-            </Link>
+            {navItems.map((item) => (
+              <Link
+                key={item.key}
+                href={item.href}
+                className={styles.navLink}
+                aria-current={item.current ? "page" : undefined}
+              >
+                {t(item.key)}
+              </Link>
+            ))}
           </nav>
         </div>
 
@@ -95,7 +126,12 @@ export function MarketingHeader({ locale }: { locale: AppLocale }) {
               </Button>
             ) : (
               <>
-                <Button asChild variant="ghost" size="sm">
+                <Button
+                  asChild
+                  variant="ghost"
+                  size="sm"
+                  className={styles.headerSignIn}
+                >
                   <Link href="/login">{t("signIn")}</Link>
                 </Button>
                 <Button asChild size="sm">
@@ -103,6 +139,61 @@ export function MarketingHeader({ locale }: { locale: AppLocale }) {
                 </Button>
               </>
             )}
+          </div>
+        </div>
+
+        <div className={styles.mobileMenuButton}>
+          <Button
+            ref={menuTriggerRef}
+            type="button"
+            variant="ghost"
+            size="icon"
+            className={styles.menuTrigger}
+            aria-expanded={mobileOpen}
+            aria-controls={MOBILE_MENU_ID}
+            aria-label={t("menuLabel")}
+            onClick={() => setMobileOpen((open) => !open)}
+          >
+            {mobileOpen ? <X aria-hidden /> : <Menu aria-hidden />}
+          </Button>
+        </div>
+      </div>
+
+      <div
+        id={MOBILE_MENU_ID}
+        className={styles.mobileMenu}
+        hidden={!mobileOpen}
+      >
+        <div
+          role="navigation"
+          aria-label={t("menuAriaLabel")}
+          className={styles.mobileNav}
+        >
+          {navItems.map((item) => (
+            <Link
+              key={item.key}
+              href={item.href}
+              className={styles.mobileNavLink}
+              aria-current={item.current ? "page" : undefined}
+              onClick={closeMobileMenu}
+            >
+              {t(item.key)}
+            </Link>
+          ))}
+        </div>
+        <div className={styles.mobileMenuMeta}>
+          {isSignedIn ? null : (
+            <Link
+              href="/login"
+              className={styles.mobileSignIn}
+              onClick={closeMobileMenu}
+            >
+              {t("signIn")}
+            </Link>
+          )}
+          <div className={styles.mobileMenuToggles}>
+            <LocaleToggle />
+            <ThemeToggle />
           </div>
         </div>
       </div>

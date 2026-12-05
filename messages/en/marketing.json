@@ -13,6 +13,8 @@
   },
   "nav": {
     "ariaLabel": "Public navigation",
+    "menuLabel": "Navigation menu",
+    "menuAriaLabel": "Mobile navigation",
     "home": "Home",
     "templates": "Templates",
     "compare": "Compare",
@@ -40,14 +42,17 @@
     "primaryCta": "Start free",
     "secondaryCta": "View pricing",
     "signedInCta": "Open workspace",
+    "riskReversal": "No card required · Encrypted credentials · Revoke anytime",
     "trustLine": "Free tier includes {contacts} active contacts · {templates} editable starter templates · Zero markup on your ESP",
     "checklist": {
       "sampleBadge": "Sample preview",
       "campaignName": "Autumn Drop · Returning Customer Note",
       "statusLocked": "Locked · Ready to confirm",
       "channelHeading": "1. Channel & domain verification",
-      "channelHint": "Click to inspect ESP channel profiles (DirectMail is live; SES / SendGrid adapters built-in, rolling out)",
+      "channelHint": "Click to inspect ESP channel profiles (DirectMail is live; SES / SendGrid adapters are built in and coming soon)",
       "channelVerified": "Verified",
+      "channelPendingBadge": "Adapter built-in · Not yet available",
+      "comingSoonTag": "Coming soon",
       "fromLabel": "From",
       "dnsLabel": "DNS & auth",
       "receiptLabel": "Receipts",
@@ -70,7 +75,7 @@
         },
         "amazon_ses": {
           "label": "Amazon SES",
-          "region": "US East (us-east-1 · staged)",
+          "region": "US East (us-east-1 · coming soon)",
           "fromAlias": "Harbor Roast Studio",
           "fromEmail": "hello@harborroast.shop",
           "dns": "Easy DKIM · Custom MAIL FROM (adapter built-in)",
@@ -78,7 +83,7 @@
         },
         "sendgrid": {
           "label": "SendGrid",
-          "region": "Global (api.sendgrid.com · staged)",
+          "region": "Global (api.sendgrid.com · coming soon)",
           "fromAlias": "Harbor Roast Studio",
           "fromEmail": "hello@harborroast.shop",
           "dns": "Domain Authentication (adapter built-in)",
@@ -323,6 +328,10 @@
       "q4": {
         "question": "Can unconfirmed or unsubscribed contacts be emailed by mistake?",
         "answer": "No. When generating a campaign preview and locking its audience snapshot, Pixel EDM includes only subscribed, non-suppressed contacts and excludes unconfirmed, unsubscribed, or bounced addresses automatically."
+      },
+      "q5": {
+        "question": "How are my ESP credentials stored, can I revoke them, and who on the team can see them?",
+        "answer": "Sending credentials are encrypted at rest with AES-256-GCM on the server and never echoed back as plaintext; only workspace admins see a last-four hint. Only admins can connect, replace, or disconnect a channel, and disconnecting deletes the stored credential ciphertext from the database. Editors and Viewers can see channel configuration and status, but not credential details, and cannot modify the channel."
       }
     }
   },
@@ -400,6 +409,11 @@
       "featureColumn": "Feature",
       "unlimited": "Unlimited",
       "notIncluded": "Not included",
+      "groups": {
+        "limits": "Contacts & limits",
+        "collaboration": "Team & analytics",
+        "sending": "Sending & safeguards"
+      },
       "rows": {
         "contacts": "Active contacts (non-archived)",
         "contactsFree": "{count}",

@@ -22,6 +22,27 @@ import { FaqList, type FaqItem } from "./faq-list";
 import { useMarketingAuth } from "./marketing-auth-context";
 import styles from "./marketing.module.css";
 
+const COMPARISON_TIERS = ["free", "pro", "team"] as const;
+
+type ComparisonTier = (typeof COMPARISON_TIERS)[number];
+
+type ComparisonValue = {
+  text: string;
+  highlighted?: boolean;
+};
+
+type ComparisonRow = {
+  id: string;
+  label: string;
+  values: Record<ComparisonTier, ComparisonValue>;
+};
+
+type ComparisonGroup = {
+  id: string;
+  title: string;
+  rows: ComparisonRow[];
+};
+
 export function PricingView({ faqItems }: { faqItems: FaqItem[] }) {
   const t = useTranslations("marketing.pricing");
   const { isSignedIn } = useMarketingAuth();
@@ -30,6 +51,221 @@ export function PricingView({ faqItems }: { faqItems: FaqItem[] }) {
   const [interval, setInterval] = useState<"monthly" | "yearly">("monthly");
 
   const savingsPercent = yearlySavingsPercent("pro");
+
+  const tierNames: Record<ComparisonTier, string> = {
+    free: t("tiers.free.name"),
+    pro: t("tiers.pro.name"),
+    team: t("tiers.team.name"),
+  };
+  const contactsFree = formatNumber(
+    EDM_PLAN_CATALOG.free.maxBillableContacts,
+    locale,
+  );
+  const contactsPro = formatNumber(
+    EDM_PLAN_CATALOG.pro.maxBillableContacts,
+    locale,
+  );
+  const contactsTeam = formatNumber(
+    EDM_PLAN_CATALOG.team.maxBillableContacts,
+    locale,
+  );
+  const recipientsFree = formatNumber(
+    EDM_PLAN_CATALOG.free.maxRecipientsPerCampaign,
+    locale,
+  );
+  const recipientsPro = formatNumber(
+    EDM_PLAN_CATALOG.pro.maxRecipientsPerCampaign,
+    locale,
+  );
+  const recipientsTeam = formatNumber(
+    EDM_PLAN_CATALOG.team.maxRecipientsPerCampaign,
+    locale,
+  );
+  const dailyFree = formatNumber(EDM_PLAN_CATALOG.free.dailySendQuota, locale);
+  const dailyPro = formatNumber(EDM_PLAN_CATALOG.pro.dailySendQuota, locale);
+  const dailyTeam = formatNumber(EDM_PLAN_CATALOG.team.dailySendQuota, locale);
+
+  // 桌面表格与移动端堆叠卡共用同一份数据，保证两处限额与高亮完全一致。
+  const comparisonGroups: ComparisonGroup[] = [
+    {
+      id: "limits",
+      title: t("comparison.groups.limits"),
+      rows: [
+        {
+          id: "contacts",
+          label: t("comparison.rows.contacts"),
+          values: {
+            free: {
+              text: t("comparison.rows.contactsFree", { count: contactsFree }),
+            },
+            pro: {
+              text: t("comparison.rows.contactsPro", { count: contactsPro }),
+              highlighted: true,
+            },
+            team: {
+              text: t("comparison.rows.contactsTeam", { count: contactsTeam }),
+              highlighted: true,
+            },
+          },
+        },
+        {
+          id: "customTemplates",
+          label: t("comparison.rows.customTemplates"),
+          values: {
+            free: {
+              text: t("comparison.rows.customTemplatesFree", {
+                count: EDM_PLAN_CATALOG.free.maxCustomTemplates ?? 0,
+                starter: STARTER_TEMPLATE_COUNT,
+              }),
+            },
+            pro: { text: t("comparison.unlimited"), highlighted: true },
+            team: { text: t("comparison.unlimited"), highlighted: true },
+          },
+        },
+        {
+          id: "confirmedCampaigns",
+          label: t("comparison.rows.confirmedCampaigns"),
+          values: {
+            free: {
+              text: t("comparison.rows.confirmedCampaignsFree", {
+                count: EDM_PLAN_CATALOG.free.maxConfirmedCampaignsPerMonth ?? 0,
+              }),
+            },
+            pro: { text: t("comparison.unlimited"), highlighted: true },
+            team: { text: t("comparison.unlimited"), highlighted: true },
+          },
+        },
+        {
+          id: "maxRecipients",
+          label: t("comparison.rows.maxRecipients"),
+          values: {
+            free: {
+              text: t("comparison.rows.maxRecipientsFree", {
+                count: recipientsFree,
+              }),
+            },
+            pro: {
+              text: t("comparison.rows.maxRecipientsPro", {
+                count: recipientsPro,
+              }),
+            },
+            team: {
+              text: t("comparison.rows.maxRecipientsTeam", {
+                count: recipientsTeam,
+              }),
+            },
+          },
+        },
+      ],
+    },
+    {
+      id: "collaboration",
+      title: t("comparison.groups.collaboration"),
+      rows: [
+        {
+          id: "seats",
+          label: t("comparison.rows.seats"),
+          values: {
+            free: {
+              text: t("comparison.rows.seatsFree", {
+                count: EDM_PLAN_CATALOG.free.maxActiveMembers,
+              }),
+            },
+            pro: {
+              text: t("comparison.rows.seatsPro", {
+                count: EDM_PLAN_CATALOG.pro.maxActiveMembers,
+              }),
+            },
+            team: {
+              text: t("comparison.rows.seatsTeam", {
+                count: EDM_PLAN_CATALOG.team.maxActiveMembers,
+              }),
+              highlighted: true,
+            },
+          },
+        },
+        {
+          id: "roles",
+          label: t("comparison.rows.roles"),
+          values: {
+            free: { text: t("comparison.notIncluded") },
+            pro: { text: t("comparison.notIncluded") },
+            team: {
+              text: t("comparison.rows.rolesTeam"),
+              highlighted: true,
+            },
+          },
+        },
+        {
+          id: "analytics",
+          label: t("comparison.rows.analytics"),
+          values: {
+            free: { text: t("comparison.notIncluded") },
+            pro: {
+              text: t("comparison.rows.analyticsSupported"),
+              highlighted: true,
+            },
+            team: {
+              text: t("comparison.rows.analyticsSupported"),
+              highlighted: true,
+            },
+          },
+        },
+        {
+          id: "auditLogs",
+          label: t("comparison.rows.auditLogs"),
+          values: {
+            free: { text: t("comparison.notIncluded") },
+            pro: {
+              text: t("comparison.rows.auditLogsPro", {
+                days: EDM_PLAN_CATALOG.pro.activityLogRetentionDays ?? 7,
+              }),
+            },
+            team: {
+              text: t("comparison.rows.auditLogsTeam"),
+              highlighted: true,
+            },
+          },
+        },
+      ],
+    },
+    {
+      id: "sending",
+      title: t("comparison.groups.sending"),
+      rows: [
+        {
+          id: "espSupport",
+          label: t("comparison.rows.espSupport"),
+          values: {
+            free: { text: t("comparison.rows.espIncluded") },
+            pro: { text: t("comparison.rows.espIncluded") },
+            team: { text: t("comparison.rows.espIncluded") },
+          },
+        },
+        {
+          id: "dailySafeguard",
+          label: t("comparison.rows.dailySafeguard"),
+          values: {
+            free: {
+              text: t("comparison.rows.dailySafeguardFree", {
+                count: dailyFree,
+              }),
+            },
+            pro: {
+              text: t("comparison.rows.dailySafeguardPro", {
+                count: dailyPro,
+              }),
+            },
+            team: {
+              text: t("comparison.rows.dailySafeguardTeam", {
+                count: dailyTeam,
+              }),
+            },
+          },
+        },
+      ],
+    },
+  ];
 
   return (
     <>
@@ -313,174 +549,64 @@ export function PricingView({ faqItems }: { faqItems: FaqItem[] }) {
                 </tr>
               </thead>
               <tbody>
-                <tr>
-                  <th scope="row">{t("comparison.rows.contacts")}</th>
-                  <td>
-                    {t("comparison.rows.contactsFree", {
-                      count: formatNumber(
-                        EDM_PLAN_CATALOG.free.maxBillableContacts,
-                        locale,
-                      ),
-                    })}
-                  </td>
-                  <td className={styles.compareHighlight}>
-                    {t("comparison.rows.contactsPro", {
-                      count: formatNumber(
-                        EDM_PLAN_CATALOG.pro.maxBillableContacts,
-                        locale,
-                      ),
-                    })}
-                  </td>
-                  <td className={styles.compareHighlight}>
-                    {t("comparison.rows.contactsTeam", {
-                      count: formatNumber(
-                        EDM_PLAN_CATALOG.team.maxBillableContacts,
-                        locale,
-                      ),
-                    })}
-                  </td>
-                </tr>
-                <tr>
-                  <th scope="row">{t("comparison.rows.customTemplates")}</th>
-                  <td>
-                    {t("comparison.rows.customTemplatesFree", {
-                      count: EDM_PLAN_CATALOG.free.maxCustomTemplates ?? 0,
-                      starter: STARTER_TEMPLATE_COUNT,
-                    })}
-                  </td>
-                  <td className={styles.compareHighlight}>
-                    {t("comparison.unlimited")}
-                  </td>
-                  <td className={styles.compareHighlight}>
-                    {t("comparison.unlimited")}
-                  </td>
-                </tr>
-                <tr>
-                  <th scope="row">{t("comparison.rows.confirmedCampaigns")}</th>
-                  <td>
-                    {t("comparison.rows.confirmedCampaignsFree", {
-                      count:
-                        EDM_PLAN_CATALOG.free.maxConfirmedCampaignsPerMonth ??
-                        0,
-                    })}
-                  </td>
-                  <td className={styles.compareHighlight}>
-                    {t("comparison.unlimited")}
-                  </td>
-                  <td className={styles.compareHighlight}>
-                    {t("comparison.unlimited")}
-                  </td>
-                </tr>
-                <tr>
-                  <th scope="row">{t("comparison.rows.maxRecipients")}</th>
-                  <td>
-                    {t("comparison.rows.maxRecipientsFree", {
-                      count: formatNumber(
-                        EDM_PLAN_CATALOG.free.maxRecipientsPerCampaign,
-                        locale,
-                      ),
-                    })}
-                  </td>
-                  <td>
-                    {t("comparison.rows.maxRecipientsPro", {
-                      count: formatNumber(
-                        EDM_PLAN_CATALOG.pro.maxRecipientsPerCampaign,
-                        locale,
-                      ),
-                    })}
-                  </td>
-                  <td>
-                    {t("comparison.rows.maxRecipientsTeam", {
-                      count: formatNumber(
-                        EDM_PLAN_CATALOG.team.maxRecipientsPerCampaign,
-                        locale,
-                      ),
-                    })}
-                  </td>
-                </tr>
-                <tr>
-                  <th scope="row">{t("comparison.rows.seats")}</th>
-                  <td>
-                    {t("comparison.rows.seatsFree", {
-                      count: EDM_PLAN_CATALOG.free.maxActiveMembers,
-                    })}
-                  </td>
-                  <td>
-                    {t("comparison.rows.seatsPro", {
-                      count: EDM_PLAN_CATALOG.pro.maxActiveMembers,
-                    })}
-                  </td>
-                  <td className={styles.compareHighlight}>
-                    {t("comparison.rows.seatsTeam", {
-                      count: EDM_PLAN_CATALOG.team.maxActiveMembers,
-                    })}
-                  </td>
-                </tr>
-                <tr>
-                  <th scope="row">{t("comparison.rows.roles")}</th>
-                  <td>{t("comparison.notIncluded")}</td>
-                  <td>{t("comparison.notIncluded")}</td>
-                  <td className={styles.compareHighlight}>
-                    {t("comparison.rows.rolesTeam")}
-                  </td>
-                </tr>
-                <tr>
-                  <th scope="row">{t("comparison.rows.analytics")}</th>
-                  <td>{t("comparison.notIncluded")}</td>
-                  <td className={styles.compareHighlight}>
-                    {t("comparison.rows.analyticsSupported")}
-                  </td>
-                  <td className={styles.compareHighlight}>
-                    {t("comparison.rows.analyticsSupported")}
-                  </td>
-                </tr>
-                <tr>
-                  <th scope="row">{t("comparison.rows.auditLogs")}</th>
-                  <td>{t("comparison.notIncluded")}</td>
-                  <td>
-                    {t("comparison.rows.auditLogsPro", {
-                      days: EDM_PLAN_CATALOG.pro.activityLogRetentionDays ?? 7,
-                    })}
-                  </td>
-                  <td className={styles.compareHighlight}>
-                    {t("comparison.rows.auditLogsTeam")}
-                  </td>
-                </tr>
-                <tr>
-                  <th scope="row">{t("comparison.rows.espSupport")}</th>
-                  <td>{t("comparison.rows.espIncluded")}</td>
-                  <td>{t("comparison.rows.espIncluded")}</td>
-                  <td>{t("comparison.rows.espIncluded")}</td>
-                </tr>
-                <tr>
-                  <th scope="row">{t("comparison.rows.dailySafeguard")}</th>
-                  <td>
-                    {t("comparison.rows.dailySafeguardFree", {
-                      count: formatNumber(
-                        EDM_PLAN_CATALOG.free.dailySendQuota,
-                        locale,
-                      ),
-                    })}
-                  </td>
-                  <td>
-                    {t("comparison.rows.dailySafeguardPro", {
-                      count: formatNumber(
-                        EDM_PLAN_CATALOG.pro.dailySendQuota,
-                        locale,
-                      ),
-                    })}
-                  </td>
-                  <td>
-                    {t("comparison.rows.dailySafeguardTeam", {
-                      count: formatNumber(
-                        EDM_PLAN_CATALOG.team.dailySendQuota,
-                        locale,
-                      ),
-                    })}
-                  </td>
-                </tr>
+                {comparisonGroups
+                  .flatMap((group) => group.rows)
+                  .map((row) => (
+                    <tr key={row.id}>
+                      <th scope="row">{row.label}</th>
+                      {COMPARISON_TIERS.map((tier) => (
+                        <td
+                          key={tier}
+                          className={
+                            row.values[tier].highlighted
+                              ? styles.compareHighlight
+                              : undefined
+                          }
+                        >
+                          {row.values[tier].text}
+                        </td>
+                      ))}
+                    </tr>
+                  ))}
               </tbody>
             </table>
+          </div>
+
+          {/* ≤640px：按能力分组的堆叠卡片，三档权益同卡呈现，避免横向表格缺列。 */}
+          <div
+            className={styles.compareCards}
+            data-testid="pricing-comparison-cards"
+          >
+            {comparisonGroups.map((group) => (
+              <section key={group.id} className={styles.compareGroup}>
+                <h3 className={styles.compareGroupTitle}>{group.title}</h3>
+                <dl className={styles.compareCardList}>
+                  {group.rows.map((row) => (
+                    <div key={row.id} className={styles.compareCard}>
+                      <dt className={styles.compareCardTerm}>{row.label}</dt>
+                      <dd className={styles.compareCardValues}>
+                        {COMPARISON_TIERS.map((tier) => (
+                          <div key={tier} className={styles.compareCardValue}>
+                            <span className={styles.compareCardTier}>
+                              {tierNames[tier]}
+                            </span>
+                            <span
+                              className={
+                                row.values[tier].highlighted
+                                  ? styles.compareCardHighlight
+                                  : undefined
+                              }
+                            >
+                              {row.values[tier].text}
+                            </span>
+                          </div>
+                        ))}
+                      </dd>
+                    </div>
+                  ))}
+                </dl>
+              </section>
+            ))}
           </div>
         </div>
       </section>
