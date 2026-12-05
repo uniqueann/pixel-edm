@@ -34,7 +34,18 @@
     "docs": "使用文档",
     "signIn": "登录账号",
     "register": "免费注册",
-    "goToDashboard": "进入工作台"
+    "goToDashboard": "进入工作台",
+    "privacy": "隐私政策",
+    "terms": "服务条款"
+  },
+  "legal": {
+    "tocLabel": "本页目录",
+    "tocToggleLabel": "查看本页目录",
+    "breadcrumbsAria": "面包屑导航",
+    "homeLabel": "首页",
+    "effectiveDateLabel": "生效日期",
+    "operatorLabel": "运营主体",
+    "contactLabel": "联系邮箱"
   },
   "hero": {
     "headline": "连接你的<nw>发信通道</nw>，让<nw>每一封</nw><nw>客户邮件</nw>都发得踏实。",

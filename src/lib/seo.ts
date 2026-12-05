@@ -8,6 +8,8 @@ export const PUBLIC_MARKETING_PATHS = [
   "/docs",
   "/email-templates",
   "/compare",
+  "/privacy",
+  "/terms",
   "/en",
 ] as const;
 
@@ -53,7 +55,9 @@ function isUnprefixedPublicMarketingPath(pathname: string): boolean {
     normalized === "/docs" ||
     normalized.startsWith("/docs/") ||
     normalized === "/compare" ||
-    normalized.startsWith("/compare/")
+    normalized.startsWith("/compare/") ||
+    normalized === "/privacy" ||
+    normalized === "/terms"
   );
 }
 
@@ -242,5 +246,7 @@ export function buildSitemapEntries(siteOrigin: string): MetadataRoute.Sitemap {
         slug === "directmail-setup" ? 0.85 : 0.75,
       ),
     ),
+    ...buildPairedSitemapEntries(siteOrigin, "/privacy", "monthly", 0.5),
+    ...buildPairedSitemapEntries(siteOrigin, "/terms", "monthly", 0.5),
   ];
 }

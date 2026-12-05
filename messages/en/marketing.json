@@ -34,7 +34,18 @@
     "docs": "Docs",
     "signIn": "Sign in",
     "register": "Create free account",
-    "goToDashboard": "Open workspace"
+    "goToDashboard": "Open workspace",
+    "privacy": "Privacy Policy",
+    "terms": "Terms of Service"
+  },
+  "legal": {
+    "tocLabel": "On this page",
+    "tocToggleLabel": "View contents",
+    "breadcrumbsAria": "Breadcrumbs",
+    "homeLabel": "Home",
+    "effectiveDateLabel": "Effective date",
+    "operatorLabel": "Operator",
+    "contactLabel": "Contact email"
   },
   "hero": {
     "headline": "Connect your own sending channel and ship every customer email with confidence.",
