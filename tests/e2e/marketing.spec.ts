@@ -289,13 +289,19 @@ test("页脚法律入口：隐私政策与服务条款双语路由、目录锚�
   await expect(
     page.locator('a[href="mailto:uniqueainn@gmail.com"]').first(),
   ).toBeVisible();
-  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
+  // 软导航切换页面时，Next.js 可能短暂同时保留新旧 metadata；先等待收敛为单条再断言。
+  const canonical = page.locator('link[rel="canonical"]');
+  await expect(canonical).toHaveCount(1);
+  await expect(canonical).toHaveAttribute(
     "href",
     "http://localhost:3100/privacy",
   );
-  await expect(
-    page.locator('link[rel="alternate"][hreflang="en"]'),
-  ).toHaveAttribute("href", "http://localhost:3100/en/privacy");
+  const enAlternate = page.locator('link[rel="alternate"][hreflang="en"]');
+  await expect(enAlternate).toHaveCount(1);
+  await expect(enAlternate).toHaveAttribute(
+    "href",
+    "http://localhost:3100/en/privacy",
+  );
 
   // 目录锚点跳到对应章节（H2 编号与目录一致）
   await page
@@ -347,7 +353,9 @@ test("页脚法律入口：隐私政策与服务条款双语路由、目录锚�
   await expect(page.locator("#section-12")).toContainText(
     "People's Republic of China",
   );
-  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
+  const enTermsCanonical = page.locator('link[rel="canonical"]');
+  await expect(enTermsCanonical).toHaveCount(1);
+  await expect(enTermsCanonical).toHaveAttribute(
     "href",
     "http://localhost:3100/en/terms",
   );
