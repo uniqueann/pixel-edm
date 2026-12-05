@@ -86,6 +86,8 @@ test("混合式双语路径解析、切换、canonical 与 hreflang 互指正确
     "/email-templates",
     "/compare",
     "/compare/mailchimp",
+    "/privacy",
+    "/terms",
   ]) {
     assert.equal(isPublicMarketingPath(path), true, path);
     assert.equal(getPublicMarketingPathLocale(path), "zh-CN", path);
@@ -101,6 +103,8 @@ test("混合式双语路径解析、切换、canonical 与 hreflang 互指正确
     "/en/compare",
     "/en/compare/klaviyo",
     "/en/compare/nonexistent",
+    "/en/privacy",
+    "/en/terms",
   ]) {
     assert.equal(isPublicMarketingPath(path), true, path);
     assert.equal(getPublicMarketingPathLocale(path), "en", path);
@@ -116,6 +120,8 @@ test("混合式双语路径解析、切换、canonical 与 hreflang 互指正确
     "/en/templates",
     "/en/login",
     "/en/pricing/extra",
+    "/privacy/extra",
+    "/en/terms/extra",
   ]) {
     assert.equal(isPublicMarketingPath(path), false, path);
     assert.equal(getPublicMarketingPathLocale(path), null, path);
@@ -196,6 +202,8 @@ test("SEO robots 与 sitemap 在预览环境和生产环境输出完整双语条
     ...PUBLIC_COMPARE_SLUGS.map((slug) => `/compare/${slug}`),
     "/docs",
     ...PUBLIC_DOC_SLUGS.map((slug) => `/docs/${slug}`),
+    "/privacy",
+    "/terms",
   ];
   assert.equal(entries.length, expectedBasePaths.length * 2);
 
@@ -276,6 +284,8 @@ test("src/proxy.ts 直接放行全部公开营销页并保留受保护路径鉴�
     "/en/compare/mailchimp",
     "/docs",
     "/en/docs/directmail-setup",
+    "/privacy",
+    "/en/terms",
     "/dashboard",
   ]) {
     assert.equal(

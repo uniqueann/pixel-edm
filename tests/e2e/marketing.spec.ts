@@ -27,6 +27,10 @@ test("未登录公开首页、定价、模板库、对比页与文档中心路�
     "/en/compare/mailchimp",
     "/en/compare/klaviyo",
     "/en/compare/byo-esp",
+    "/privacy",
+    "/terms",
+    "/en/privacy",
+    "/en/terms",
   ] as const;
 
   for (const route of publicRoutes200) {
@@ -185,9 +189,14 @@ test("未登录公开首页、定价、模板库、对比页与文档中心路�
   const footer = page.locator("footer");
   await expect(footer).toBeVisible();
   await expect(footer.locator('a[href^="mailto:"]')).toHaveCount(0);
-  await expect(
-    footer.getByRole("link", { name: /隐私|条款|Privacy|Terms/ }),
-  ).toHaveCount(0);
+  await expect(footer.getByRole("link", { name: "隐私政策" })).toHaveAttribute(
+    "href",
+    "/privacy",
+  );
+  await expect(footer.getByRole("link", { name: "服务条款" })).toHaveAttribute(
+    "href",
+    "/terms",
+  );
   await expect(footer.getByRole("link", { name: "邮件模板" })).toBeVisible();
   await expect(footer.getByRole("link", { name: "方案对比" })).toBeVisible();
   await expect(footer.getByRole("link", { name: "套餐定价" })).toBeVisible();
@@ -247,6 +256,148 @@ test("未登录公开首页、定价、模板库、对比页与文档中心路�
     .click();
   await expect(page.getByTestId("pricing-amount-pro")).toHaveText("$12.49");
   await expect(page.getByTestId("pricing-amount-team")).toHaveText("$37.49");
+
+  expect(errors).toEqual([]);
+});
+
+test("页脚法律入口：隐私政策与服务条款双语路由、目录锚点与可读版式", async ({
+  page,
+}) => {
+  const errors: string[] = [];
+  page.on("pageerror", (error) => errors.push(error.message));
+
+  // 1. 从中文首页页脚进入隐私政策
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/");
+  const footer = page.locator("footer");
+  await footer.getByRole("link", { name: "隐私政策" }).click();
+  await expect(page).toHaveURL(/\/privacy$/);
+  await expect(page.locator("html")).toHaveAttribute("lang", "zh-CN");
+  await expect(
+    page.getByRole("heading", { name: "隐私政策", level: 1 }),
+  ).toBeVisible();
+  await expect(page.locator("h1")).toHaveCount(1);
+  await expect(
+    page.getByRole("heading", { level: 2, name: "1. 适用范围" }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("heading", { level: 2, name: "11. 联系我们" }),
+  ).toBeVisible();
+  await expect(page.getByText("生效日期", { exact: true })).toBeVisible();
+  await expect(page.getByText("2026-12-05")).toBeVisible();
+  await expect(page.getByText("Pixel EDM（个人开发者）").first()).toBeVisible();
+  await expect(
+    page.locator('a[href="mailto:uniqueainn@gmail.com"]').first(),
+  ).toBeVisible();
+  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
+    "href",
+    "http://localhost:3100/privacy",
+  );
+  await expect(
+    page.locator('link[rel="alternate"][hreflang="en"]'),
+  ).toHaveAttribute("href", "http://localhost:3100/en/privacy");
+
+  // 目录锚点跳到对应章节（H2 编号与目录一致）
+  await page
+    .getByRole("navigation", { name: "本页目录" })
+    .first()
+    .getByRole("link", { name: "6. 数据保存与删除" })
+    .click();
+  await expect(page).toHaveURL(/\/privacy#section-6$/);
+  await expect(page.locator("#section-6")).toBeInViewport();
+
+  // 2. 页脚进入服务条款
+  await footer.getByRole("link", { name: "服务条款" }).click();
+  await expect(page).toHaveURL(/\/terms$/);
+  await expect(
+    page.getByRole("heading", { name: "服务条款", level: 1 }),
+  ).toBeVisible();
+  await expect(page.locator("h1")).toHaveCount(1);
+  await expect(
+    page.getByRole("heading", { level: 2, name: "1. 服务说明" }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("heading", { level: 2, name: "14. 条款更新" }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("heading", { level: 2, name: "12. 适用法律与争议解决" }),
+  ).toBeVisible();
+  await expect(page.locator("#section-12")).toContainText("中华人民共和国法律");
+
+  // 3. 语言切换保持在同一法律文档并展示英文版本
+  await page.getByRole("button", { name: "切换界面语言" }).click();
+  await page.getByRole("menuitem", { name: "English" }).click();
+  await expect(page).toHaveURL(/\/en\/terms$/);
+  await expect(page.locator("html")).toHaveAttribute("lang", "en");
+  await expect(
+    page.getByRole("heading", { name: "Terms of Service", level: 1 }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("heading", {
+      level: 2,
+      name: "1. Service Description",
+    }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("heading", {
+      level: 2,
+      name: "12. Governing Law and Dispute Resolution",
+    }),
+  ).toBeVisible();
+  await expect(page.locator("#section-12")).toContainText(
+    "People's Republic of China",
+  );
+  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
+    "href",
+    "http://localhost:3100/en/terms",
+  );
+  await expect(
+    footer.getByRole("link", { name: "Privacy Policy" }),
+  ).toHaveAttribute("href", "/en/privacy");
+  await expect(
+    footer.getByRole("link", { name: "Terms of Service" }),
+  ).toHaveAttribute("href", "/en/terms");
+
+  await footer.getByRole("link", { name: "Privacy Policy" }).click();
+  await expect(page).toHaveURL(/\/en\/privacy$/);
+  await expect(
+    page.getByRole("heading", { name: "Privacy Policy", level: 1 }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("heading", { level: 2, name: "2. Information We Collect" }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("heading", { level: 2, name: "11. Contact Us" }),
+  ).toBeVisible();
+
+  // 4. 390×844：移动端目录可折叠、无横向溢出、触控目标不小于 44px
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/privacy");
+  const overflow = await page.evaluate(
+    () => document.documentElement.scrollWidth - window.innerWidth,
+  );
+  expect(overflow).toBeLessThanOrEqual(1);
+  const mobileToc = page.locator("details").first();
+  await expect(mobileToc).toBeVisible();
+  const summaryBox = await mobileToc.locator("summary").boundingBox();
+  expect(summaryBox!.height).toBeGreaterThanOrEqual(44);
+  await mobileToc.locator("summary").click();
+  const tocLinkBox = await mobileToc
+    .getByRole("link", { name: "2. 我们收集的信息" })
+    .boundingBox();
+  expect(tocLinkBox!.height).toBeGreaterThanOrEqual(44);
+  const footerLinkBox = await page
+    .locator("footer")
+    .getByRole("link", { name: "隐私政策" })
+    .boundingBox();
+  expect(footerLinkBox!.height).toBeGreaterThanOrEqual(44);
+
+  // 5. 英文法律页在手机宽度同样无横向溢出
+  await page.goto("/en/terms");
+  const enOverflow = await page.evaluate(
+    () => document.documentElement.scrollWidth - window.innerWidth,
+  );
+  expect(enOverflow).toBeLessThanOrEqual(1);
 
   expect(errors).toEqual([]);
 });
@@ -452,6 +603,10 @@ test("未登录模板库、对比页、文档中心、OG 图、robots/sitemap、
     "http://localhost:3100/en/compare/mailchimp",
     "http://localhost:3100/docs/directmail-setup",
     "http://localhost:3100/en/docs/directmail-setup",
+    "http://localhost:3100/privacy",
+    "http://localhost:3100/en/privacy",
+    "http://localhost:3100/terms",
+    "http://localhost:3100/en/terms",
   ]) {
     expect(sitemapXml).toContain(`<loc>${expectedLoc}</loc>`);
   }
