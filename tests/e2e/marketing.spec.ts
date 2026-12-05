@@ -289,19 +289,16 @@ test("页脚法律入口：隐私政策与服务条款双语路由、目录锚�
   await expect(
     page.locator('a[href="mailto:uniqueainn@gmail.com"]').first(),
   ).toBeVisible();
-  // 软导航切换页面时，Next.js 可能短暂同时保留新旧 metadata；先等待收敛为单条再断言。
-  const canonical = page.locator('link[rel="canonical"]');
-  await expect(canonical).toHaveCount(1);
-  await expect(canonical).toHaveAttribute(
-    "href",
-    "http://localhost:3100/privacy",
-  );
-  const enAlternate = page.locator('link[rel="alternate"][hreflang="en"]');
-  await expect(enAlternate).toHaveCount(1);
-  await expect(enAlternate).toHaveAttribute(
-    "href",
-    "http://localhost:3100/en/privacy",
-  );
+  // Next dev 软导航会保留上一页的 head 标签（旧首页 canonical 仍在），
+  // 因此按目标 href 精确断言，避免把 dev 模式残留误判为页面重复输出。
+  await expect(
+    page.locator('link[rel="canonical"][href="http://localhost:3100/privacy"]'),
+  ).toHaveCount(1);
+  await expect(
+    page.locator(
+      'link[rel="alternate"][hreflang="en"][href="http://localhost:3100/en/privacy"]',
+    ),
+  ).toHaveCount(1);
 
   // 目录锚点跳到对应章节（H2 编号与目录一致）
   await page
@@ -353,12 +350,11 @@ test("页脚法律入口：隐私政策与服务条款双语路由、目录锚�
   await expect(page.locator("#section-12")).toContainText(
     "People's Republic of China",
   );
-  const enTermsCanonical = page.locator('link[rel="canonical"]');
-  await expect(enTermsCanonical).toHaveCount(1);
-  await expect(enTermsCanonical).toHaveAttribute(
-    "href",
-    "http://localhost:3100/en/terms",
-  );
+  await expect(
+    page.locator(
+      'link[rel="canonical"][href="http://localhost:3100/en/terms"]',
+    ),
+  ).toHaveCount(1);
   await expect(
     footer.getByRole("link", { name: "Privacy Policy" }),
   ).toHaveAttribute("href", "/en/privacy");
