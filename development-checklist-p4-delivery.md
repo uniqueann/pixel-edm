@@ -1,5 +1,7 @@
 # P4 发信闭环交付清单
 
+> **2026-12-09 域名迁移注记**：EDM 正式站点已从 `https://edm.contentup.cc` 迁移到 `https://edm.pixelsai.app`。本文带部署 id 的历史验收记录保留当时的旧域名原文；发信域名 `send.contentup.cc` 与发件地址 `edm@send.contentup.cc` 属于 ESP 基础设施，未随本次迁移变更。
+
 更新日期：2026-09-12。首家 ESP 为阿里云邮件推送 DirectMail；`send.contentup.cc` 已验证，实际发件人 `edm@send.contentup.cc` 已创建。P4-0 至 P4-3 工程实现和 Supabase 部署均已完成；管理员已收到测试信，通道已进入 `verified`。P4-3 正式活动发送真实验收已通过，活动入队、worker 调度和 DirectMail 受理链路正常。
 
 ## 当前完成状态

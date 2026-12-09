@@ -1,6 +1,8 @@
 # P11 支付：content-up 现状与 EDM 对接
 
-更新日期：2026-09-22。
+更新日期：2026-09-22；2026-12-09 增补域名迁移注记。
+
+> **2026-12-09 域名迁移注记**：EDM 生产站点与支付路由已从 `https://edm.contentup.cc` 迁移到 `https://edm.pixelsai.app`。Dodo live endpoint `ep_3Jc1cocJXagr4mJX8AKyAXozkVn`、test endpoint `ep_3JastQ7pIEHBqRVS7kauS1ZcawB` 与 Creem 的 EDM Webhook 均为编辑原 endpoint，签名密钥不变；下表已更新为现行 URL。文中 2026-09-20 至 2026-09-22 的历史记录保留原文。
 
 ## content-up 已接通（主站 `https://contentup.cc`）
 
@@ -24,7 +26,7 @@
 
 **Edge Functions：** content-up 上仅有 EDM 发信相关函数，**没有** Creem/Dodo Webhook Edge；支付回调在 **content-up Vercel** 路由。
 
-## EDM 需要的东西（`https://edm.contentup.cc`）
+## EDM 需要的东西（`https://edm.pixelsai.app`）
 
 - 计费主体：**工作区** `edm.workspaces.plan` → `edm.delivery_plan_limits`（free / pro / team）。
 - P11-0 在 `edm_private` 存 **工作区订阅事实**，RPC `edm.sync_workspace_plan_from_payment` 供 Webhook（service_role）幂等写 plan。
@@ -36,11 +38,11 @@
 
 | 用途 | URL（生产） |
 |------|-------------|
-| Creem Webhook | `https://edm.contentup.cc/api/creem/webhook` |
-| Dodo Webhook | `https://edm.contentup.cc/api/dodo/webhook` |
-| Creem Checkout | `POST https://edm.contentup.cc/api/creem/checkout` |
-| Dodo Checkout | `POST https://edm.contentup.cc/api/dodo/checkout` |
-| 支付成功回跳 | `https://edm.contentup.cc/settings?checkout=success&provider=…` |
+| Creem Webhook | `https://edm.pixelsai.app/api/creem/webhook` |
+| Dodo Webhook | `https://edm.pixelsai.app/api/dodo/webhook` |
+| Creem Checkout | `POST https://edm.pixelsai.app/api/creem/checkout` |
+| Dodo Checkout | `POST https://edm.pixelsai.app/api/dodo/checkout` |
+| 支付成功回跳 | `https://edm.pixelsai.app/settings?checkout=success&provider=…` |
 
 主站 Dashboard 里已指向 `contentup.cc` 的 Webhook **保持不变**。2026-09-20 已在 Creem 正式环境与 Dodo 测试环境创建 EDM Pro 月付（测试价 USD 9.90）和年付（测试价 USD 99.90）商品，并新增指向上表 EDM 地址的独立 Webhook。2026-09-21 又完成 Dodo 正式环境商品、正式 Webhook、正式 API Key 和独立 Webhook Key 配置；2026-09-22 已将 Creem/Dodo 正式环境 EDM 商品价格统一调整为 Pro 月付/年付 USD 14.90/149.90、Team 月付/年付 USD 44.90/449.90。当前 `pixel-edm` Vercel Production 使用 `live_mode`；商品 ID 与 endpoint 独立密钥只用于 EDM，不写入仓库或文档中的密钥字段。
 

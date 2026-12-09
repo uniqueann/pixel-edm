@@ -18,7 +18,7 @@
    - `CREEM_EDM_TEAM_YEARLY_PRODUCT_ID`
 3. Description 粘贴见 [`p12-billing-product-copy.md`](p12-billing-product-copy.md) Team 节。
 
-Webhook 仍用现有 **Pixel EDM Production Webhook**（`https://edm.contentup.cc/api/creem/webhook`），无需新 endpoint。
+Webhook 仍用现有 **Pixel EDM Production Webhook**（`https://edm.pixelsai.app/api/creem/webhook`），无需新 endpoint。
 
 ## 2. Dodo Payments
 

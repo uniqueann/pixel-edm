@@ -1,12 +1,14 @@
 # P11 套餐与支付（Creem + Dodo Payments）
 
+> **2026-12-09 域名迁移注记**：EDM 正式站点与支付路由已从 `https://edm.contentup.cc` 迁移到 `https://edm.pixelsai.app`。Creem/Dodo 的 EDM Webhook 通过编辑原 endpoint 切换（Dodo live endpoint `ep_3Jc1cocJXagr4mJX8AKyAXozkVn`、test endpoint `ep_3JastQ7pIEHBqRVS7kauS1ZcawB`），签名密钥不变。本文 2026-09-22 及更早的部署 id、验收记录保留旧域名原文；现行 URL 已更新到下文配置项，并以 [Webhook 登记清单](docs/p11-webhook-dashboard-checklist.md) 为准。
+
 更新日期：2026-09-22。状态：**P11-0 至 P11-3 已完成**；Dodo 测试模式支付已由用户验证通过，Dodo 正式资源、Vercel Production 配置和重新部署已完成；P11-4 的正式支付闭环及 Creem 端到端验收仍待做，生产 soak 暂缓。
 
 前提：P10 套餐额度与 worker 公平调度已上线；**content-up 主站已接通 Creem / Dodo**（`public.profiles`），见 [docs/p11-payment-contentup-bridge.md](docs/p11-payment-contentup-bridge.md)。EDM 单独按 **工作区** `edm.workspaces.plan` 计费。
 
 ## 目标
 
-- 工作区管理员在 **edm.contentup.cc** 设置页自助升级 / 管理订阅（Pro、Team）。
+- 工作区管理员在 **edm.pixelsai.app** 设置页自助升级 / 管理订阅（Pro、Team）。
 - 支付通道与主站一致：**Creem**、**Dodo Payments**（不做 EDM 专用 Stripe）。
 - Webhook 幂等写 `edm_private` + 更新 `workspaces.plan`；不改动 `aigc`、共享 Auth、不强制改 `profiles` 结构。
 
@@ -41,10 +43,10 @@ Checkout metadata 必须含：`workspaceId`、`billedPlan`、`productScope=edm`�
 
 ### P11-2 Webhook（**子域独立 URL，不改 content-up**）
 
-- [x] `POST /api/creem/webhook`、`POST /api/dodo/webhook`（`edm.contentup.cc`）。
+- [x] `POST /api/creem/webhook`、`POST /api/dodo/webhook`（`edm.pixelsai.app`）。
 - [x] 验签 + 仅 EDM metadata → `sync_workspace_plan_from_payment`。
 - [x] Creem/Dodo Dashboard 注册 EDM 子域 URL（见 `docs/p11-webhook-dashboard-checklist.md`）。
-- [x] Dodo 正式 Webhook 已创建并指向 `https://edm.contentup.cc/api/dodo/webhook`；正式独立 Webhook Key 已写入 Vercel Production。
+- [x] Dodo 正式 Webhook 已创建并指向 `https://edm.pixelsai.app/api/dodo/webhook`（2026-12-09 编辑原 endpoint）；正式独立 Webhook Key 已写入 Vercel Production。
 
 ### P11-3 设置页 UI
 
@@ -68,7 +70,7 @@ Checkout metadata 必须含：`workspaceId`、`billedPlan`、`productScope=edm`�
 - 正式 Team 年付：`Pixel EDM Team Yearly`，USD 449.90/年，product id `pdt_0No4rlZISyRlfh2LLNTRS`。
 - Creem 正式 Team 月付 / 年付：`prod_3JM8xmGLMmHRezTpovuJUS`、`prod_hMKBsWNunsSvDmZSy9wbB`（与 Pro 同商户；**勿**把 Dodo/Creem 测试 id 写入 Production）。
 - Dodo **测试** Team（仅 Preview / 本地 `test_mode`）：`pdt_0No4ruXTtQuxzrojEcVrt`、`pdt_0No4s3gYm8Lr5qxrVqYN8`。
-- 正式 Webhook：`https://edm.contentup.cc/api/dodo/webhook`，endpoint id `ep_3Jc1cocJXagr4mJX8AKyAXozkVn`，启用订阅和支付相关事件。
+- 正式 Webhook（2026-12-09 起）：`https://edm.pixelsai.app/api/dodo/webhook`，endpoint id `ep_3Jc1cocJXagr4mJX8AKyAXozkVn`，启用订阅和支付相关事件；签名密钥不变。
 - `DODO_PAYMENTS_ENVIRONMENT=live_mode`、正式 API Key 和 EDM 专用 Webhook Key 已配置为 `pixel-edm` Vercel Production Secret；密钥明文不写入仓库或文档。
 - 2026-09-21 曾出现 Dodo Checkout 的 ByteString 错误。定位为 Production 运行时读取的 Dodo 密钥配置异常；已重新写入正式 API Key/Webhook Key，并完成 Production 重新部署。代码、主站支付配置、Supabase `aigc` 和共享 Auth 未修改。
 - 最新部署状态为 `READY`，部署 id：`dpl_5TcSvoMF1KbUZREHhiVKLuMeqEcc`；正式域名仍为 `https://edm.contentup.cc`。
