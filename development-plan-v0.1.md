@@ -152,7 +152,7 @@ Supabase Edge Functions 有运行时限，因此不把“几百人同步循环�
 | 首批用户、主要发送市场、名单规模 | 暂按邀请制、小规模试运行，具体人数和每日量待定 | P0 容量及验收定稿前 |
 | 模板编辑深度 | 已从原型明确为纯文本正文及变量快捷插入，不含拖拽 | 已明确；若扩展需单独调整范围 |
 | 原型与建议权限差异 | 日志已定为管理员可见，设置仅管理员可改；查看者导出权限在 P3 定稿 | P3 导出实现前 |
-| 云端项目与部署归属 | Supabase 使用 content-up，业务 schema 为 edm；Vercel 项目 pixel-edm，正式域名 https://edm.contentup.cc | 已配置并完成首次生产部署 |
+| 云端项目与部署归属 | Supabase 使用 content-up，业务 schema 为 edm；Vercel 项目 pixel-edm，正式域名 https://edm.pixelsai.app（2026-12-09 由 https://edm.contentup.cc 迁移） | 已配置并完成首次生产部署 |
 
 上述输入未齐时可以继续工程和数据设计；涉及对应产品取舍时需保留明确未决状态。
 

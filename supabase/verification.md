@@ -1,5 +1,7 @@
 # EDM 基础迁移验证记录
 
+> **2026-12-09 域名迁移注记**：EDM 正式站点已从 `https://edm.contentup.cc` 迁移到 `https://edm.pixelsai.app`。Vercel Production/Preview 的 `NEXT_PUBLIC_SITE_URL`、Supabase Edge Secret `EDM_PUBLIC_SITE_URL`、Supabase Redirect URLs（新增 5 条新域回调，共享 Site URL 仍为 `https://contentup.cc`）与 Creem/Dodo 的 EDM Webhook（编辑原 endpoint，签名密钥不变）均已切换。本文按日期记录的验收与部署结果保留当时的旧域名原文，仅作历史依据；未完成的验收操作应使用新域。
+
 基础迁移验证日期：2026-09-09。进度更新日期：2026-09-13。目标：content-up / `gnrhyahjegvcicektebh`。
 
 - 已应用 `20260909072930_edm_foundation`。
@@ -183,7 +185,7 @@ DirectMail 全链路回归由既有 `campaign-delivery`、`directmail-events`、
 
 #### 生产人工验收（待用户配合）
 
-`amazon_ses` 在注册表仍为 `enabled=false`，生产用户暂不能创建 SES 通道。以下项需在 SES 沙箱/生产权限与 AWS 基础设施就绪后，由管理员在 `https://edm.contentup.cc` 逐项实测：
+`amazon_ses` 在注册表仍为 `enabled=false`，生产用户暂不能创建 SES 通道。以下项需在 SES 沙箱/生产权限与 AWS 基础设施就绪后，由管理员在 `https://edm.pixelsai.app` 逐项实测：
 
 1. **DirectMail 回归**：测试信 → 小活动发送 → 回执投影 → 公开退订（复核 P5 项无回归）。
 2. **SES 首次闭环**（先 `update delivery_providers set enabled=true where provider='amazon_ses'` 并部署，再配置 DNS/DKIM、Configuration Set、SNS Topic 与 `edm-ses-events` 订阅握手）：

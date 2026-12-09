@@ -1,6 +1,6 @@
 # DirectMail 单 ESP 上线核对清单
 
-适用站点：https://edm.contentup.cc  
+适用站点：https://edm.pixelsai.app  
 预计用时：约 30 分钟（管理员账号）  
 前提：`amazon_ses.enabled=false`（界面显示「Amazon SES（尚未开放）」为正常状态）
 

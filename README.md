@@ -1,16 +1,18 @@
 # 卖家邮局 · pixel-edm
 
+> **2026-12-09 域名迁移注记**：EDM 正式站点已从 `https://edm.contentup.cc` 迁移到 `https://edm.pixelsai.app`。Vercel Production/Preview 的 `NEXT_PUBLIC_SITE_URL`、Supabase Edge Secret `EDM_PUBLIC_SITE_URL`、Supabase Redirect URLs（新增 5 条新域回调，共享 Site URL 仍为 `https://contentup.cc`）以及 Creem/Dodo 的 EDM Webhook（编辑原 endpoint，签名密钥不变）均已切换到新域。下文带日期的历史记录（如 2026-09-10、2026-09-16 的认证验收）保留当时的旧域名原文，仅作历史依据；当前配置以本注记和文中已更新的现行说明为准。发信域名 `send.contentup.cc` 与发件地址 `edm@send.contentup.cc` 属于 ESP 基础设施，未随本次迁移变更。
+
 基于交互原型构建的邮件营销管理应用。第一批已实现工程基础、真实 Auth 接入、EDM 用户和工作区数据库、七页应用外壳及基础设置。
 
 进度更新：2026-09-21，P1 至 P5 已完成工程交付；P6-0 至 P6-3 已完成工程实现，P6-4 已完成审计与自动化验收，生产双账号邀请接受的人工验收待完成。P4-2 的 DirectMail 真实测试信及 P4-3 正式活动发送已通过验收；P5 已完成真实投递回执、公开退订、工作区抑制、行为追踪和活动统计闭环验收。P11-0 至 P11-3 已完成，Dodo 测试模式支付已由用户验证，Dodo 正式商品、Webhook、Production 环境变量和最新部署已完成；正式支付与回调闭环仍待重新验收。用户已实际验证 Google 登录与邮箱重置。2026-11-24，中英双语（`zh-CN` / `en`）首期（P0-a 至 P1-c）已随 PR #96、#97 完成工程交付并合并：采用 `next-intl` 无路由模式，全站 URL 不变，完成登录/注册/邀请/退订/工作台/帮助外壳英文化；帮助正文仍为中文，留待 P2，详见 [中英双语实施方案](docs/i18n-plan.md)。
 
 ## 正式部署
 
-- 站点：[卖家邮局](https://edm.contentup.cc)。
+- 站点：[卖家邮局](https://edm.pixelsai.app)。
 - Vercel 项目：`pixel-edm`，已完成首次生产部署和正式域名绑定。
 - Cloudflare：`edm` 的 CNAME 指向 `0ad5ec7ada8335ab.vercel-dns-017.com`，采用仅 DNS 模式。
-- Production 和 Preview 的 `NEXT_PUBLIC_SITE_URL` 已配置为 `https://edm.contentup.cc`；本地继续使用本地 origin。
-- 最新 Production 部署已加载 Dodo `live_mode` 配置，正式域名仍为 `https://edm.contentup.cc`；Dodo Checkout 的正式支付回调验收待用户重新发起付款。
+- Production 和 Preview 的 `NEXT_PUBLIC_SITE_URL` 已配置为 `https://edm.pixelsai.app`；本地继续使用本地 origin。
+- 最新 Production 部署已加载 Dodo `live_mode` 配置；2026-12-09 起正式域名为 `https://edm.pixelsai.app`，Dodo Checkout 的正式支付回调验收待用户重新发起付款。
 - Supabase 连接使用 content-up 的项目地址和公开客户端密钥；不在文档记录密钥值。
 
 ## 本地启动
@@ -31,7 +33,7 @@ npm run dev
 - `NEXT_PUBLIC_SITE_URL`：本站完整 origin，本地为 `http://localhost:3105`。
 - `EDM_CREDENTIAL_KEYRING`：服务端与 Supabase Edge Function 共用的 AES-256-GCM 密钥环，只能保存为 Secret，不能使用 `NEXT_PUBLIC_` 前缀。
 - `EDM_UNSUBSCRIBE_KEYRING`：Supabase Edge Functions 专用的 HMAC-SHA256 退订签名密钥环，与凭据加密密钥分离并支持旧密钥继续验签。
-- `EDM_PUBLIC_SITE_URL`：Edge Function 生成退订链接时使用的正式站点 origin，生产为 `https://edm.contentup.cc`。
+- `EDM_PUBLIC_SITE_URL`：Edge Function 生成退订链接时使用的正式站点 origin，生产为 `https://edm.pixelsai.app`。
 
 ## 数据库归属与隔离
 
@@ -47,7 +49,7 @@ EDM 数据库迁移清单以仓库 `supabase/migrations/` 为准（当前共 40 
 
 ### 云端认证与验证记录
 
-Auth Redirect URLs 已加入 `https://edm.contentup.cc/auth/callback`；应用的密码重置请求使用同一路径并携带 `?next=/reset-password`。用户于 2026-09-10 确认正式站点 Google 登录及邮箱重置均已验证通过。
+Auth Redirect URLs 已加入 `https://edm.pixelsai.app/auth/callback`（2026-12-09 域名迁移新增 5 条新域回调）；应用的密码重置请求使用同一路径并携带 `?next=/reset-password`。用户于 2026-09-10 确认正式站点 Google 登录及邮箱重置均已验证通过。
 
 2026-09-16 修复共享 Auth 回调回退问题：P6-3 为保留邀请登录路径曾让普通登录携带 `?next=/onboarding`，该地址未命中原有白名单，Supabase 因而回退到共享 Site URL `https://contentup.cc`。现在普通登录和注册使用精确的 `/auth/callback`，邀请登录才携带受控的 `next`；云端新增 `https://edm.contentup.cc/auth/callback?next=/onboarding`、`https://edm.contentup.cc/auth/callback?next=/invite/*` 与 `https://edm.contentup.cc/auth/callback?next=**` 兼容旧客户端、邀请 token 和 URL 编码，Site URL 及既有 content-up/AIGC 回调保持不变。用户已在 Chrome 实测 Google 登录回到 EDM 并正常进入工作台。
 

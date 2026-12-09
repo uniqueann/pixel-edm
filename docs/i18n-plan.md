@@ -22,7 +22,7 @@
 
 ## 1. 背景与目标
 
-项目是登录后 SaaS（`edm.contentup.cc`），无营销落地页、无 SEO 诉求（`src/app/page.tsx` 仅 `redirect("/dashboard")`）。目标是让英文用户能完整使用工作台、公开认证页与退订页，且**不破坏**：
+项目是登录后 SaaS（`edm.pixelsai.app`），无营销落地页、无 SEO 诉求（`src/app/page.tsx` 仅 `redirect("/dashboard")`）。目标是让英文用户能完整使用工作台、公开认证页与退订页，且**不破坏**：
 
 - 已发出的退订链接（外部收件人手里）
 - 共享 Supabase 实例的 Auth 回调白名单（跨项目，见 `AGENTS.md`）
