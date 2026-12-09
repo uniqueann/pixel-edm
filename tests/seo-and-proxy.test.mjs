@@ -158,14 +158,14 @@ test("混合式双语路径解析、切换、canonical 与 hreflang 互指正确
     buildMarketingAlternates(
       "/compare/mailchimp",
       "en",
-      "https://edm.contentup.cc",
+      "https://edm.pixelsai.app",
     ),
     {
-      canonical: "https://edm.contentup.cc/en/compare/mailchimp",
+      canonical: "https://edm.pixelsai.app/en/compare/mailchimp",
       languages: {
-        "zh-CN": "https://edm.contentup.cc/compare/mailchimp",
-        en: "https://edm.contentup.cc/en/compare/mailchimp",
-        "x-default": "https://edm.contentup.cc/compare/mailchimp",
+        "zh-CN": "https://edm.pixelsai.app/compare/mailchimp",
+        en: "https://edm.pixelsai.app/en/compare/mailchimp",
+        "x-default": "https://edm.pixelsai.app/compare/mailchimp",
       },
     },
   );
@@ -182,7 +182,7 @@ test("SEO robots 与 sitemap 在预览环境和生产环境输出完整双语条
 
   const prodRobots = buildRobotsConfig(
     "production",
-    "https://edm.contentup.cc",
+    "https://edm.pixelsai.app",
   );
   assert.deepEqual(prodRobots, {
     rules: {
@@ -190,10 +190,10 @@ test("SEO robots 与 sitemap 在预览环境和生产环境输出完整双语条
       allow: [...PUBLIC_MARKETING_PATHS],
       disallow: [...DISALLOWED_ROBOT_PATHS],
     },
-    sitemap: "https://edm.contentup.cc/sitemap.xml",
+    sitemap: "https://edm.pixelsai.app/sitemap.xml",
   });
 
-  const entries = buildSitemapEntries("https://edm.contentup.cc");
+  const entries = buildSitemapEntries("https://edm.pixelsai.app");
   const expectedBasePaths = [
     "/",
     "/pricing",
@@ -208,8 +208,8 @@ test("SEO robots 与 sitemap 在预览环境和生产环境输出完整双语条
   assert.equal(entries.length, expectedBasePaths.length * 2);
 
   const expectedUrls = expectedBasePaths.flatMap((basePath) => [
-    `https://edm.contentup.cc${localizeMarketingPath(basePath, "zh-CN")}`,
-    `https://edm.contentup.cc${localizeMarketingPath(basePath, "en")}`,
+    `https://edm.pixelsai.app${localizeMarketingPath(basePath, "zh-CN")}`,
+    `https://edm.pixelsai.app${localizeMarketingPath(basePath, "en")}`,
   ]);
   assert.deepEqual(
     entries.map((entry) => entry.url),

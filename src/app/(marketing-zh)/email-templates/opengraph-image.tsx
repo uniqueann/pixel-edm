@@ -16,6 +16,6 @@ export default async function Image() {
       "7 Dynamic Variables",
       "Compliance Footer",
     ],
-    routeLabel: "edm.contentup.cc/email-templates",
+    routePath: "/email-templates",
   });
 }

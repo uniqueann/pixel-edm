@@ -14,6 +14,6 @@ export default async function Image() {
       "Consent & Suppression",
       "30-Min Launch Checklist",
     ],
-    routeLabel: "edm.contentup.cc/docs",
+    routePath: "/docs",
   });
 }

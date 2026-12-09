@@ -57,11 +57,11 @@ test("P5-2 邮件页脚、公开地址与 one-click 邮件头固定", async () =
     keyringSource: JSON.stringify({ active: "u1", keys: { u1: firstKey } }),
     taskId,
   });
-  const urls = unsubscribeUrls("https://edm.contentup.cc", token);
-  assert.equal(urls.pageUrl, `https://edm.contentup.cc/unsubscribe/${token}`);
+  const urls = unsubscribeUrls("https://edm.pixelsai.app", token);
+  assert.equal(urls.pageUrl, `https://edm.pixelsai.app/unsubscribe/${token}`);
   assert.equal(
     urls.oneClickUrl,
-    `https://edm.contentup.cc/api/unsubscribe/${token}`,
+    `https://edm.pixelsai.app/api/unsubscribe/${token}`,
   );
   assert.deepEqual(unsubscribeHeaders(urls.oneClickUrl), {
     "List-Unsubscribe": `<${urls.oneClickUrl}>`,
@@ -76,9 +76,9 @@ test("P5-2 邮件页脚、公开地址与 one-click 邮件头固定", async () =
   assert.match(body, /Hello customer\n\n—/);
   assert.match(body, /测试店铺 伪造行/);
   assert.match(body, /Contact address \/ 联系地址: 上海市测试路 1 号 中国/);
-  assert.match(body, /Unsubscribe \/ 退订: https:\/\/edm\.contentup\.cc/);
+  assert.match(body, /Unsubscribe \/ 退订: https:\/\/edm\.pixelsai\.app/);
   assert.throws(
-    () => unsubscribeUrls("http://edm.contentup.cc", token),
+    () => unsubscribeUrls("http://edm.pixelsai.app", token),
     /UNSUBSCRIBE_SITE_URL_INVALID/,
   );
 });
@@ -88,7 +88,7 @@ test("P5-3 追踪邮件 HTML 安全转义、链接化且退订链接不计点击
     body: '新品 <script>alert("x")</script>\n查看 https://example.test/deal?x=1&y=2。',
     workspaceName: "测试 & 店铺",
     mailingAddress: "上海 <测试路>",
-    pageUrl: "https://edm.contentup.cc/unsubscribe/signed-token",
+    pageUrl: "https://edm.pixelsai.app/unsubscribe/signed-token",
   });
   assert.doesNotMatch(html, /<script>/);
   assert.match(html, /&lt;script&gt;alert\(&quot;x&quot;\)&lt;\/script&gt;/);
@@ -97,6 +97,6 @@ test("P5-3 追踪邮件 HTML 安全转义、链接化且退订链接不计点击
   assert.match(html, /上海 &lt;测试路&gt;/);
   assert.match(
     html,
-    /href="https:\/\/edm\.contentup\.cc\/unsubscribe\/signed-token" data-alidm-traceoff/,
+    /href="https:\/\/edm\.pixelsai\.app\/unsubscribe\/signed-token" data-alidm-traceoff/,
   );
 });

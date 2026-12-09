@@ -49,7 +49,7 @@ export const LEGAL_DOCUMENTS: Record<
           blocks: [
             {
               type: "paragraph",
-              text: "本政策适用于卖家邮局（Pixel EDM，以下简称“本服务”）网站 https://edm.contentup.cc 及工作台。本服务面向企业与商家用户，不面向未成年人。",
+              text: "本政策适用于卖家邮局（Pixel EDM，以下简称“本服务”）网站 https://edm.pixelsai.app 及工作台。本服务面向企业与商家用户，不面向未成年人。",
             },
           ],
         },
@@ -207,7 +207,7 @@ export const LEGAL_DOCUMENTS: Record<
           blocks: [
             {
               type: "paragraph",
-              text: 'This Policy applies to the Pixel EDM website at https://edm.contentup.cc and the workspace (the "Service"). The Service is intended for business and merchant users and is not directed to minors.',
+              text: 'This Policy applies to the Pixel EDM website at https://edm.pixelsai.app and the workspace (the "Service"). The Service is intended for business and merchant users and is not directed to minors.',
             },
           ],
         },
