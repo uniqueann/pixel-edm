@@ -173,7 +173,7 @@ test("JSON-LD 构建器安全转义并严格同步 EDM_PLAN_CATALOG 报价", () 
   });
 
   const homeLd = buildHomeJsonLd({
-    siteOrigin: "https://edm.contentup.cc",
+    siteOrigin: "https://edm.pixelsai.app",
     locale: "zh-CN",
     organizationName: "卖家邮局",
     appName: "卖家邮局",
@@ -192,7 +192,7 @@ test("JSON-LD 构建器安全转义并严格同步 EDM_PLAN_CATALOG 报价", () 
   );
 
   const pricingLd = buildPricingJsonLd({
-    siteOrigin: "https://edm.contentup.cc",
+    siteOrigin: "https://edm.pixelsai.app",
     locale: "en",
     appName: "Pixel EDM",
     pageDescription: "Pricing desc",
@@ -203,7 +203,7 @@ test("JSON-LD 构建器安全转义并严格同步 EDM_PLAN_CATALOG 报价", () 
   assert.equal(pricingLd["@graph"][1]["@type"], "FAQPage");
 
   const docsIndexLd = buildDocsIndexJsonLd({
-    siteOrigin: "https://edm.contentup.cc",
+    siteOrigin: "https://edm.pixelsai.app",
     locale: "en",
     title: "Docs",
     description: "Docs desc",
@@ -218,7 +218,7 @@ test("JSON-LD 构建器安全转义并严格同步 EDM_PLAN_CATALOG 报价", () 
   const article = getHelpSectionBySlug("directmail-setup", "en");
   assert.ok(article);
   const articleLd = buildDocsArticleJsonLd({
-    siteOrigin: "https://edm.contentup.cc",
+    siteOrigin: "https://edm.pixelsai.app",
     locale: "en",
     title: article.title,
     description: article.summary,

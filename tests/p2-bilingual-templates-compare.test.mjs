@@ -130,7 +130,7 @@ test("中文模板样例不使用英文式变量空格，单位与破折号保�
 
 test("JSON-LD 构建器支持 /en/* 路径与模板库、对比页结构化数据", () => {
   const homeEn = buildHomeJsonLd({
-    siteOrigin: "https://edm.contentup.cc",
+    siteOrigin: "https://edm.pixelsai.app",
     locale: "en",
     organizationName: "Pixel EDM",
     appName: "Pixel EDM",
@@ -138,14 +138,14 @@ test("JSON-LD 构建器支持 /en/* 路径与模板库、对比页结构化数�
     faqItems: [{ question: "Q1", answer: "A1" }],
     plans: EDM_PLAN_CATALOG,
   });
-  assert.equal(homeEn["@graph"][1].url, "https://edm.contentup.cc/en");
+  assert.equal(homeEn["@graph"][1].url, "https://edm.pixelsai.app/en");
   assert.equal(
     homeEn["@graph"][1].offers[0].url,
-    "https://edm.contentup.cc/en/pricing",
+    "https://edm.pixelsai.app/en/pricing",
   );
 
   const pricingEn = buildPricingJsonLd({
-    siteOrigin: "https://edm.contentup.cc",
+    siteOrigin: "https://edm.pixelsai.app",
     locale: "en",
     appName: "Pixel EDM",
     pageDescription: "Desc",
@@ -154,11 +154,11 @@ test("JSON-LD 构建器支持 /en/* 路径与模板库、对比页结构化数�
   });
   assert.equal(
     pricingEn["@graph"][0].url,
-    "https://edm.contentup.cc/en/pricing",
+    "https://edm.pixelsai.app/en/pricing",
   );
 
   const docsIndexEn = buildDocsIndexJsonLd({
-    siteOrigin: "https://edm.contentup.cc",
+    siteOrigin: "https://edm.pixelsai.app",
     locale: "en",
     title: "Docs",
     description: "Desc",
@@ -168,15 +168,15 @@ test("JSON-LD 构建器支持 /en/* 路径与模板库、对比页结构化数�
   });
   assert.equal(
     docsIndexEn["@graph"][0].url,
-    "https://edm.contentup.cc/en/docs",
+    "https://edm.pixelsai.app/en/docs",
   );
   assert.equal(
     docsIndexEn["@graph"][0].hasPart[0].url,
-    "https://edm.contentup.cc/en/docs/overview",
+    "https://edm.pixelsai.app/en/docs/overview",
   );
 
   const docsArticleEn = buildDocsArticleJsonLd({
-    siteOrigin: "https://edm.contentup.cc",
+    siteOrigin: "https://edm.pixelsai.app",
     locale: "en",
     title: "Overview",
     description: "Summary",
@@ -187,11 +187,11 @@ test("JSON-LD 构建器支持 /en/* 路径与模板库、对比页结构化数�
   });
   assert.equal(
     docsArticleEn["@graph"][0].url,
-    "https://edm.contentup.cc/en/docs/overview",
+    "https://edm.pixelsai.app/en/docs/overview",
   );
 
   const templatesLd = buildEmailTemplatesJsonLd({
-    siteOrigin: "https://edm.contentup.cc",
+    siteOrigin: "https://edm.pixelsai.app",
     locale: "zh-CN",
     title: "模板库",
     description: "6 套电商模板",
@@ -204,12 +204,12 @@ test("JSON-LD 构建器支持 /en/* 路径与模板库、对比页结构化数�
   assert.equal(templatesLd["@graph"][0]["@type"], "CollectionPage");
   assert.equal(
     templatesLd["@graph"][0].url,
-    "https://edm.contentup.cc/email-templates",
+    "https://edm.pixelsai.app/email-templates",
   );
   assert.equal(templatesLd["@graph"][1]["@type"], "BreadcrumbList");
 
   const compareIndexLd = buildCompareIndexJsonLd({
-    siteOrigin: "https://edm.contentup.cc",
+    siteOrigin: "https://edm.pixelsai.app",
     locale: "en",
     title: "Compare",
     description: "Compare options",
@@ -220,11 +220,11 @@ test("JSON-LD 构建器支持 /en/* 路径与模板库、对比页结构化数�
   assert.equal(compareIndexLd["@graph"][0]["@type"], "CollectionPage");
   assert.equal(
     compareIndexLd["@graph"][0].url,
-    "https://edm.contentup.cc/en/compare",
+    "https://edm.pixelsai.app/en/compare",
   );
 
   const compareDetailLd = buildCompareDetailJsonLd({
-    siteOrigin: "https://edm.contentup.cc",
+    siteOrigin: "https://edm.pixelsai.app",
     locale: "en",
     slug: "mailchimp",
     title: "Pixel EDM vs Mailchimp",
@@ -239,7 +239,7 @@ test("JSON-LD 构建器支持 /en/* 路径与模板库、对比页结构化数�
   );
   assert.equal(
     compareDetailLd["@graph"][0].url,
-    "https://edm.contentup.cc/en/compare/mailchimp",
+    "https://edm.pixelsai.app/en/compare/mailchimp",
   );
 });
 

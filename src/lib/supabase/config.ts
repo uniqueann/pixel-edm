@@ -1,5 +1,5 @@
 export const authCookieName = "pixel-edm-auth";
-export const DEFAULT_PUBLIC_SITE_URL = "https://edm.contentup.cc";
+export const DEFAULT_PUBLIC_SITE_URL = "https://edm.pixelsai.app";
 
 export function isConfigured() {
   return Boolean(

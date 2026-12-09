@@ -3,7 +3,7 @@ import {
   getHelpSectionBySlug,
   stripInlineCodeTicks,
 } from "@/features/help/docs-data";
-import { renderBrandOgImage } from "@/lib/og-image";
+import { ogSiteHost, renderBrandOgImage } from "@/lib/og-image";
 
 export const alt = "Pixel EDM Sending Guide";
 export const size = { width: 1200, height: 630 };
@@ -26,8 +26,8 @@ export default async function Image({
       title: "Documentation & Sending Guides",
       subtitle:
         "Guides for connecting your own ESP, managing consented contacts, and locking campaign snapshots.",
-      badges: ["Pixel EDM Docs", "BYO ESP", "edm.contentup.cc"],
-      routeLabel: "edm.contentup.cc/docs",
+      badges: ["Pixel EDM Docs", "BYO ESP", ogSiteHost()],
+      routePath: "/docs",
     });
   }
 
@@ -39,6 +39,6 @@ export default async function Image({
       `${section.readingMinutes} min read`,
       "Pixel EDM Docs",
     ],
-    routeLabel: `edm.contentup.cc/docs/${section.slug}`,
+    routePath: `/docs/${section.slug}`,
   });
 }

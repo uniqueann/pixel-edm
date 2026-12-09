@@ -15,6 +15,6 @@ export default async function Image() {
       `Pro ${formatUsd(EDM_PLAN_CATALOG.pro.monthlyUsd)}/mo`,
       `Team ${formatUsd(EDM_PLAN_CATALOG.team.monthlyUsd)}/mo`,
     ],
-    routeLabel: "edm.contentup.cc/pricing",
+    routePath: "/pricing",
   });
 }

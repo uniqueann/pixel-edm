@@ -1,6 +1,7 @@
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { ImageResponse } from "next/og";
+import { safeSiteUrl } from "@/lib/supabase/config";
 
 export const OG_IMAGE_WIDTH = 1200;
 export const OG_IMAGE_HEIGHT = 630;
@@ -101,14 +102,24 @@ async function loadOgFonts(): Promise<FontSpec[]> {
   return cachedFontsPromise;
 }
 
+/** OG 图展示用的站点域名，跟随 NEXT_PUBLIC_SITE_URL，未配置时回退默认生产域名。 */
+export function ogSiteHost(): string {
+  return new URL(safeSiteUrl()).host;
+}
+
 export async function renderBrandOgImage(input: {
   title: string;
   subtitle: string;
   badges: readonly string[];
-  routeLabel: string;
+  /** 以 / 开头的站内路径；首页传空字符串，域名统一由 OG 渲染器派生。 */
+  routePath: string;
 }) {
   const fonts = await loadOgFonts();
   const titleFontSize = input.title.length > 48 ? 44 : 54;
+  const siteHost = ogSiteHost();
+  const routeLabel = input.routePath
+    ? `${siteHost}${input.routePath}`
+    : siteHost;
 
   return new ImageResponse(
     <div
@@ -189,7 +200,7 @@ export async function renderBrandOgImage(input: {
             color: "#5b6478",
           }}
         >
-          edm.contentup.cc
+          {siteHost}
         </div>
       </div>
 
@@ -276,7 +287,7 @@ export async function renderBrandOgImage(input: {
             color: "#5b6478",
           }}
         >
-          {input.routeLabel}
+          {routeLabel}
         </div>
       </div>
     </div>,

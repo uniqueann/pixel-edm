@@ -1,5 +1,5 @@
 import { getCompareDetail } from "@/features/marketing/compare-data";
-import { renderBrandOgImage } from "@/lib/og-image";
+import { ogSiteHost, renderBrandOgImage } from "@/lib/og-image";
 import { PUBLIC_COMPARE_SLUGS, isPublicCompareSlug } from "@/lib/seo";
 
 export const alt = "Pixel EDM Architecture Comparison";
@@ -21,8 +21,8 @@ export default async function Image({
       title: "Compare Pixel EDM",
       subtitle:
         "Clear architectural and billing comparisons for store email teams.",
-      badges: ["BYO ESP", "Zero Markup", "edm.contentup.cc"],
-      routeLabel: "edm.contentup.cc/compare",
+      badges: ["BYO ESP", "Zero Markup", ogSiteHost()],
+      routePath: "/compare",
     });
   }
 
@@ -31,6 +31,6 @@ export default async function Image({
     title: detail.pageTitle,
     subtitle: detail.summary,
     badges: ["Two-Bill Model", "Honest Tradeoffs", "Pixel EDM"],
-    routeLabel: `edm.contentup.cc/compare/${slug}`,
+    routePath: `/compare/${slug}`,
   });
 }

@@ -10,7 +10,7 @@ import {
   passwordRecoveryRedirectUrl,
 } from "../src/lib/supabase/config.ts";
 
-const origin = "https://edm.contentup.cc";
+const origin = "https://edm.pixelsai.app";
 process.env.NEXT_PUBLIC_SITE_URL = origin;
 
 function sameOrigin(path) {
@@ -211,7 +211,7 @@ test("next 只允许重置密码和邀请路径", () => {
   for (const blocked of [
     "//evil.com",
     "https://evil.example",
-    "https://edm.contentup.cc.evil.com",
+    "https://edm.pixelsai.app.evil.com",
     "javascript:alert(1)",
     "/\\evil.com",
     "https://contentup.cc/account",

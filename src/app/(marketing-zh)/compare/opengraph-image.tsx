@@ -11,6 +11,6 @@ export default async function Image() {
     subtitle:
       "See how Pixel EDM's two-bill BYO ESP model compares with Mailchimp, Klaviyo, and raw cloud ESP consoles.",
     badges: ["Zero ESP Markup", "Honest Tradeoffs", "Consent Guardrails"],
-    routeLabel: "edm.contentup.cc/compare",
+    routePath: "/compare",
   });
 }
