@@ -190,6 +190,12 @@ components:
 - 英文品牌名统一为 **Pixel EDM**（中文界面沿用「卖家邮局」），依据 `docs/i18n-plan.md` 决策并由 `messages/en/shell.json` 与 `src/components/brand.tsx` 驱动。
 - 页面 `metadata` 标题模板由根布局 `src/app/layout.tsx`（`generateMetadata`）按 locale 动态解析：中文为 `%s · 卖家邮局`（默认 `卖家邮局`），英文为 `%s · Pixel EDM`（默认 `Pixel EDM`），对应文案位于 `messages/{zh-CN,en}/shell.json`。
 
+### 公开首页
+
+首页以 Kami 信纸版式展示自有域名发信。浅色使用纸色 `#f5f4ed`、象牙白 `#faf9f5` 和分隔线 `#d8d5c8`，主操作保持品牌深蓝。深色沿用全站语义变量。标题使用 Fraunces 与中文宋体，缺少宋体的设备回退到随页提供的 Noto Serif SC 600 标题子集（OFL，来自 `@fontsource/noto-serif-sc` 5.3.2）。更改标题时同步核对字形覆盖。预览内容及控件保留工作台字体。邮票和邮戳仅装饰首屏，不承载产品状态。页面用可交互模板与发前核对示例展示操作，不自动切换内容。
+
+公开导航在 880px 及以下折叠，首页在 640px 及以下改为单列。模板选择器在桌面纵排，平板三列，手机两列。首屏权益、价格和常见问题中的配额都从套餐目录读取。
+
 ## Layout
 
 - 工作台最大宽度为 1180px；内容默认边距为上下 24px、左右 20px。外壳保留现有窄屏顶栏和“更多”导航。

@@ -7,15 +7,21 @@ export type FaqItem = {
   answer: string;
 };
 
-/** 克制细线可折叠 FAQ 列表（默认展开首条供直接扫码）。 */
-export function FaqList({ items }: { items: readonly FaqItem[] }) {
+/** 克制细线可折叠 FAQ 列表（默认展开首条，首页按需展开）。 */
+export function FaqList({
+  items,
+  expandFirst = true,
+}: {
+  items: readonly FaqItem[];
+  expandFirst?: boolean;
+}) {
   return (
     <div className={styles.faqList}>
       {items.map((item, index) => (
         <details
           key={item.id}
           className={styles.faqItem}
-          open={index === 0 ? true : undefined}
+          open={expandFirst && index === 0 ? true : undefined}
         >
           <summary className={styles.faqSummary}>
             <span>{item.question}</span>

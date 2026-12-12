@@ -70,7 +70,7 @@ export function MarketingHeader({ locale }: { locale: AppLocale }) {
 
   // 视口回到桌面宽度时收起面板，保证 aria-expanded 与可见性一致。
   useEffect(() => {
-    const desktopQuery = window.matchMedia("(min-width: 641px)");
+    const desktopQuery = window.matchMedia("(min-width: 881px)");
     const handleChange = () => {
       if (desktopQuery.matches) setMobileOpen(false);
     };

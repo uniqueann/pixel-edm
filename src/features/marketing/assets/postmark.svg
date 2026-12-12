@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="74 0 232 136" fill="none" stroke="#1c2b45" stroke-width="2">
+  <defs>
+    <path id="wave" d="M79 47 Q98 36 117 47 T155 47 T174 42"/>
+    <path id="top" d="M195 68a42 42 0 0 1 84 0"/>
+    <path id="bottom" d="M185 68a52 52 0 0 0 104 0"/>
+  </defs>
+  <g stroke-linecap="round">
+    <use href="#wave"/>
+    <use href="#wave" y="11"/>
+    <use href="#wave" y="22"/>
+    <use href="#wave" y="33"/>
+    <use href="#wave" y="44"/>
+  </g>
+  <g transform="rotate(-14 237 68)">
+    <circle cx="237" cy="68" r="62" stroke-width="3"/>
+    <circle cx="237" cy="68" r="56" stroke-width="1"/>
+    <circle cx="237" cy="68" r="36"/>
+    <g stroke="none" fill="#1c2b45" font-family="Georgia,serif" font-size="14" font-weight="bold" letter-spacing="3" text-anchor="middle">
+      <text><textPath href="#top" startOffset="50%">PIXEL EDM</textPath></text>
+      <text><textPath href="#bottom" startOffset="50%">AIR MAIL</textPath></text>
+      <circle cx="191" cy="68" r="2.5"/>
+      <circle cx="283" cy="68" r="2.5"/>
+    </g>
+    <rect x="217" y="54" width="40" height="28" rx="3" stroke-width="2.5"/>
+    <path d="m218 56 19 14 19-14m-38 24 13-14m12 0 13 14" stroke-width="2.5"/>
+  </g>
+</svg>

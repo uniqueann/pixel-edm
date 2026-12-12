@@ -14,7 +14,7 @@ type RovingTablistOptions<T extends string> = {
 /**
  * WAI-ARIA tabs 的 roving tabindex 实现：
  * 只有当前 tab 的 tabIndex 为 0，其余为 -1；方向键 / Home / End 切换选中并移动焦点。
- * 模板画廊在桌面为纵向列表、平板为横向 rail、手机为 2×3 网格，因此四个方向键都接受。
+ * 模板画廊在桌面为纵向列表、平板为三列网格、手机为 2×3 网格，因此四个方向键都接受。
  */
 export function useRovingTablist<T extends string>({
   keys,

@@ -1,4 +1,4 @@
-/* 公开首页与定价页样式模块：严格复用全局 :root / .dark 语义色板与字体阶梯。 */
+/* 公开首页与定价页样式。首页的信纸配色和衬线标题仅在首页外框生效。 */
 
 .shell {
   min-height: 100dvh;
@@ -97,7 +97,7 @@
   min-width: 160px;
 }
 
-/* 移动端折叠菜单：桌面端不渲染为可见控件，仅 ≤640px 启用。 */
+/* 移动端折叠菜单：桌面端不渲染为可见控件，仅 ≤880px 启用。 */
 .mobileMenuButton,
 .mobileMenu {
   display: none;
@@ -114,46 +114,128 @@
   padding-inline: 20px;
 }
 
-/* —— 1. 非对称 Hero —— */
-.heroSection {
-  padding: 48px 0 56px;
-  border-bottom: 1px solid var(--border);
+/* 缺少宋体的设备只加载首页标题用到的中文字符。 */
+@font-face {
+  font-family: "EDM Serif SC";
+  src: url("./assets/titles-sc.woff2") format("woff2");
+  font-weight: 600;
+  font-display: swap;
+  unicode-range: U+3000-9FFF, U+FF00-FFEF;
+}
+
+/* 首页以暖色信纸衬托深蓝品牌色。限定在首页外框内，深色主题沿用全站色板。 */
+.shell:has(.home) {
+  --editorial:
+    "Fraunces", "Source Han Serif SC", "Noto Serif SC", "Songti SC",
+    "EDM Serif SC", "STSong", "SimSun", serif;
+  --section-space: 72px;
+}
+
+:global(html:not(.dark)) .shell:has(.home) {
+  --background: #f5f4ed;
+  --card: #faf9f5;
+  --muted: #eeede5;
+  --border: #d8d5c8;
+}
+
+.shell:has(.home) .brandLink :global(.brand) {
+  font-family: var(--editorial);
+  font-size: 1.25rem;
+}
+
+.shell:has(.home) .brandLink :global(.brand-mark) {
+  color: var(--primary-foreground);
+  background: var(--primary);
+}
+
+@media (min-width: 961px) {
+  .shell:has(.home) .headerInner {
+    padding-block: 16px;
+  }
+
+  .shell:has(.home) .headerLeft {
+    gap: clamp(48px, 7vw, 100px);
+  }
+
+  .shell:has(.home) .headerNav {
+    gap: 12px;
+  }
+
+  .shell:has(.home) .navLink[aria-current="page"] {
+    background: none;
+    text-decoration: underline;
+    text-underline-offset: 8px;
+    text-decoration-thickness: 2px;
+  }
+
+  .shell:has(.home) .headerCtas > a {
+    height: 40px;
+    padding-inline: 20px;
+  }
+}
+
+.shell:has(.home) .headerCtas > a,
+.home a[data-slot="button"] {
+  border-radius: 999px;
+  box-shadow: none;
+}
+
+.home a[data-slot="button"]:focus-visible,
+.shell:has(.home) .headerCtas > a:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 3px;
 }
 
 .heroGrid {
   display: grid;
-  grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
-  align-items: start;
-  gap: 40px;
+  grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr);
+  gap: 32px;
+  align-items: center;
+  padding-block: clamp(56px, 6.5vw, 96px);
 }
 
-.heroCopy {
-  padding-top: 8px;
+.eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 500;
+  font-size: 0.875rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
 }
 
 .heroTitle {
-  margin: 0;
-  font-family: "Fraunces", "PingFang SC", serif;
+  margin: 20px 0 24px;
+  font-family: var(--editorial);
+  font-size: clamp(2.25rem, 5.1vw, 4.25rem);
+  line-height: 1.23;
   font-weight: 600;
-  font-size: clamp(1.85rem, 3.1vw, 2.55rem);
-  line-height: 1.24;
-  letter-spacing: -0.015em;
-  color: var(--foreground);
+  letter-spacing: -0.025em;
+  text-wrap: initial;
+}
+
+.heroTitle:lang(en) {
+  font-size: clamp(2rem, 5vw, 4.125rem);
+  letter-spacing: -0.045em;
+  line-height: 1.08;
+}
+
+.heroTitle .noWrap {
+  display: block;
+  white-space: normal;
   text-wrap: balance;
 }
 
-.heroSubtitle {
-  margin: 18px 0 0;
-  max-width: 58ch;
-  font-size: 1rem;
-  line-height: 1.72;
-  color: var(--muted-foreground);
-  text-wrap: pretty;
-}
-
-/* 中文标题中的“每一封 / 第一封”作为不可拆分的语义单位。 */
 .noWrap {
   white-space: nowrap;
+}
+
+.heroSubtitle {
+  max-width: 28em;
+  font-size: 1.125rem;
+  line-height: 1.8;
+  color: var(--muted-foreground);
+  hanging-punctuation: allow-end;
 }
 
 .heroActions {
@@ -161,34 +243,190 @@
   flex-wrap: wrap;
   align-items: center;
   gap: 12px;
-  margin-top: 28px;
+  margin-top: 32px;
 }
 
-.heroTrust {
-  margin: 18px 0 0;
-  font-size: 0.8125rem;
-  line-height: 1.65;
-  color: var(--muted-foreground);
-  font-variant-numeric: tabular-nums;
+.heroActions a[data-slot="button"] {
+  min-height: 48px;
+  padding-inline: 26px;
+  font-size: 0.9375rem;
 }
 
-/* 主 CTA 下的风险反转行：无需绑卡、凭据加密、可随时撤销。 */
 .heroRiskReversal {
   display: flex;
   align-items: center;
-  gap: 6px;
-  margin: 14px 0 0;
+  gap: 8px;
+  margin-top: 16px;
+  color: var(--muted-foreground);
   font-size: 0.8125rem;
-  line-height: 1.6;
-  color: var(--foreground);
 }
 
 .heroRiskReversal svg {
   flex-shrink: 0;
+}
+
+/* 齿孔沿透明轮廓投影，邮戳横跨票面与信纸。 */
+.postage {
+  position: relative;
+  width: 84%;
+  margin-inline: auto 5%;
+  transform: rotate(9deg);
+}
+
+.postage img {
+  width: 100%;
+  height: auto;
+  filter: drop-shadow(0 2px 2px #33290f1f) drop-shadow(0 14px 18px #33290f1a);
+}
+
+.postage::after {
+  content: "";
+  position: absolute;
+  width: 51%;
+  aspect-ratio: 232 / 136;
+  bottom: -21%;
+  left: -37%;
+  transform: rotate(-19deg);
+  background: url("./assets/postmark.svg") center / contain no-repeat;
+  opacity: 0.74;
+}
+
+:global(.dark) .postage::after {
+  filter: invert(1);
+}
+
+.benefits {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  border-block: 1px solid var(--border);
+  padding: 28px 0;
+}
+
+.benefits li {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  padding-inline: 16px;
+}
+
+.benefits li + li {
+  border-left: 1px solid var(--border);
+}
+
+.benefits svg {
+  flex-shrink: 0;
+}
+
+.benefits p,
+.stepsGrid h3 {
+  font-size: 1.125rem;
+  font-family: var(--editorial);
+  font-weight: 600;
+}
+
+.benefits span {
+  display: block;
+  margin-top: 4px;
+  font-size: 0.875rem;
   color: var(--muted-foreground);
 }
 
-/* 右侧单层「发前核对单」预览卡（严禁卡片套卡片） */
+.home .section {
+  padding-block: var(--section-space);
+}
+
+.home .sectionTitle,
+.home .closingTitle {
+  font-family: var(--editorial);
+  font-size: clamp(1.625rem, 2.8vw, 2.25rem);
+  letter-spacing: -0.015em;
+}
+
+.home .sectionDescription {
+  text-wrap: initial;
+  font-size: 1rem;
+}
+
+.sectionLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  font-weight: 500;
+  color: var(--primary);
+}
+
+.sectionLink svg {
+  width: 18px;
+  height: 18px;
+}
+
+@media (hover: hover) {
+  .sectionLink:hover {
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+}
+
+.workflow,
+.questions {
+  display: grid;
+  align-items: start;
+  grid-template-columns: minmax(0, 0.82fr) minmax(0, 1.18fr);
+  gap: clamp(40px, 6vw, 88px);
+}
+
+.stepsGrid {
+  list-style: decimal-leading-zero;
+  padding-inline-start: 40px;
+  margin-block: 28px 12px;
+}
+
+.stepsGrid li {
+  padding: 20px 0 20px 8px;
+  border-top: 1px solid var(--border);
+}
+
+.stepsGrid li::marker {
+  font: 600 1.125rem var(--editorial);
+  font-variant-numeric: tabular-nums;
+}
+
+.stepsGrid p {
+  margin-top: 8px;
+  color: var(--muted-foreground);
+  line-height: 1.75;
+}
+
+.questions {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+}
+
+.home .planCard {
+  padding: 28px 24px;
+  border-radius: 8px;
+}
+
+.home .planName {
+  font-family: var(--editorial);
+}
+
+.home .planCard > a {
+  min-height: 44px;
+}
+
+.home .planNotes {
+  margin-top: 24px;
+}
+
+.home .noteLink {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+
+/* 发前核对示例 */
 .checklistCard {
   background: var(--card);
   border: 1px solid var(--border);
@@ -432,65 +670,10 @@
   margin-bottom: 0;
 }
 
-/* —— 2. 编辑感细线能力行（Hairline Ledger，禁用三卡网格） —— */
-.ledger {
-  border-top: 1px solid var(--border);
-  border-bottom: 1px solid var(--border);
-}
-
-.ledgerRow {
-  display: grid;
-  grid-template-columns: 3.5rem minmax(0, 1.05fr) minmax(0, 1.35fr);
-  align-items: start;
-  gap: 16px 24px;
-  padding: 24px 0;
-}
-
-.ledgerRow + .ledgerRow {
-  border-top: 1px solid var(--border);
-}
-
-.ledgerIndex {
-  font-family: "Fraunces", serif;
-  font-size: 1.125rem;
-  font-weight: 600;
-  font-variant-numeric: tabular-nums;
-  color: var(--muted-foreground);
-  line-height: 1.4;
-}
-
-.ledgerTitle {
-  margin: 0;
-  font-family: "Fraunces", "PingFang SC", serif;
-  font-size: 1.125rem;
-  font-weight: 600;
-  line-height: 1.45;
-  color: var(--foreground);
-}
-
-.ledgerBody {
-  display: grid;
-  gap: 8px;
-}
-
-.ledgerSummary {
-  margin: 0;
-  font-size: 0.9375rem;
-  line-height: 1.65;
-  color: var(--foreground);
-}
-
-.ledgerDetail {
-  margin: 0;
-  font-size: 0.8125rem;
-  line-height: 1.6;
-  color: var(--muted-foreground);
-}
-
-/* —— 3. 6 套电商模板交互画廊（单层双栏面板，无卡片套卡片） —— */
+/* 模板预览 */
 .galleryFrame {
   display: grid;
-  grid-template-columns: 300px minmax(0, 1fr);
+  grid-template-columns: 28% minmax(0, 1fr);
   background: var(--card);
   border: 1px solid var(--border);
   border-radius: 14px;
@@ -511,7 +694,7 @@
   display: grid;
   gap: 2px;
   text-align: left;
-  padding: 11px 12px;
+  padding: 16px;
   border: 1px solid transparent;
   border-radius: 10px;
   background: transparent;
@@ -551,7 +734,7 @@
 
 .galleryPreview {
   min-width: 0;
-  padding: 20px 24px 24px;
+  padding: 28px 32px;
   display: flex;
   flex-direction: column;
   gap: 16px;
@@ -629,57 +812,13 @@
   margin: 0;
   white-space: pre-wrap;
   word-break: break-word;
-  font-family: var(--font-mono);
-  font-size: 0.8125rem;
+  font-family: var(--font-sans);
+  font-size: 0.9375rem;
   line-height: 1.72;
   color: var(--foreground);
 }
 
-/* —— 4. 三步上手流程 —— */
-.stepsGrid {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  border-top: 1px solid var(--border);
-  border-bottom: 1px solid var(--border);
-}
-
-.stepItem {
-  padding: 24px 20px 24px 0;
-}
-
-.stepItem + .stepItem {
-  border-left: 1px solid var(--border);
-  padding-left: 24px;
-}
-
-.stepLabel {
-  margin: 0 0 8px;
-  font-size: 0.75rem;
-  font-weight: 600;
-  color: var(--muted-foreground);
-  font-variant-numeric: tabular-nums;
-}
-
-.stepTitle {
-  margin: 0 0 8px;
-  font-family: "Fraunces", "PingFang SC", serif;
-  font-size: 1.0625rem;
-  font-weight: 600;
-  line-height: 1.45;
-  color: var(--foreground);
-}
-
-.stepBody {
-  margin: 0;
-  font-size: 0.875rem;
-  line-height: 1.7;
-  color: var(--muted-foreground);
-}
-
-/* —— 5. 定价锚点 / 定价卡 —— */
+/* 定价卡 */
 .plansGrid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -1030,7 +1169,7 @@
   display: none;
 }
 
-/* —— 6. 折叠 FAQ —— */
+/* 常见问题 */
 .faqList {
   border-top: 1px solid var(--border);
   border-bottom: 1px solid var(--border);
@@ -1079,35 +1218,42 @@
 
 /* —— 底部收口 CTA —— */
 .closingCard {
-  padding: 32px 28px;
-  background: var(--card);
-  border: 1px solid var(--border);
-  border-radius: 14px;
+  margin-top: var(--section-space);
+  padding: 48px 40px;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 20px 28px;
+  gap: 24px;
+  border-radius: 8px;
+  background: var(--auth-aside);
+  color: var(--auth-aside-foreground);
 }
 
 .closingCopy {
   max-width: 58ch;
 }
 
-.closingTitle {
-  margin: 0;
-  font-family: "Fraunces", "PingFang SC", serif;
-  font-size: clamp(1.375rem, 2.2vw, 1.625rem);
-  font-weight: 600;
-  line-height: 1.35;
-  color: var(--foreground);
+.closingDescription {
+  margin-top: 8px;
+  color: var(--auth-aside-muted);
 }
 
-.closingDescription {
-  margin: 8px 0 0;
-  font-size: 0.9375rem;
-  line-height: 1.68;
-  color: var(--muted-foreground);
+.closingActions a[data-variant="default"] {
+  background: var(--auth-aside-foreground);
+  color: #1c2b45;
+}
+
+.closingActions a[data-variant="outline"] {
+  border-color: var(--auth-aside-muted);
+  background: transparent;
+  color: inherit;
+}
+
+@media (hover: hover) {
+  .closingActions a:hover {
+    opacity: 0.85;
+  }
 }
 
 .closingActions {
@@ -1170,51 +1316,74 @@
     flex-wrap: wrap;
   }
 
-  .heroGrid {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 28px;
-  }
-
-  .ledgerRow {
-    grid-template-columns: 3rem minmax(0, 1fr);
-  }
-
-  .ledgerBody {
-    grid-column: 2;
-  }
-
   .galleryFrame {
     grid-template-columns: minmax(0, 1fr);
   }
 
   .galleryList {
-    flex-direction: row;
-    overflow-x: auto;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
     border-right: 0;
     border-bottom: 1px solid var(--border);
     padding: 10px 12px;
   }
 
   .galleryTab {
-    width: auto;
-    min-width: 152px;
-    flex-shrink: 0;
+    min-width: 0;
+    padding: 12px;
   }
 
-  .stepsGrid,
   .plansGrid,
   .twoBillsGrid {
     grid-template-columns: minmax(0, 1fr);
   }
 
-  .stepItem {
-    padding: 20px 0;
+  .shell:has(.home) {
+    --section-space: 56px;
   }
 
-  .stepItem + .stepItem {
-    border-left: 0;
-    border-top: 1px solid var(--border);
-    padding-left: 0;
+  .heroGrid {
+    gap: 16px;
+  }
+
+  .postage::after {
+    bottom: -32%;
+    left: -28%;
+  }
+
+  .eyebrow {
+    font-size: 0.8125rem;
+    letter-spacing: 0.06em;
+  }
+
+  .heroSubtitle {
+    font-size: 1rem;
+  }
+
+  .workflow,
+  .questions {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 24px;
+  }
+
+  .benefits li {
+    flex-direction: column;
+    padding-inline: 8px;
+    text-align: center;
+    justify-content: start;
+    gap: 8px;
+  }
+
+  .benefits p {
+    font-size: 1rem;
+  }
+
+  .benefits span {
+    font-size: 0.8125rem;
+  }
+
+  .heroActions a[data-slot="button"] {
+    padding-inline: 18px;
   }
 }
 
@@ -1229,8 +1398,7 @@
     min-height: 44px;
   }
 
-  /* 44px 仅用于触控宽度；galleryTab 的宽度由布局决定（桌面整列 / 平板 152px / 手机 2×3 网格），
-     避免这里的 min-width 覆盖 @media (max-width: 960px) 的 152px 意图。 */
+  /* 模板按钮的宽度由网格决定。 */
   .navLink,
   .footerLink,
   .providerTab,
@@ -1241,7 +1409,7 @@
   }
 }
 
-@media (max-width: 640px) {
+@media (max-width: 880px) {
   /* 单行 60px 头部：品牌 + 主 CTA + 菜单按钮；导航与切换项收进折叠面板。 */
   .headerInner {
     min-height: 60px;
@@ -1374,13 +1542,11 @@
     min-width: 44px;
     min-height: 44px;
   }
+}
 
+@media (max-width: 640px) {
   .container {
     padding-inline: 16px;
-  }
-
-  .heroSection {
-    padding: 32px 0 40px;
   }
 
   .section {
@@ -1476,15 +1642,6 @@
     gap: 2px;
   }
 
-  .ledgerRow {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 8px;
-  }
-
-  .ledgerBody {
-    grid-column: 1;
-  }
-
   .galleryPreview {
     padding: 16px;
   }
@@ -1506,12 +1663,82 @@
     flex-direction: column;
     align-items: flex-start;
   }
+
+  .shell:has(.home) {
+    --section-space: 44px;
+  }
+
+  .heroGrid {
+    padding: 40px 0 56px;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 48px;
+  }
+
+  .heroTitle,
+  .heroTitle:lang(en) {
+    font-size: clamp(2rem, 10.5vw, 3.25rem);
+    margin-block: 16px;
+  }
+
+  .heroActions {
+    margin-top: 24px;
+  }
+
+  .heroActions a[data-slot="button"] {
+    min-height: 44px;
+    padding-inline: clamp(12px, 4.5vw, 22px);
+    font-size: 0.875rem;
+  }
+
+  .postage {
+    width: min(64%, 320px);
+    margin-inline: auto;
+    left: 9%;
+  }
+
+  .postage::after {
+    left: -37%;
+    bottom: -21%;
+  }
+
+  .benefits {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 20px;
+    padding-block: 24px;
+  }
+
+  .benefits li {
+    flex-direction: row;
+    align-items: center;
+    gap: 16px;
+    padding: 0;
+    text-align: left;
+  }
+
+  .benefits li + li {
+    border: 0;
+  }
+
+  .home .sectionHeaderSplit {
+    gap: 4px;
+    margin-bottom: 16px;
+  }
+
+  .home .closingActions {
+    flex-direction: column;
+    align-items: stretch;
+    width: 100%;
+  }
 }
 
 @media (max-width: 360px) {
   .headerInner,
   .container {
     padding-inline: 12px;
+  }
+
+  .shell:has(.home) .brandLink :global(.brand) {
+    font-size: 1.0625rem;
   }
 
   .headerLeft {
