@@ -1,7 +1,17 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import Link from "next/link";
-import { ArrowRight, Check, Minus, ShieldCheck } from "lucide-react";
+import Image from "next/image";
+import {
+  ArrowRight,
+  Check,
+  Minus,
+  ShieldCheck,
+  UsersRound,
+  MailOpen,
+  ReceiptText,
+  Send,
+} from "lucide-react";
 import { getTranslations } from "next-intl/server";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -26,6 +36,7 @@ import {
 import { buildHomeJsonLd } from "@/lib/json-ld";
 import { buildMarketingAlternates, localizeMarketingPath } from "@/lib/seo";
 import { safeSiteUrl } from "@/lib/supabase/config";
+import airmail from "./assets/airmail.webp";
 
 /**
  * 套餐权益分两类：真正包含的能力用对勾；上限、单人席位与不含项用中性减号，
@@ -39,8 +50,7 @@ type PlanFeatureLine = {
 };
 
 /**
- * 中文标题里“每一封 / 第一封”必须保持完整：文案用 <nw> 标记，
- * 这里渲染为 nowrap span，避免交给 text-wrap: balance 碰运气。
+ * 由本地化文案标出需要一起排版的标题片段，避免拆开关键短语。
  */
 const keepTogether = (chunks: ReactNode) => (
   <span className={styles.noWrap}>{chunks}</span>
@@ -90,7 +100,6 @@ export async function buildHomeMetadata(locale: AppLocale): Promise<Metadata> {
 export async function HomePageView({ locale }: { locale: AppLocale }) {
   const [
     tHero,
-    tCap,
     tTemplates,
     tWorkflow,
     tPricing,
@@ -100,7 +109,6 @@ export async function HomePageView({ locale }: { locale: AppLocale }) {
     tShell,
   ] = await Promise.all([
     getTranslations({ locale, namespace: "marketing.hero" }),
-    getTranslations({ locale, namespace: "marketing.capabilities" }),
     getTranslations({ locale, namespace: "marketing.templates" }),
     getTranslations({ locale, namespace: "marketing.workflow" }),
     getTranslations({ locale, namespace: "marketing.pricingAnchor" }),
@@ -114,15 +122,34 @@ export async function HomePageView({ locale }: { locale: AppLocale }) {
   const templatesHref = localizeMarketingPath("/email-templates", locale);
   const compareHref = localizeMarketingPath("/compare", locale);
 
-  const capabilityKeys = ["esp", "consent", "snapshot"] as const;
+  const free = EDM_PLAN_CATALOG.free;
+  const campaigns = free.maxConfirmedCampaignsPerMonth ?? 0;
+  const benefits = [
+    {
+      icon: UsersRound,
+      title: tHero("contacts", {
+        contacts: formatNumber(free.maxBillableContacts, locale),
+      }),
+      note: tHero("freeLimits", { campaigns }),
+    },
+    {
+      icon: MailOpen,
+      title: tHero("templates", { templates: STARTER_TEMPLATE_COUNT }),
+      note: tHero("templateNote"),
+    },
+    { icon: ReceiptText, title: tHero("fees"), note: tHero("feeNote") },
+  ];
   const workflowKeys = ["s1", "s2", "s3"] as const;
-  const faqItems: FaqItem[] = (["q1", "q2", "q3", "q4", "q5"] as const).map(
-    (key) => ({
-      id: key,
-      question: tFaq(`items.${key}.question`),
-      answer: tFaq(`items.${key}.answer`),
+  const faqItems: FaqItem[] = (
+    ["q2", "q6", "q1", "q4", "q3", "q5"] as const
+  ).map((key) => ({
+    id: key,
+    question: tFaq(`items.${key}.question`),
+    answer: tFaq(`items.${key}.answer`, {
+      campaigns,
+      recipients: formatNumber(free.maxRecipientsPerCampaign, locale),
     }),
-  );
+  }));
 
   const homeJsonLd = buildHomeJsonLd({
     siteOrigin: safeSiteUrl(),
@@ -135,12 +162,15 @@ export async function HomePageView({ locale }: { locale: AppLocale }) {
   });
 
   return (
-    <>
+    <div className={styles.home}>
       <JsonLd data={homeJsonLd} />
-      {/* 1. 非对称分栏 Hero */}
-      <section className={styles.heroSection}>
-        <div className={`${styles.container} ${styles.heroGrid}`}>
-          <div className={styles.heroCopy}>
+      <section className={styles.container}>
+        <div className={styles.heroGrid}>
+          <div>
+            <p className={styles.eyebrow}>
+              <Send size={16} aria-hidden />
+              {tHero("category")}
+            </p>
             <h1 className={styles.heroTitle}>
               {tHero.rich("headline", { nw: keepTogether })}
             </h1>
@@ -162,53 +192,31 @@ export async function HomePageView({ locale }: { locale: AppLocale }) {
               <ShieldCheck size={15} aria-hidden />
               <span>{tHero("riskReversal")}</span>
             </p>
-            <p className={styles.heroTrust}>
-              {tHero("trustLine", {
-                contacts: formatNumber(
-                  EDM_PLAN_CATALOG.free.maxBillableContacts,
-                  locale,
-                ),
-                templates: STARTER_TEMPLATE_COUNT,
-              })}
-            </p>
           </div>
-
-          <HeroChecklistPreview />
+          <div className={styles.postage} aria-hidden="true">
+            <Image
+              src={airmail}
+              alt=""
+              sizes="(max-width: 640px) 64vw, (max-width: 1200px) 37vw, 444px"
+              loading="eager"
+              fetchPriority="high"
+            />
+          </div>
         </div>
-      </section>
-
-      {/* 2. 三行细线能力说明（Hairline Ledger） */}
-      <section className={styles.section}>
-        <div className={styles.container}>
-          <div className={styles.sectionHeader}>
-            <h2 className={styles.sectionTitle}>{tCap("title")}</h2>
-            <p className={styles.sectionDescription}>{tCap("description")}</p>
-          </div>
-          <div className={styles.ledger}>
-            {capabilityKeys.map((key) => (
-              <div key={key} className={styles.ledgerRow}>
-                <span className={styles.ledgerIndex}>
-                  {tCap(`items.${key}.index`)}
-                </span>
-                <h3 className={styles.ledgerTitle}>
-                  {tCap(`items.${key}.title`)}
-                </h3>
-                <div className={styles.ledgerBody}>
-                  <p className={styles.ledgerSummary}>
-                    {tCap(`items.${key}.summary`)}
-                  </p>
-                  <p className={styles.ledgerDetail}>
-                    {tCap(`items.${key}.detail`)}
-                  </p>
-                </div>
+        <ul className={styles.benefits}>
+          {benefits.map(({ icon: Icon, title, note }) => (
+            <li key={title}>
+              <Icon size={28} strokeWidth={1.5} aria-hidden />
+              <div>
+                <p>{title}</p>
+                <span>{note}</span>
               </div>
-            ))}
-          </div>
-        </div>
+            </li>
+          ))}
+        </ul>
       </section>
 
-      {/* 3. 可交互 6 套电商场景模板画廊 */}
-      <section className={`${styles.section} ${styles.sectionBorder}`}>
+      <section className={styles.section}>
         <div className={styles.container}>
           <div className={styles.sectionHeaderSplit}>
             <div className={styles.sectionHeader}>
@@ -217,45 +225,39 @@ export async function HomePageView({ locale }: { locale: AppLocale }) {
                 {tTemplates("description")}
               </p>
             </div>
-            <Button asChild variant="outline">
-              <Link href={templatesHref}>
-                {tTemplates("viewAllLink")}
-                <ArrowRight aria-hidden />
-              </Link>
-            </Button>
+            <Link className={styles.sectionLink} href={templatesHref}>
+              {tTemplates("viewAllLink")}
+              <ArrowRight aria-hidden />
+            </Link>
           </div>
           <MarketingTemplateGallery />
         </div>
       </section>
 
-      {/* 4. 三步上手流程 */}
       <section className={`${styles.section} ${styles.sectionBorder}`}>
-        <div className={styles.container}>
-          <div className={styles.sectionHeader}>
+        <div className={`${styles.container} ${styles.workflow}`}>
+          <div>
             <h2 className={styles.sectionTitle}>{tWorkflow("title")}</h2>
-            <p className={styles.sectionDescription}>
-              {tWorkflow("description")}
-            </p>
+            <ol className={styles.stepsGrid}>
+              {workflowKeys.map((key) => (
+                <li key={key}>
+                  <h3>{tWorkflow(`steps.${key}.title`)}</h3>
+                  <p>{tWorkflow(`steps.${key}.body`)}</p>
+                </li>
+              ))}
+            </ol>
+            <Link
+              className={styles.sectionLink}
+              href={localizeMarketingPath("/docs/directmail-setup", locale)}
+            >
+              {tWorkflow("guide")}
+              <ArrowRight aria-hidden />
+            </Link>
           </div>
-          <ol className={styles.stepsGrid}>
-            {workflowKeys.map((key) => (
-              <li key={key} className={styles.stepItem}>
-                <p className={styles.stepLabel}>
-                  {tWorkflow(`steps.${key}.step`)}
-                </p>
-                <h3 className={styles.stepTitle}>
-                  {tWorkflow(`steps.${key}.title`)}
-                </h3>
-                <p className={styles.stepBody}>
-                  {tWorkflow(`steps.${key}.body`)}
-                </p>
-              </li>
-            ))}
-          </ol>
+          <HeroChecklistPreview />
         </div>
       </section>
 
-      {/* 5. 简洁三档定价锚点 */}
       <section className={`${styles.section} ${styles.sectionBorder}`}>
         <div className={styles.container}>
           <div className={styles.sectionHeaderSplit}>
@@ -265,12 +267,10 @@ export async function HomePageView({ locale }: { locale: AppLocale }) {
                 {tPricing("description")}
               </p>
             </div>
-            <Button asChild variant="outline">
-              <Link href={pricingHref}>
-                {tPricing("viewDetailsLink")}
-                <ArrowRight aria-hidden />
-              </Link>
-            </Button>
+            <Link className={styles.sectionLink} href={pricingHref}>
+              {tPricing("viewDetailsLink")}
+              <ArrowRight aria-hidden />
+            </Link>
           </div>
 
           <div className={styles.plansGrid}>
@@ -449,22 +449,29 @@ export async function HomePageView({ locale }: { locale: AppLocale }) {
         </div>
       </section>
 
-      {/* 6. 精简 FAQ 与底部收口 CTA */}
       <section className={`${styles.section} ${styles.sectionBorder}`}>
         <div className={styles.container}>
-          <div className={styles.sectionHeader}>
-            <h2 className={styles.sectionTitle}>{tFaq("title")}</h2>
-            <p className={styles.sectionDescription}>{tFaq("description")}</p>
+          <div className={styles.questions}>
+            <div>
+              <h2 className={styles.sectionTitle}>{tFaq("title")}</h2>
+              <Link
+                className={styles.sectionLink}
+                href={localizeMarketingPath("/docs", locale)}
+              >
+                {tFaq("description")}
+                <ArrowRight aria-hidden />
+              </Link>
+            </div>
+            <FaqList items={faqItems} expandFirst={false} />
           </div>
-          <FaqList items={faqItems} />
 
-          <div className={`${styles.closingCard} mt-10`}>
+          <div className={styles.closingCard}>
             <div className={styles.closingCopy}>
               <h2 className={styles.closingTitle}>
-                {tClosing.rich("title", { nw: keepTogether })}
+                {tHero.rich("closingTitle", { nw: keepTogether })}
               </h2>
               <p className={styles.closingDescription}>
-                {tClosing("description")}
+                {tHero("closingDescription")}
               </p>
             </div>
             <MarketingClosingActions
@@ -476,6 +483,6 @@ export async function HomePageView({ locale }: { locale: AppLocale }) {
           </div>
         </div>
       </section>
-    </>
+    </div>
   );
 }

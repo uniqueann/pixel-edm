@@ -63,7 +63,7 @@ test("未登录公开首页、定价、模板库、对比页与文档中心路�
   });
   const zhRootHtml = await zhCookieSpoofedEn.text();
   expect(zhRootHtml).toContain('<html lang="zh-CN"');
-  expect(zhRootHtml).toContain("连接你的发信通道");
+  expect(zhRootHtml).toContain("用自己的域名");
 
   const enCookieSpoofedZh = await request.get("/en/compare/mailchimp", {
     headers: {
@@ -80,7 +80,7 @@ test("未登录公开首页、定价、模板库、对比页与文档中心路�
   await expect(page.locator("html")).toHaveAttribute("lang", "zh-CN");
   await expect(
     page.getByRole("heading", {
-      name: "连接你的发信通道，让每一封客户邮件都发得踏实。",
+      name: /用自己的域名，\s*寄出每一封邮件。/,
       level: 1,
     }),
   ).toBeVisible();
@@ -118,6 +118,25 @@ test("未登录公开首页、定价、模板库、对比页与文档中心路�
     ),
   ).toEqual(["0", "14.90", "149.90", "44.90", "449.90"]);
 
+  // 折叠问题和搜索引擎读到的问答必须来自同一份数据。
+  const questions = page.locator("main details");
+  await expect(questions).toHaveCount(6);
+  await expect(page.locator("main details[open]")).toHaveCount(0);
+  const renderedFaq = await questions.evaluateAll((items) =>
+    items.map((item) => ({
+      name: item.querySelector("summary")?.textContent,
+      answer: item.querySelector("p")?.textContent,
+    })),
+  );
+  expect(
+    homeJsonLd["@graph"][2].mainEntity.map(
+      (entry: { name: string; acceptedAnswer: { text: string } }) => ({
+        name: entry.name,
+        answer: entry.acceptedAnswer.text,
+      }),
+    ),
+  ).toEqual(renderedFaq);
+
   // FAQ 凭据安全条目：答案只引用已实现的加密与权限事实。
   const credentialFaq = page.locator("details").filter({
     hasText: "我的 ESP 密钥如何保存、能否随时撤销、团队里谁能看到？",
@@ -127,7 +146,7 @@ test("未登录公开首页、定价、模板库、对比页与文档中心路�
     "AES-256-GCM 加密保存",
   );
 
-  // 交互检查 1：Hero 发前核对单示例切换 ESP 通道
+  // 交互检查 1：发前核对单示例切换 ESP 通道
   const checklist = page.getByTestId("hero-checklist-preview");
   await expect(checklist.getByText("示例预览")).toBeVisible();
   await expect(checklist.getByText("通道已验证")).toBeVisible();
@@ -207,7 +226,7 @@ test("未登录公开首页、定价、模板库、对比页与文档中心路�
   await expect(page.locator("html")).toHaveAttribute("lang", "en");
   await expect(
     page.getByRole("heading", {
-      name: "Connect your own sending channel and ship every customer email with confidence.",
+      name: "Every email from your own domain.",
       level: 1,
     }),
   ).toBeVisible();
@@ -243,7 +262,7 @@ test("未登录公开首页、定价、模板库、对比页与文档中心路�
   await expect(page.locator("html")).toHaveAttribute("lang", "en");
   await page.getByRole("button", { name: "Switch language" }).click();
   await page.getByRole("menuitem", { name: "简体中文" }).click();
-  await expect(page).toHaveURL(/\/pricing$/);
+  await page.waitForURL((url) => url.pathname === "/pricing");
   await expect(page.locator("html")).toHaveAttribute("lang", "zh-CN");
 
   // 验证定价数值与切换
@@ -330,7 +349,7 @@ test("页脚法律入口：隐私政策与服务条款双语路由、目录锚�
   // 3. 语言切换保持在同一法律文档并展示英文版本
   await page.getByRole("button", { name: "切换界面语言" }).click();
   await page.getByRole("menuitem", { name: "English" }).click();
-  await expect(page).toHaveURL(/\/en\/terms$/);
+  await page.waitForURL((url) => url.pathname === "/en/terms");
   await expect(page.locator("html")).toHaveAttribute("lang", "en");
   await expect(
     page.getByRole("heading", { name: "Terms of Service", level: 1 }),
@@ -518,7 +537,7 @@ test("未登录模板库、对比页、文档中心、OG 图、robots/sitemap、
   await expect(page).toHaveURL(/\/docs\/directmail-setup$/);
   await page.getByRole("button", { name: "切换界面语言" }).click();
   await page.getByRole("menuitem", { name: "English" }).click();
-  await expect(page).toHaveURL(/\/en\/docs\/directmail-setup$/);
+  await page.waitForURL((url) => url.pathname === "/en/docs/directmail-setup");
   await expect(page.locator("html")).toHaveAttribute("lang", "en");
   await expect(
     page.getByRole("heading", {
@@ -535,7 +554,7 @@ test("未登录模板库、对比页、文档中心、OG 图、robots/sitemap、
   // 恢复简体中文偏好，避免污染后续复用同上下文的测试
   await page.getByRole("button", { name: "Switch language" }).click();
   await page.getByRole("menuitem", { name: "简体中文" }).click();
-  await expect(page).toHaveURL(/\/docs\/directmail-setup$/);
+  await page.waitForURL((url) => url.pathname === "/docs/directmail-setup");
   await expect(page.locator("html")).toHaveAttribute("lang", "zh-CN");
 
   // 8. OpenGraph / Twitter 社交分享图返回 200 PNG
@@ -662,7 +681,7 @@ test("已登录用户停留公开页并展示进入工作台 CTA，双语全部�
     .fill("owner@example.test");
   await loginPage.getByLabel("密码", { exact: true }).fill("edm-test-password");
   await loginPage.getByRole("button", { name: "登录", exact: true }).click();
-  await expect(loginPage).toHaveURL(/\/dashboard$/);
+  await loginPage.waitForURL((url) => url.pathname === "/dashboard");
   await loginPage.close();
 
   await page.bringToFront();
@@ -860,7 +879,7 @@ test("模板画廊移动端网格、tablist 键盘语义、深色选中态与中
     (await welcomeTab.getAttribute("id"))!,
   );
 
-  // 3. Hero 发件通道同样是完整 tabs 模式：roving tabindex、aria-controls 与 tabpanel。
+  // 3. 发件通道同样是完整 tabs 模式：roving tabindex、aria-controls 与 tabpanel。
   const checklist = page.getByTestId("hero-checklist-preview");
   const directMailTab = checklist.getByRole("tab", {
     name: /阿里云 DirectMail/,
@@ -936,7 +955,7 @@ test("模板画廊移动端网格、tablist 键盘语义、深色选中态与中
       .locator("span")
       .filter({ hasText: "每一封" });
     const closingKeepTogether = page
-      .getByRole("heading", { name: /先用免费版把第一封客户邮件发对/ })
+      .getByRole("heading", { name: /用免费版寄出第一封邮件/ })
       .locator("span")
       .filter({ hasText: "第一封" });
     await expect(heroKeepTogether).toHaveCount(1);
@@ -1144,7 +1163,7 @@ test("P3 套餐标记、CTA 目的地、价格脚注与 SES 说明收敛", async
   ).toHaveAttribute("href", "/compare");
 
   // 4. SES / SendGrid 说明收敛：核对单提示只保留“即将开放”，
-  //    Hero 副标题与 FAQ q1 仍保留完整说明。
+  //    接入步骤与 FAQ 保留完整说明。
   await expect(
     page.getByText(
       "点击切换预览不同自有 ESP 通道配置（SES / SendGrid 即将开放）",
@@ -1155,7 +1174,7 @@ test("P3 套餐标记、CTA 目的地、价格脚注与 SES 说明收敛", async
     0,
   );
   await expect(
-    page.locator("p").filter({ hasText: "卖家邮局为独立站与外贸店铺而建" }),
+    page.locator("ol li").filter({ hasText: "连接发信账号" }),
   ).toContainText("Amazon SES 与 SendGrid 适配器已内置、按批次开放");
   const channelFaq = page.locator("details").filter({
     hasText: "软件订阅费用包含 ESP 发信通道费用吗？",
@@ -1299,6 +1318,21 @@ test("移动端单行头部、折叠菜单键盘行为与定价三档同卡对�
   await expect(menuPanel).toBeHidden();
   await expect(menuButton).toHaveAttribute("aria-expanded", "false");
   await expect(menuButton).toBeFocused();
+
+  // 平板英文导航保持单行，展开时切到桌面再返回不应留下悬浮菜单。
+  await page.setViewportSize({ width: 768, height: 1024 });
+  await page.goto("/en");
+  const tabletMenu = header.getByRole("button", { name: "Navigation menu" });
+  await tabletMenu.click();
+  await expect(menuPanel).toBeVisible();
+  await page.setViewportSize({ width: 1024, height: 768 });
+  await expect(header.locator("nav")).toBeVisible();
+  await expect(
+    header.locator("[aria-controls='marketing-mobile-menu']"),
+  ).toHaveAttribute("aria-expanded", "false");
+  await page.setViewportSize({ width: 768, height: 1024 });
+  await expect(menuPanel).toBeHidden();
+  expect((await header.boundingBox())!.height).toBeLessThanOrEqual(64);
 
   // 3. 中英文页面在 320/360/390 与 640×360 横屏均无横向溢出。
   for (const width of [320, 360, 390]) {

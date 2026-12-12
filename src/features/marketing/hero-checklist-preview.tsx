@@ -14,7 +14,7 @@ const PROVIDER_KEYS = ["aliyun_directmail", "amazon_ses", "sendgrid"] as const;
 
 type ProviderKey = (typeof PROVIDER_KEYS)[number];
 
-/** 首页 Hero 右侧交互式「发前核对单」示例预览组件。 */
+/** 首页交互式「发前核对单」示例预览组件。 */
 export function HeroChecklistPreview() {
   const t = useTranslations("marketing.hero.checklist");
   const rawLocale = useLocale();
