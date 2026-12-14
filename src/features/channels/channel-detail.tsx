@@ -37,6 +37,7 @@ import {
   disconnectDeliveryChannel,
   revokeDeliveryWebhook,
   saveDeliveryChannel,
+  saveResendSigningSecret,
   sendDeliveryChannelTest,
   setPrimaryDeliveryChannel,
 } from "./actions";
@@ -132,6 +133,7 @@ export function ChannelDetail({
   const editOperation = useRef<ChannelOperation | null>(null);
   const returnFocus = useRef<HTMLButtonElement | null>(null);
   const [testSource, setTestSource] = useState(initialTest);
+  const signingInput = useRef<HTMLInputElement>(null);
   const [webhookToken, setWebhookToken] = useState<string | null>(null);
   const [trackingEnabled, setTrackingEnabled] = useState(
     channel?.tracking_enabled ?? false,
@@ -154,8 +156,13 @@ export function ChannelDetail({
     setTestSource(initialTest);
     setLastTest((current) => latestTestSnapshot(current, initialTest));
   }
-  const testPending = isTestPending(lastTest?.status);
-  const mutationBlocked = operation.busy || testPending;
+  const resend = provider.provider === "resend";
+  const attemptPending = isTestPending(lastTest?.status);
+  const resendWaiting = Boolean(resend && channel?.webhook?.receipt_pending);
+  // 等待投递回执与测试进行中都属于“本次测试尚未完成”：主按钮统一收敛为刷新，避免再次发起测试。
+  const testPending = attemptPending || resendWaiting;
+  // 仅进行中的测试会因通道配置变更而失效；等待回执时保留更新/轮换入口，便于修复 Webhook。
+  const mutationBlocked = operation.busy || attemptPending;
   const setupState = channelSetupStateKey(channel, lastTest?.status);
 
   const connected = channel && channel.status !== "disconnected";
@@ -173,8 +180,26 @@ export function ChannelDetail({
   const providerDisplayName = t(`providers.${provider.provider}.name`);
   const providerShortName = t(`providers.${provider.provider}.shortName`);
   const acceptedLabel = t(`providers.${provider.provider}.acceptedTestLabel`);
-  const sandboxNotice =
-    provider.provider === "amazon_ses"
+  const needsSecret =
+    resend && canEdit && !channel?.webhook?.signing_secret_configured;
+  const resendState =
+    resend && connected
+      ? needsSecret
+        ? "setup"
+        : resendWaiting
+          ? "waiting"
+          : channel.status === "verified"
+            ? "verified"
+            : channel.status === "configured" &&
+                !testPending &&
+                lastTest?.status !== "unknown" &&
+                canEdit
+              ? "ready"
+              : null
+      : null;
+  const sandboxNotice = resend
+    ? t("providers.resend.sandboxNotice")
+    : provider.provider === "amazon_ses"
       ? t("providers.amazon_ses.sandboxNotice")
       : provider.provider === "sendgrid"
         ? t("providers.sendgrid.sandboxNotice")
@@ -213,7 +238,11 @@ export function ChannelDetail({
       setTestError("");
       closeForm();
       toast.success(
-        connected ? t("toast.updatedVerify") : t("toast.savedNeedTest"),
+        resend && !result.data.webhook?.signing_secret_configured
+          ? t("resend.savedSetup")
+          : connected
+            ? t("toast.updatedVerify")
+            : t("toast.savedNeedTest"),
       );
       onChannelsListChange?.();
       router.refresh();
@@ -349,6 +378,29 @@ export function ChannelDetail({
       toast.success(
         attempt ? t("toast.testRefreshed") : t("toast.testNoRecord"),
       );
+      router.refresh();
+    });
+  }
+
+  function saveSigningSecret() {
+    if (!channel || mutationBlocked || !signingInput.current) return;
+    const secret = signingInput.current.value;
+    perform(startWebhookUpdate, async (request) => {
+      const result = await saveResendSigningSecret({
+        workspace_id: workspaceId,
+        channel_id: channel.id,
+        expected_version: channel.version,
+        secret,
+      });
+      if (!request.isCurrent()) return;
+      if ("error" in result) {
+        setActionError(resolveError(result));
+        return;
+      }
+      if (signingInput.current) signingInput.current.value = "";
+      onChannelChange(result.data);
+      setWebhookToken(null);
+      toast.success(t("resend.saved"));
       router.refresh();
     });
   }
@@ -545,8 +597,12 @@ export function ChannelDetail({
     },
   ];
 
-  const quotaHintText =
-    provider.quota_timezone === "Asia/Shanghai"
+  const quotaHintText = resend
+    ? t("resend.quota", {
+        rate: channel?.rate_per_second ?? provider.default_rate_per_second,
+        daily: channel?.daily_quota ?? provider.default_daily_quota,
+      })
+    : provider.quota_timezone === "Asia/Shanghai"
       ? t("capabilities.quotaHintBeijing", {
           rate: provider.default_rate_per_second,
           daily: provider.default_daily_quota,
@@ -600,9 +656,18 @@ export function ChannelDetail({
         )}
 
         <div className={styles.status}>
-          <h3>{t(`setupState.${setupState}.title`)}</h3>
+          <h3>
+            {resendState
+              ? t(`resend.${resendState}`)
+              : t(`setupState.${setupState}.title`)}
+          </h3>
           <p className={styles.supporting}>
-            {t(`setupState.${setupState}.detail`)}
+            {resendState
+              ? t(`resend.${resendState}Help`)
+              : resend &&
+                  channel?.last_error_code === "RESEND_TEST_DELIVERY_FAILED"
+                ? t("resend.failed")
+                : t(`setupState.${setupState}.detail`)}
           </p>
           {connected && (
             <p className={styles.supporting}>
@@ -611,7 +676,7 @@ export function ChannelDetail({
               })}
             </p>
           )}
-          {testPending && (
+          {attemptPending && (
             <p className={styles.supporting} role="status">
               {t("detail.testPendingNotice")}
             </p>
@@ -626,7 +691,11 @@ export function ChannelDetail({
                     variant={
                       channel.status === "verified" ? "outline" : "default"
                     }
-                    disabled={operation.busy}
+                    disabled={
+                      operation.busy ||
+                      needsSecret ||
+                      (resend && !provider.enabled)
+                    }
                     onClick={() => {
                       if (testPending) refreshTest();
                       else if (lastTest?.status === "unknown")
@@ -672,7 +741,9 @@ export function ChannelDetail({
               {connected && !channel.is_primary && (
                 <Button
                   variant="outline"
-                  disabled={mutationBlocked}
+                  disabled={
+                    mutationBlocked || (resend && channel.status !== "verified")
+                  }
                   onClick={makePrimary}
                 >
                   <Star aria-hidden="true" />
@@ -736,6 +807,7 @@ export function ChannelDetail({
             acceptedLabel={acceptedLabel}
             historical={
               lastTest.status === "accepted" &&
+              !resendWaiting &&
               (channel?.status !== "verified" || !channel.credential_configured)
             }
           />
@@ -764,7 +836,9 @@ export function ChannelDetail({
 
         {channel ? (
           <dl className={styles.identity}>
-            <Detail label={t("detail.fieldRegion")} value={regionLabel} />
+            {!resend && (
+              <Detail label={t("detail.fieldRegion")} value={regionLabel} />
+            )}
             {channel.sender_domain && (
               <Detail
                 label={t("detail.fieldSenderDomain")}
@@ -799,7 +873,7 @@ export function ChannelDetail({
               label={t(`providers.${provider.provider}.credentialShortLabel`)}
               value={
                 channel.credential_configured
-                  ? channel.access_key_hint
+                  ? !resend && channel.access_key_hint
                     ? `••••${channel.access_key_hint}`
                     : t("detail.savedSecurely")
                   : t("detail.notSaved")
@@ -815,7 +889,12 @@ export function ChannelDetail({
                 )
               }
             />
-            <Detail label={t("detail.fieldTracking")} value={trackingDetail} />
+            {!resend && (
+              <Detail
+                label={t("detail.fieldTracking")}
+                value={trackingDetail}
+              />
+            )}
           </dl>
         ) : (
           <div className="rounded-xl border border-dashed p-4">
@@ -825,11 +904,15 @@ export function ChannelDetail({
         )}
 
         {channel && canEdit && channel.webhook && (
-          <details className={styles.disclosure} data-channel-webhook>
+          <details
+            className={styles.disclosure}
+            data-channel-webhook
+            open={resend && needsSecret ? true : undefined}
+          >
             <summary>
               {t("webhook.summaryTitle")}{" "}
               <span>
-                {t("webhook.summaryMeta", {
+                {t(resend ? "resend.summaryMeta" : "webhook.summaryMeta", {
                   state: channel.webhook.configured
                     ? t("webhook.stateTokenGenerated")
                     : t("webhook.stateNotConfigured"),
@@ -860,35 +943,83 @@ export function ChannelDetail({
                 </Badge>
               </div>
 
-              <div className="space-y-2">
-                <Label htmlFor={`webhook-endpoint-${channel.id}`}>
-                  {t("webhook.endpointLabel")}
-                </Label>
-                <div className="flex gap-2">
-                  <Input
-                    id={`webhook-endpoint-${channel.id}`}
-                    readOnly
-                    value={channel.webhook.endpoint}
-                    className="font-mono text-xs"
-                  />
-                  <Button
-                    type="button"
-                    variant="outline"
-                    size="icon"
-                    aria-label={t("webhook.copyEndpointAria")}
-                    onClick={() =>
-                      copy(
-                        channel.webhook!.endpoint,
-                        t("webhook.copyEndpointName"),
-                      )
-                    }
-                  >
-                    <Copy aria-hidden="true" />
-                  </Button>
+              {(!resend || webhookToken) && (
+                <div className="space-y-2">
+                  <Label htmlFor={`webhook-endpoint-${channel.id}`}>
+                    {t("webhook.endpointLabel")}
+                  </Label>
+                  <div className="flex gap-2">
+                    <Input
+                      id={`webhook-endpoint-${channel.id}`}
+                      readOnly
+                      value={
+                        resend
+                          ? channel.webhook.endpoint + "&token=" + webhookToken
+                          : channel.webhook.endpoint
+                      }
+                      className="font-mono text-xs"
+                    />
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="icon"
+                      aria-label={t("webhook.copyEndpointAria")}
+                      onClick={() =>
+                        copy(
+                          resend
+                            ? channel.webhook!.endpoint +
+                                "&token=" +
+                                webhookToken
+                            : channel.webhook!.endpoint,
+                          t("webhook.copyEndpointName"),
+                        )
+                      }
+                    >
+                      <Copy aria-hidden="true" />
+                    </Button>
+                  </div>
                 </div>
-              </div>
+              )}
 
-              {webhookToken && (
+              {resend && (
+                <>
+                  <p className="text-sm break-words" lang="en">
+                    email.delivered · email.bounced · email.complained ·
+                    email.failed · email.suppressed
+                  </p>
+                  {webhookToken && (
+                    <p className="hint">
+                      {t("providers.resend.webhookTokenGuide")}
+                    </p>
+                  )}
+                  {channel.webhook.configured && connected && (
+                    <div className="space-y-2">
+                      <Label htmlFor={`resend-secret-${channel.id}`}>
+                        {t("resend.secret")}
+                      </Label>
+                      <Input
+                        ref={signingInput}
+                        id={`resend-secret-${channel.id}`}
+                        type="password"
+                        autoComplete="new-password"
+                        placeholder="whsec_…"
+                        disabled={mutationBlocked}
+                      />
+                      {!needsSecret && (
+                        <p className="hint">{t("resend.saved")}</p>
+                      )}
+                      <Button
+                        type="button"
+                        onClick={saveSigningSecret}
+                        disabled={mutationBlocked || !canStoreCredentials}
+                      >
+                        {t("resend.save")}
+                      </Button>
+                    </div>
+                  )}
+                </>
+              )}
+              {!resend && webhookToken && (
                 <div className="space-y-2 rounded-lg border border-amber-300 bg-amber-50 p-3 text-amber-950 dark:border-amber-900 dark:bg-amber-950/30 dark:text-amber-100">
                   <p className="text-sm font-medium">
                     {t("webhook.tokenOnceNotice")}
@@ -981,7 +1112,7 @@ export function ChannelDetail({
           </details>
         )}
 
-        {connected && canEdit && (
+        {!resend && connected && canEdit && (
           <details className={styles.disclosure} data-channel-tracking>
             <summary>
               {t("tracking.summaryTitle")}{" "}

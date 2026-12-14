@@ -1,8 +1,9 @@
 import { z } from "zod";
+import { channelApiKeyIssueCode } from "./api-key";
 import { directMailRegions, type DirectMailRegion } from "./provider";
 
 export type DeliveryProviderName =
-  "aliyun_directmail" | "amazon_ses" | "sendgrid";
+  "aliyun_directmail" | "amazon_ses" | "sendgrid" | "resend";
 
 const sendGridDataCenters = ["global", "eu"] as const;
 
@@ -67,10 +68,18 @@ export function createDeliveryChannelInput(options: {
   return z
     .object({
       workspace_id: z.uuid(),
-      provider: z.enum(["aliyun_directmail", "amazon_ses", "sendgrid"]),
+      provider: z.enum([
+        "aliyun_directmail",
+        "amazon_ses",
+        "sendgrid",
+        "resend",
+      ]),
       id: z.uuid().optional(),
       expected_version: z.number().int().positive().optional(),
-      region: z.string().trim().min(1, "validation.channelRegionRequired"),
+      region:
+        options.provider === "resend"
+          ? z.literal("")
+          : z.string().trim().min(1, "validation.channelRegionRequired"),
       sender_domain: z.string().trim().toLowerCase().max(253),
       sender_address: z
         .string()
@@ -128,7 +137,10 @@ export function createDeliveryChannelInput(options: {
             message: "validation.channelSendgridRegionInvalid",
           });
         }
-      } else if (!awsRegionPattern.test(value.region)) {
+      } else if (
+        options.provider !== "resend" &&
+        !awsRegionPattern.test(value.region)
+      ) {
         context.addIssue({
           code: "custom",
           path: ["region"],
@@ -179,19 +191,28 @@ export function createDeliveryChannelInput(options: {
           : options.provider === "sendgrid"
             ? "API Key"
             : "AccessKey";
-      if (options.provider === "sendgrid") {
+      if (options.provider === "sendgrid" || options.provider === "resend") {
         if (!value.id && !hasSecret) {
           context.addIssue({
             code: "custom",
             path: ["access_key_secret"],
-            message: "validation.channelSendgridKeyRequired",
+            message:
+              options.provider === "resend"
+                ? "validation.channelResendKeyRequired"
+                : "validation.channelSendgridKeyRequired",
           });
         }
-        if (hasSecret && (value.access_key_secret?.length ?? 0) < 20) {
+        const apiKeyIssue = hasSecret
+          ? channelApiKeyIssueCode(
+              value.access_key_secret ?? "",
+              options.provider === "resend",
+            )
+          : null;
+        if (apiKeyIssue) {
           context.addIssue({
             code: "custom",
             path: ["access_key_secret"],
-            message: "validation.channelApiKeyTooShort",
+            message: apiKeyIssue,
           });
         }
       } else {
@@ -325,7 +346,12 @@ export type DeliveryChannel = {
   updated_at: string;
   version: number;
   capabilities?: DeliveryProviderCapabilities;
+  rate_per_second?: number;
+  daily_quota?: number;
   webhook?: {
+    signing_secret_configured?: boolean;
+    receipt_verified_at?: string;
+    receipt_pending?: boolean;
     configured: boolean;
     endpoint: string;
     token_hint?: string;

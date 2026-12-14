@@ -26,7 +26,7 @@ type Claim = {
   recipient_email?: string;
   channel?: {
     id: string;
-    provider: "aliyun_directmail" | "amazon_ses";
+    provider: import("../_shared/providers/types.ts").DeliveryProviderName;
     provider_config: Record<string, unknown>;
     sender_address: string;
     sender_alias: string;
@@ -124,9 +124,14 @@ const handler = {
           },
           envelope: claim.credential,
         });
-        const providerName =
-          provider === "amazon_ses" ? "Amazon SES" : "DirectMail";
+        const providerName = {
+          amazon_ses: "Amazon SES",
+          sendgrid: "SendGrid",
+          resend: "Resend",
+          aliyun_directmail: "DirectMail",
+        }[provider];
         const receipt = await adapter.send({
+          requestContext: { kind: "test", id: claim.attempt.id },
           credentials,
           providerConfig: claim.channel.provider_config,
           senderAddress: claim.channel.sender_address,
@@ -134,7 +139,7 @@ const handler = {
           replyToAddress: claim.channel.reply_to_address,
           recipientEmail: claim.recipient_email,
           subject: `[卖家邮局] ${providerName} 发信通道测试`,
-          textBody: `这是一封由卖家邮局发送的 ${providerName} 通道测试邮件。收到此邮件表示凭据、区域与发件身份已通过实际发送验证。`,
+          textBody: `这是一封由卖家邮局发送的 ${providerName} 通道测试邮件。收到此邮件表示凭据与发件身份已通过实际发送测试。`,
           trackingEnabled: false,
         });
         completion = {

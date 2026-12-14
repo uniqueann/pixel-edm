@@ -45,7 +45,7 @@
   "channels": {
     "title": "发信通道",
     "descriptionPrefix": "为工作区配置发信服务商与主通道，保存后可发送测试邮件验证连通性。首次开通请参考",
-    "directmailGuide": "DirectMail 图文教程",
+    "channelGuide": "发信通道开通教程",
     "descriptionSuffix": "。"
   },
   "appearance": {

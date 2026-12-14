@@ -65,8 +65,8 @@ test("登录、初始化、主导航、设置保存、工作区切换和退出",
     page.getByRole("heading", { name: "邮局设置", exact: true }),
   ).toBeVisible();
   await expect(
-    page.getByRole("link", { name: "DirectMail 图文教程" }),
-  ).toHaveAttribute("href", "/help#help-directmail-setup");
+    page.getByRole("link", { name: "发信通道开通教程" }),
+  ).toHaveAttribute("href", "/help");
   await page.getByLabel("店铺 / 工作区名称").fill("测试店铺");
   const address = page.getByLabel("邮件页脚实体地址");
   const footerPreview = page.getByTestId("footer-preview");

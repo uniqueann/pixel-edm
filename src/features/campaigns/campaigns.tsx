@@ -131,6 +131,7 @@ const KNOWN_CHANNEL_PROVIDERS = new Set([
   "aliyun_directmail",
   "amazon_ses",
   "sendgrid",
+  "resend",
 ]);
 
 function exportFilenameFromDisposition(

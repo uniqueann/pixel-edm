@@ -1313,6 +1313,8 @@ export type Database = {
       get_delivery_channel: { Args: { payload: Json }; Returns: Json };
       save_delivery_channel: { Args: { payload: Json }; Returns: Json };
       disconnect_delivery_channel: { Args: { payload: Json }; Returns: Json };
+      save_resend_signing_secret: { Args: { payload: Json }; Returns: Json };
+      resend_webhook_secret: { Args: { payload: Json }; Returns: Json };
       configure_delivery_webhook: { Args: { payload: Json }; Returns: Json };
       configure_delivery_tracking: { Args: { payload: Json }; Returns: Json };
       revoke_delivery_webhook: { Args: { payload: Json }; Returns: Json };

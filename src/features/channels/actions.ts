@@ -26,6 +26,7 @@ import {
 } from "./registry";
 
 function deliveryWebhookFunction(provider: string) {
+  if (provider === "resend") return "edm-resend-events";
   if (provider === "amazon_ses") return "edm-ses-events";
   if (provider === "sendgrid") return "edm-sendgrid-events";
   return "edm-directmail-events";
@@ -62,8 +63,12 @@ function normalizeChannel(
   return {
     ...channel,
     region:
-      channel.region ||
-      (channel.provider === "sendgrid" && apiHost ? apiHost : channel.region),
+      channel.provider === "resend"
+        ? ""
+        : channel.region ||
+          (channel.provider === "sendgrid" && apiHost
+            ? apiHost
+            : channel.region),
     configuration_set_name:
       typeof providerConfig.configuration_set_name === "string"
         ? providerConfig.configuration_set_name
@@ -180,9 +185,9 @@ export async function saveDeliveryChannel(input: unknown) {
     const channelId = current?.id ?? randomUUID();
     const accessKeySecret = parsed.access_key_secret?.trim();
     const accessKeyId =
-      parsed.provider === "sendgrid"
+      parsed.provider === "sendgrid" || parsed.provider === "resend"
         ? accessKeySecret
-          ? "sendgrid"
+          ? parsed.provider
           : undefined
         : parsed.access_key_id?.trim();
     const credential =
@@ -199,30 +204,32 @@ export async function saveDeliveryChannel(input: unknown) {
 
     const currentConfig = current?.provider_config ?? {};
     const providerConfig =
-      parsed.provider === "sendgrid"
-        ? {
-            api_host: parsed.region,
-            region: parsed.region,
-            ...(parsed.event_webhook_public_key
-              ? {
-                  event_webhook_public_key: parsed.event_webhook_public_key,
-                }
-              : typeof currentConfig.event_webhook_public_key === "string"
+      parsed.provider === "resend"
+        ? {}
+        : parsed.provider === "sendgrid"
+          ? {
+              api_host: parsed.region,
+              region: parsed.region,
+              ...(parsed.event_webhook_public_key
                 ? {
-                    event_webhook_public_key: String(
-                      currentConfig.event_webhook_public_key,
-                    ),
+                    event_webhook_public_key: parsed.event_webhook_public_key,
                   }
-                : {}),
-          }
-        : {
-            region: parsed.region,
-            ...(parsed.sns_topic_arn
-              ? { sns_topic_arn: parsed.sns_topic_arn }
-              : typeof currentConfig.sns_topic_arn === "string"
-                ? { sns_topic_arn: String(currentConfig.sns_topic_arn) }
-                : {}),
-          };
+                : typeof currentConfig.event_webhook_public_key === "string"
+                  ? {
+                      event_webhook_public_key: String(
+                        currentConfig.event_webhook_public_key,
+                      ),
+                    }
+                  : {}),
+            }
+          : {
+              region: parsed.region,
+              ...(parsed.sns_topic_arn
+                ? { sns_topic_arn: parsed.sns_topic_arn }
+                : typeof currentConfig.sns_topic_arn === "string"
+                  ? { sns_topic_arn: String(currentConfig.sns_topic_arn) }
+                  : {}),
+            };
 
     const { data, error } = await db.rpc("save_delivery_channel", {
       payload: {
@@ -341,6 +348,51 @@ export async function configureDeliveryWebhook(input: unknown) {
     revalidatePath("/settings");
     revalidatePath("/logs");
     return { data: channel, token };
+  } catch (error) {
+    return actionError(error);
+  }
+}
+
+export async function saveResendSigningSecret(input: unknown) {
+  try {
+    const parsed = deliveryWebhookInput
+      .extend({
+        expected_version: z.number().int().positive(),
+        secret: z
+          .string()
+          .trim()
+          .max(512)
+          .regex(
+            /^whsec_[A-Za-z0-9+/]{20,}={0,2}$/,
+            "validation.channelResendSecretInvalid",
+          ),
+      })
+      .parse(input);
+    const db = await adminWorkspace(parsed.workspace_id);
+    const credential = sealProviderCredentials({
+      provider: "resend-webhook",
+      workspaceId: parsed.workspace_id,
+      channelId: parsed.channel_id,
+      credentialVersion: parsed.expected_version + 1,
+      accessKeyId: "resend-webhook",
+      accessKeySecret: parsed.secret,
+    });
+    const { data, error } = await db.rpc("save_resend_signing_secret", {
+      payload: {
+        workspace_id: parsed.workspace_id,
+        channel_id: parsed.channel_id,
+        expected_version: parsed.expected_version,
+        credential,
+      },
+    });
+    if (error) throw new Error(error.message);
+    revalidatePath("/settings");
+    return {
+      data: normalizeChannel(
+        data as unknown as DeliveryChannel,
+        supabaseConfig().url,
+      ),
+    };
   } catch (error) {
     return actionError(error);
   }

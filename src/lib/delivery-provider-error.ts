@@ -36,7 +36,7 @@ const DEFAULT_ZH_COPY: Record<
 > = {
   authentication: {
     message: "访问密钥或 API 鉴权失败",
-    hint: "请核对 AccessKey / Secret、SendGrid API Key 等凭据是否准确且未过期。",
+    hint: "请核对 AccessKey / Secret、SendGrid 或 Resend API Key 等凭据是否准确且未过期。",
   },
   configuration: {
     message: "发信通道配置有误",
@@ -121,7 +121,7 @@ const CODE_RULES: {
   },
   {
     test: (code) =>
-      /mailfromdomainnotverified|sender|mailfrom|domain.*verif|accountsuspended|sendingpaused/.test(
+      /resend_domain_invalid|mailfromdomainnotverified|sender|mailfrom|domain.*verif|accountsuspended|sendingpaused/.test(
         code,
       ),
     key: "senderNotVerified",
@@ -135,7 +135,7 @@ const CODE_RULES: {
   },
   {
     test: (code) =>
-      /quota|limitexceeded|throttl|ratelimit|http_429|toomanyrequests|frequency/.test(
+      /quota|rate_limit|limitexceeded|throttl|ratelimit|http_429|toomanyrequests|frequency/.test(
         code,
       ),
     key: "rate_limit",

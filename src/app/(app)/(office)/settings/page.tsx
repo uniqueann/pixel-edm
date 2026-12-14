@@ -117,10 +117,10 @@ export default async function SettingsPage() {
           <p className="hint mt-2 mb-0">
             {tSettings("channels.descriptionPrefix")}{" "}
             <Link
-              href="/help#help-directmail-setup"
+              href="/help"
               className="inline-flex min-h-11 items-center underline underline-offset-2"
             >
-              {tSettings("channels.directmailGuide")}
+              {tSettings("channels.channelGuide")}
             </Link>
             {tSettings("channels.descriptionSuffix")}
           </p>

@@ -109,7 +109,8 @@ function parseSendGridEventItem(raw: unknown): NormalizedDeliveryEvent | null {
     string(event.sg_event_id) ?? `${messageId}:${eventName}`;
   const email = recipient(event.email);
 
-  let failureClass = projection.failureClass;
+  let failureClass: NormalizedDeliveryEvent["failure_class"] =
+    projection.failureClass;
   let failureType = string(event.type);
   if (projection.event_type === "delivery_failed") {
     if (eventName === "dropped") {

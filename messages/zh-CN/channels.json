@@ -55,6 +55,20 @@
       "webhookDesc": "在 SendGrid Event Webhook 中启用 Signed Event，将 HTTPS 目标指向上方地址并填入验签公钥。",
       "webhookTokenGuide": "Webhook URL 须包含 token= 查询参数，或使用请求头 x-edm-webhook-token。",
       "secretHelp": "API Key 需具备 Mail Send 权限。"
+    },
+    "resend": {
+      "name": "Resend",
+      "shortName": "Resend",
+      "addLabel": "Resend",
+      "dialogName": "Resend 发信通道",
+      "tagline": "使用自己的 Resend 账号和已验证域名。",
+      "credentialSecretLabel": "API Key",
+      "credentialShortLabel": "API Key",
+      "acceptedTestLabel": "Resend 已接收",
+      "sandboxNotice": "请使用已验证的发件子域名，并在 Resend 关闭该域名的打开与点击追踪。",
+      "secretHelp": "创建仅有发送权限、限定到此域名的 API Key。保存后不再显示。",
+      "webhookDesc": "生成令牌后，复制完整地址到 Resend 的 Webhooks，订阅下列事件并保存签名密钥。",
+      "webhookTokenGuide": "上方完整地址已包含令牌，仅本次显示。轮换后请立即更新 Resend 地址并重新测试。"
     }
   },
   "regions": {
@@ -334,5 +348,25 @@
     "trackingEnabled": "行为追踪已开启",
     "trackingDisabled": "行为追踪已关闭",
     "primaryUpdated": "已将 {provider} 设为主发信通道"
+  },
+  "resend": {
+    "savedSetup": "配置已保存，下一步配置回执 Webhook",
+    "setup": "先配置回执 Webhook",
+    "setupHelp": "下方生成带令牌的地址并保存签名密钥后，即可发送测试邮件。",
+    "waiting": "已受理，等待投递回执",
+    "waitingHelp": "收到本次测试的有效签名投递回执后才能群发。可刷新结果或检查 Resend 的 Webhook 记录。",
+    "verified": "测试邮件已投递，回执验证通过",
+    "verifiedHelp": "已确认管理员邮箱服务器接收邮件，可以正式发送。",
+    "failed": "测试未投递，请检查 Resend 中的退信或抑制记录后重新测试。",
+    "secret": "签名密钥（Signing Secret）",
+    "save": "保存签名密钥",
+    "saved": "签名密钥已保存，更换后需重新测试。",
+    "quota": "本地上限为每秒 {rate} 封、每天 {daily} 封（北京时间零点重置）。实际发送还受工作区套餐和 Resend 团队共享额度限制。",
+    "intro": "准备好发件身份与专用凭据。Resend 还需配置投递回执。",
+    "regionNote": "按服务商要求选择发件区域。Resend 无需选择区域。",
+    "summaryMeta": "{state} · 测试前必填",
+    "description": "先保存发件身份与 API Key，再配置 Webhook 并向管理员邮箱发送测试邮件。",
+    "ready": "下一步，发送测试邮件",
+    "readyHelp": "系统将在收到本次测试的有效签名投递回执后开放正式发送。"
   }
 }

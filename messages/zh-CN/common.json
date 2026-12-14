@@ -49,7 +49,7 @@
     "technicalInfoPrefix": "技术信息：{detail}",
     "authentication": {
       "message": "访问密钥或 API 鉴权失败",
-      "hint": "请核对 AccessKey / Secret、SendGrid API Key 等凭据是否准确且未过期。"
+      "hint": "请核对 AccessKey / Secret、SendGrid 或 Resend API Key 等凭据是否准确且未过期。"
     },
     "configuration": {
       "message": "发信通道配置有误",

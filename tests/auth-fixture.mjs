@@ -525,6 +525,18 @@ const server = createServer(async (req, res) => {
     }
     // 仅此 127.0.0.1 测试进程提供场景控制，数据局限于独立通道测试工作区。
     if (url.pathname === "/__fixtures/channels") {
+      if (input.operation === "resendDelivered") {
+        const result = await db.query(
+          `select edm.webhook_ingest_delivery_event(jsonb_build_object(
+          'channel_id',channel_id,'token_digest',token_digest,'signing_version',resend_secret->'credential_version',
+          'test_attempt_id',resend_test_id,'recipient_email','channels@example.test',
+          'provider_message_id','fixture-env-654321','provider_event_type','email.delivered',
+          'event_type','delivery_succeeded','provider_event_id','fixture-resend-event'
+        )) as result from edm_private.delivery_webhook_tokens where workspace_id=$1 and resend_test_id is not null`,
+          [channelWorkspace],
+        );
+        return send(result.rows[0]?.result ?? { status: "missing" });
+      }
       if (req.method === "GET")
         return send({
           requests: channelRequests,
@@ -621,6 +633,10 @@ const server = createServer(async (req, res) => {
             ],
           );
       }
+      if (input.resend)
+        await db.query(
+          "update edm.delivery_providers set enabled=true where provider='resend'",
+        );
       if (input.multiple) {
         await db.query(
           "update edm.delivery_providers set enabled=true where provider='amazon_ses'",
@@ -863,6 +879,7 @@ const server = createServer(async (req, res) => {
         "save_delivery_channel",
         "disconnect_delivery_channel",
         "configure_delivery_webhook",
+        "save_resend_signing_secret",
         "configure_delivery_tracking",
         "revoke_delivery_webhook",
         "prepare_delivery_test",

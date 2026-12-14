@@ -13,7 +13,7 @@ type StarkbankEcdsa = {
     ) => boolean;
   };
   PublicKey: { fromPem: (pem: string) => unknown };
-  Signature: { fromBase64: (value: string) => unknown };
+  Signature: { fromBase64: (value: string) => { toBase64?: () => string } };
 };
 
 async function loadStarkbankEcdsa(): Promise<StarkbankEcdsa> {
@@ -53,7 +53,7 @@ export async function verifySendGridWebhookSignature(input: {
     normalizePublicKeyPem(input.publicKeyPem),
   );
   const signedPayload = `${input.timestamp}${input.rawBody}`;
-  let decodedSignature: unknown;
+  let decodedSignature: ReturnType<typeof Signature.fromBase64>;
   try {
     decodedSignature = Signature.fromBase64(input.signature);
   } catch {
