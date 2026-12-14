@@ -84,6 +84,7 @@ export const DEFAULT_ZH_VALIDATION_MESSAGES: Record<string, string> = {
   "validation.channelSenderDomainMismatch": "发件地址必须属于所填发件域名",
   "validation.channelSnsTopicInvalid": "SNS Topic ARN 格式无效",
   "validation.channelResendKeyRequired": "首次连接必须填写 Resend API Key",
+  "validation.channelResendKeyFormat": "Resend API Key 必须以 re_ 开头",
   "validation.channelResendSecretInvalid": "请填写有效的 Resend 签名密钥",
   "validation.channelSendgridKeyRequired": "首次连接必须填写 SendGrid API Key",
   "validation.channelApiKeyTooShort": "API Key 长度无效",

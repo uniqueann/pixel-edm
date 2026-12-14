@@ -45,7 +45,7 @@
   "channels": {
     "title": "Sending channels",
     "descriptionPrefix": "Configure your email providers and primary channel, then send a test email to verify delivery. For first-time setup, see the",
-    "directmailGuide": "DirectMail setup guide",
+    "channelGuide": "channel setup guide",
     "descriptionSuffix": "."
   },
   "appearance": {

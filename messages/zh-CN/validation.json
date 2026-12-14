@@ -72,5 +72,6 @@
   "trackingSesConfigSetRequired": "开启追踪前请填写 SES 配置集名称",
   "trackingSesConfigSetInvalid": "SES 配置集名称仅支持 1 至 64 位字母、数字、下划线和连字符",
   "channelResendKeyRequired": "首次连接必须填写 Resend API Key",
+  "channelResendKeyFormat": "Resend API Key 必须以 re_ 开头",
   "channelResendSecretInvalid": "请填写有效的 Resend 签名密钥"
 }

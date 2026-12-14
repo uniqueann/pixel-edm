@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { channelApiKeyIssueCode } from "./api-key";
 import { directMailRegions, type DirectMailRegion } from "./provider";
 
 export type DeliveryProviderName =
@@ -201,16 +202,17 @@ export function createDeliveryChannelInput(options: {
                 : "validation.channelSendgridKeyRequired",
           });
         }
-        if (
-          hasSecret &&
-          ((value.access_key_secret?.length ?? 0) < 20 ||
-            (options.provider === "resend" &&
-              !/^re_[A-Za-z0-9_-]+$/.test(value.access_key_secret ?? "")))
-        ) {
+        const apiKeyIssue = hasSecret
+          ? channelApiKeyIssueCode(
+              value.access_key_secret ?? "",
+              options.provider === "resend",
+            )
+          : null;
+        if (apiKeyIssue) {
           context.addIssue({
             code: "custom",
             path: ["access_key_secret"],
-            message: "validation.channelApiKeyTooShort",
+            message: apiKeyIssue,
           });
         }
       } else {

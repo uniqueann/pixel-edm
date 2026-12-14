@@ -483,9 +483,15 @@ test("Resend 仅在管理员投递回执通过后验证，撤销令牌后失效"
   await dialog
     .getByLabel("发件地址", { exact: true })
     .fill("hello@send.example.com");
-  await dialog
-    .getByLabel("API Key", { exact: true })
-    .fill("re_local_fixture_only_123456");
+  const resendKey = dialog.getByLabel("API Key", { exact: true });
+  // 长度足够但缺少 re_ 前缀：应提示格式错误，而不是"长度无效"。
+  await resendKey.fill("local_fixture_only_123456");
+  await dialog.getByRole("button", { name: "保存配置", exact: true }).click();
+  await expect(resendKey).toHaveAttribute("aria-invalid", "true");
+  await expect(resendKey).toHaveAccessibleDescription(
+    /Resend API Key 必须以 re_ 开头/,
+  );
+  await resendKey.fill("re_local_fixture_only_123456");
   await dialog.getByRole("button", { name: "保存配置", exact: true }).click();
   const card = page.locator('[data-channel-provider="resend"]');
   const testButton = card.getByRole("button", { name: "发送测试邮件" });
@@ -510,13 +516,25 @@ test("Resend 仅在管理员投递回执通过后验证，撤销令牌后失效"
     card.getByText("已受理，等待投递回执", { exact: true }),
   ).toBeVisible();
   await expect(card.getByText("已验证", { exact: true })).toHaveCount(0);
+  // 等待回执期间主按钮收敛为刷新：点击不会创建第二次测试，attempts 保持不变。
+  const refreshButton = card.getByRole("button", { name: "刷新本次测试结果" });
+  await expect(refreshButton).toBeEnabled();
+  const beforeRefresh = await (await request.get(fixtureUrl)).json();
+  expect(beforeRefresh.attempts).toHaveLength(1);
+  await refreshButton.click();
+  await expect(page.getByText("已刷新测试结果")).toBeVisible();
+  const afterRefresh = await (await request.get(fixtureUrl)).json();
+  expect(afterRefresh.attempts).toHaveLength(1);
+  expect(afterRefresh.providerAcceptances).toBe(
+    beforeRefresh.providerAcceptances,
+  );
   // 先确认等待状态可以跨刷新恢复，避免提交后的自动刷新与模拟回执竞争。
   await page.reload();
   await expect(
-    card.getByRole("button", { name: "只刷新测试结果" }),
+    card.getByRole("button", { name: "刷新本次测试结果" }),
   ).toBeVisible();
   await scenario(request, { operation: "resendDelivered" });
-  await card.getByRole("button", { name: "只刷新测试结果" }).click();
+  await card.getByRole("button", { name: "刷新本次测试结果" }).click();
   await expect(card.getByText("测试邮件已投递，回执验证通过")).toBeVisible();
   await page.setViewportSize({ width: 390, height: 844 });
   await expect

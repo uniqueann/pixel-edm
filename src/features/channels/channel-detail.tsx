@@ -156,8 +156,13 @@ export function ChannelDetail({
     setTestSource(initialTest);
     setLastTest((current) => latestTestSnapshot(current, initialTest));
   }
-  const testPending = isTestPending(lastTest?.status);
-  const mutationBlocked = operation.busy || testPending;
+  const resend = provider.provider === "resend";
+  const attemptPending = isTestPending(lastTest?.status);
+  const resendWaiting = Boolean(resend && channel?.webhook?.receipt_pending);
+  // 等待投递回执与测试进行中都属于“本次测试尚未完成”：主按钮统一收敛为刷新，避免再次发起测试。
+  const testPending = attemptPending || resendWaiting;
+  // 仅进行中的测试会因通道配置变更而失效；等待回执时保留更新/轮换入口，便于修复 Webhook。
+  const mutationBlocked = operation.busy || attemptPending;
   const setupState = channelSetupStateKey(channel, lastTest?.status);
 
   const connected = channel && channel.status !== "disconnected";
@@ -175,15 +180,13 @@ export function ChannelDetail({
   const providerDisplayName = t(`providers.${provider.provider}.name`);
   const providerShortName = t(`providers.${provider.provider}.shortName`);
   const acceptedLabel = t(`providers.${provider.provider}.acceptedTestLabel`);
-  const resend = provider.provider === "resend";
   const needsSecret =
     resend && canEdit && !channel?.webhook?.signing_secret_configured;
-  const waiting = resend && channel?.webhook?.receipt_pending;
   const resendState =
     resend && connected
       ? needsSecret
         ? "setup"
-        : waiting
+        : resendWaiting
           ? "waiting"
           : channel.status === "verified"
             ? "verified"
@@ -673,7 +676,7 @@ export function ChannelDetail({
               })}
             </p>
           )}
-          {testPending && (
+          {attemptPending && (
             <p className={styles.supporting} role="status">
               {t("detail.testPendingNotice")}
             </p>
@@ -804,12 +807,12 @@ export function ChannelDetail({
             acceptedLabel={acceptedLabel}
             historical={
               lastTest.status === "accepted" &&
-              !waiting &&
+              !resendWaiting &&
               (channel?.status !== "verified" || !channel.credential_configured)
             }
           />
         )}
-        {(waiting || lastTest?.status === "unknown") && canEdit && (
+        {lastTest?.status === "unknown" && canEdit && (
           <Button
             variant="outline"
             disabled={operation.busy}
