@@ -55,6 +55,20 @@
       "webhookDesc": "Enable Signed Event Webhook in SendGrid, point the HTTPS URL above, and save the verification public key.",
       "webhookTokenGuide": "Include token= in the webhook URL or pass it in the x-edm-webhook-token header.",
       "secretHelp": "API Key must have Mail Send permission."
+    },
+    "resend": {
+      "name": "Resend",
+      "shortName": "Resend",
+      "addLabel": "Resend",
+      "dialogName": "Resend sending channel",
+      "tagline": "Use your own Resend account and verified domain.",
+      "credentialSecretLabel": "API Key",
+      "credentialShortLabel": "API Key",
+      "acceptedTestLabel": "Accepted by Resend",
+      "sandboxNotice": "Use a verified sending subdomain with open and click tracking disabled in Resend.",
+      "secretHelp": "Create a sending-only key restricted to this domain. It will not be shown again.",
+      "webhookDesc": "Generate a token, copy the full URL into Resend Webhooks, subscribe to these events and save the signing secret.",
+      "webhookTokenGuide": "The full URL above includes the token and is shown once. After rotation, update it in Resend and retest."
     }
   },
   "regions": {
@@ -334,5 +348,25 @@
     "trackingEnabled": "Tracking enabled",
     "trackingDisabled": "Tracking disabled",
     "primaryUpdated": "{provider} set as primary delivery channel"
+  },
+  "resend": {
+    "savedSetup": "Configuration saved. Set up your webhook next.",
+    "setup": "Configure the webhook first",
+    "setupHelp": "Generate the URL and save your signing secret below to send a test.",
+    "waiting": "Accepted, awaiting delivery confirmation",
+    "waitingHelp": "Campaigns require a signed delivery event for this test. Refresh the result or check Webhook logs in Resend.",
+    "verified": "Test delivered and webhook verified",
+    "verifiedHelp": "The admin’s mail server accepted the message. Campaign sending is available.",
+    "failed": "Delivery failed. Check bounces and suppressions in Resend and retest.",
+    "secret": "Signing Secret",
+    "save": "Save signing secret",
+    "saved": "Signing secret saved. Retest after replacing it.",
+    "quota": "Local limit of {rate}/second and {daily}/day, resetting at midnight Beijing time. Workspace plan and shared Resend team limits also apply.",
+    "intro": "Prepare a sender identity and dedicated credentials. Resend also requires a webhook.",
+    "regionNote": "Choose a region if required by your provider. Resend has no region selector.",
+    "summaryMeta": "{state} · Required before testing",
+    "description": "Save the sender and API key, configure the webhook, then send a test to the admin email.",
+    "ready": "Send a test email",
+    "readyHelp": "Campaign sending requires a signed delivery event for this test."
   }
 }

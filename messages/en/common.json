@@ -49,7 +49,7 @@
     "technicalInfoPrefix": "Technical info: {detail}",
     "authentication": {
       "message": "Access key or API authentication failed",
-      "hint": "Verify that your AccessKey / Secret or SendGrid API Key is accurate and not expired."
+      "hint": "Verify that your AccessKey / Secret, SendGrid API Key or Resend API Key is accurate and not expired."
     },
     "configuration": {
       "message": "Delivery channel configuration error",

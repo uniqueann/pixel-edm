@@ -67,6 +67,12 @@ const providerUiCopy: Record<
     sandboxNotice:
       "新 SES 账号默认处于沙箱：仅可向已验证邮箱发送，约 200 封/日、1 封/秒。生产权限需单独向 AWS 申请，沙箱限制不是配置错误。",
   },
+  resend: {
+    tagline: "使用工作区自己的 Resend 账号和已验证域名。",
+    credentialIdLabel: "API Key 标识",
+    credentialSecretLabel: "API Key",
+    acceptedTestLabel: "Resend 已接收",
+  },
   sendgrid: {
     tagline:
       "每个工作区使用自己的 SendGrid 账号与 Domain Authentication 发件域。",
@@ -103,6 +109,7 @@ export function directMailRegionLabel(region: string | undefined) {
 }
 
 export function regionFieldKind(provider: DeliveryProviderName) {
+  if (provider === "resend") return "none";
   if (provider === "aliyun_directmail" || provider === "sendgrid") {
     return "select";
   }
@@ -110,6 +117,7 @@ export function regionFieldKind(provider: DeliveryProviderName) {
 }
 
 export function regionFieldLabel(provider: DeliveryProviderName) {
+  if (provider === "resend") return "";
   if (provider === "aliyun_directmail") return "阿里云区域";
   if (provider === "sendgrid") return "SendGrid 数据中心";
   return "AWS 区域";
@@ -132,7 +140,7 @@ export function validateProviderRegion(
   if (provider === "sendgrid") {
     return sendGridDataCenterOptions.some((option) => option.value === region);
   }
-  return awsRegionPattern.test(region);
+  return provider === "resend" ? region === "" : awsRegionPattern.test(region);
 }
 
 export function capabilityRows(
@@ -183,11 +191,12 @@ export function providerQuotaHint(provider: DeliveryProviderRecord) {
 
 export function trackingFieldLabel(provider: DeliveryProviderName) {
   if (provider === "aliyun_directmail") return "DirectMail 标签";
-  if (provider === "sendgrid") return null;
+  if (provider === "sendgrid" || provider === "resend") return null;
   return "SES 配置集名称";
 }
 
 export function trackingFieldHelp(provider: DeliveryProviderName) {
+  if (provider === "resend") return "暂不支持行为追踪。";
   if (provider === "aliyun_directmail") {
     return "标签须先在当前阿里云邮件推送账号中创建，仅支持字母、数字和下划线。";
   }

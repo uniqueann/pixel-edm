@@ -60,12 +60,14 @@ function defaults(input: {
     id: channel?.id,
     expected_version: channel?.version,
     region:
-      channel?.region ??
-      (provider.provider === "aliyun_directmail"
-        ? "cn-hangzhou"
-        : provider.provider === "sendgrid"
-          ? "global"
-          : "us-east-1"),
+      provider.provider === "resend"
+        ? ""
+        : (channel?.region ??
+          (provider.provider === "aliyun_directmail"
+            ? "cn-hangzhou"
+            : provider.provider === "sendgrid"
+              ? "global"
+              : "us-east-1")),
     sender_domain: channel?.sender_domain ?? "",
     sender_address: channel?.sender_address ?? "",
     sender_alias:
@@ -129,7 +131,11 @@ export function ChannelFormDialog({
         path: ["access_key_secret"],
         message: "validation.channelCredentialSecretBeforeConnect",
       });
-    if (provider.provider !== "sendgrid" && !values.access_key_id)
+    if (
+      provider.provider !== "sendgrid" &&
+      provider.provider !== "resend" &&
+      !values.access_key_id
+    )
       context.addIssue({
         code: "custom",
         path: ["access_key_id"],
@@ -204,7 +210,10 @@ export function ChannelFormDialog({
           label: t(`regions.sendgrid.${option.value}`),
         }));
   const titleProvider = t(`providers.${provider.provider}.dialogName`);
-  const regionLabel = t(`providers.${provider.provider}.regionFieldLabel`);
+  const regionLabel =
+    provider.provider === "resend"
+      ? ""
+      : t(`providers.${provider.provider}.regionFieldLabel`);
   const credentialRequired = !channel?.credential_configured;
 
   function fieldAttributes(name: keyof DeliveryChannelInput) {
@@ -290,7 +299,13 @@ export function ChannelFormDialog({
                   ? t("dialog.updateTitle", { provider: titleProvider })
                   : t("dialog.connectTitle", { provider: titleProvider })}
               </DialogTitle>
-              <DialogDescription>{t("dialog.description")}</DialogDescription>
+              <DialogDescription>
+                {t(
+                  provider.provider === "resend"
+                    ? "resend.description"
+                    : "dialog.description",
+                )}
+              </DialogDescription>
               {provider.provider === "aliyun_directmail" && (
                 <Link
                   href="/help#help-directmail-setup"
@@ -389,64 +404,69 @@ export function ChannelFormDialog({
                 </p>
               </fieldset>
 
-              <fieldset className={styles.formGroup} disabled={isSubmitting}>
-                <legend>{t("dialog.regionLegend")}</legend>
-                <div className={styles.field}>
-                  <Label htmlFor={`${prefix}-region`}>{regionLabel}</Label>
-                  {regionFieldKind(provider.provider) === "select" ? (
-                    <Controller
-                      control={form.control}
-                      name="region"
-                      render={({ field }) => (
-                        <Select
-                          value={field.value}
-                          onValueChange={field.onChange}
-                          disabled={isSubmitting}
-                        >
-                          <SelectTrigger
-                            {...fieldAttributes("region")}
-                            ref={field.ref}
-                            onBlur={field.onBlur}
-                            className="w-full"
-                            aria-label={regionLabel}
+              {provider.provider !== "resend" && (
+                <fieldset className={styles.formGroup} disabled={isSubmitting}>
+                  <legend>{t("dialog.regionLegend")}</legend>
+                  <div className={styles.field}>
+                    <Label htmlFor={`${prefix}-region`}>{regionLabel}</Label>
+                    {regionFieldKind(provider.provider) === "select" ? (
+                      <Controller
+                        control={form.control}
+                        name="region"
+                        render={({ field }) => (
+                          <Select
+                            value={field.value}
+                            onValueChange={field.onChange}
+                            disabled={isSubmitting}
                           >
-                            <SelectValue />
-                          </SelectTrigger>
-                          <SelectContent>
-                            {regionOptions.map((option) => (
-                              <SelectItem
-                                value={option.value}
-                                key={option.value}
-                              >
-                                {option.label}
-                              </SelectItem>
-                            ))}
-                          </SelectContent>
-                        </Select>
-                      )}
-                    />
-                  ) : (
-                    <Input
-                      placeholder="us-east-1"
-                      spellCheck={false}
-                      {...fieldAttributes("region")}
-                      {...form.register("region")}
-                    />
-                  )}
-                  <p id={`${prefix}-region-help`} className={styles.supporting}>
-                    {t("dialog.regionHelp")}
-                  </p>
-                  {errors.region && (
+                            <SelectTrigger
+                              {...fieldAttributes("region")}
+                              ref={field.ref}
+                              onBlur={field.onBlur}
+                              className="w-full"
+                              aria-label={regionLabel}
+                            >
+                              <SelectValue />
+                            </SelectTrigger>
+                            <SelectContent>
+                              {regionOptions.map((option) => (
+                                <SelectItem
+                                  value={option.value}
+                                  key={option.value}
+                                >
+                                  {option.label}
+                                </SelectItem>
+                              ))}
+                            </SelectContent>
+                          </Select>
+                        )}
+                      />
+                    ) : (
+                      <Input
+                        placeholder="us-east-1"
+                        spellCheck={false}
+                        {...fieldAttributes("region")}
+                        {...form.register("region")}
+                      />
+                    )}
                     <p
-                      id={`${prefix}-region-error`}
-                      className={styles.fieldError}
-                      role="alert"
+                      id={`${prefix}-region-help`}
+                      className={styles.supporting}
                     >
-                      {resolveValidation(errors.region.message)}
+                      {t("dialog.regionHelp")}
                     </p>
-                  )}
-                </div>
-              </fieldset>
+                    {errors.region && (
+                      <p
+                        id={`${prefix}-region-error`}
+                        className={styles.fieldError}
+                        role="alert"
+                      >
+                        {resolveValidation(errors.region.message)}
+                      </p>
+                    )}
+                  </div>
+                </fieldset>
+              )}
 
               <fieldset className={styles.formGroup} disabled={isSubmitting}>
                 <legend>
@@ -461,6 +481,7 @@ export function ChannelFormDialog({
                 </p>
                 <div className={styles.fieldGrid}>
                   {provider.provider !== "sendgrid" &&
+                    provider.provider !== "resend" &&
                     renderField(
                       "access_key_id",
                       t(`providers.${provider.provider}.credentialIdLabel`),
@@ -485,42 +506,44 @@ export function ChannelFormDialog({
                 </div>
               </fieldset>
 
-              {provider.provider !== "aliyun_directmail" && (
-                <div className={styles.formGroup}>
-                  <details
-                    className={styles.disclosure}
-                    open={
-                      Boolean(
-                        errors.sns_topic_arn || errors.event_webhook_public_key,
-                      ) || undefined
-                    }
-                  >
-                    <summary>
-                      {t("dialog.receiptSummary")}{" "}
-                      <span>{t("dialog.receiptSummaryMeta")}</span>
-                    </summary>
-                    <div className={styles.disclosureBody}>
-                      {provider.provider === "amazon_ses"
-                        ? renderField(
-                            "sns_topic_arn",
-                            t("dialog.snsTopicLabel"),
-                            t("dialog.snsTopicHelp"),
-                            {
-                              placeholder:
-                                "arn:aws:sns:us-east-1:123456789012:ses-events",
-                              spellCheck: false,
-                            },
-                          )
-                        : renderField(
-                            "event_webhook_public_key",
-                            t("dialog.publicKeyLabel"),
-                            t("dialog.publicKeyHelp"),
-                            { spellCheck: false, autoComplete: "off" },
-                          )}
-                    </div>
-                  </details>
-                </div>
-              )}
+              {provider.provider !== "aliyun_directmail" &&
+                provider.provider !== "resend" && (
+                  <div className={styles.formGroup}>
+                    <details
+                      className={styles.disclosure}
+                      open={
+                        Boolean(
+                          errors.sns_topic_arn ||
+                          errors.event_webhook_public_key,
+                        ) || undefined
+                      }
+                    >
+                      <summary>
+                        {t("dialog.receiptSummary")}{" "}
+                        <span>{t("dialog.receiptSummaryMeta")}</span>
+                      </summary>
+                      <div className={styles.disclosureBody}>
+                        {provider.provider === "amazon_ses"
+                          ? renderField(
+                              "sns_topic_arn",
+                              t("dialog.snsTopicLabel"),
+                              t("dialog.snsTopicHelp"),
+                              {
+                                placeholder:
+                                  "arn:aws:sns:us-east-1:123456789012:ses-events",
+                                spellCheck: false,
+                              },
+                            )
+                          : renderField(
+                              "event_webhook_public_key",
+                              t("dialog.publicKeyLabel"),
+                              t("dialog.publicKeyHelp"),
+                              { spellCheck: false, autoComplete: "off" },
+                            )}
+                      </div>
+                    </details>
+                  </div>
+                )}
 
               {error && (
                 <div

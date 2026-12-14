@@ -30,7 +30,7 @@ type DeliveryClaim = {
   mailing_address: string;
   channel: {
     id: string;
-    provider: "aliyun_directmail" | "amazon_ses";
+    provider: import("../_shared/providers/types.ts").DeliveryProviderName;
     provider_config: Record<string, unknown>;
     sender_address: string;
     sender_alias: string;
@@ -118,15 +118,16 @@ export async function handleDeliveryWorker(request: Request) {
           mailingAddress: claim.mailing_address,
           pageUrl: urls.pageUrl,
         });
-        const htmlBody = claim.channel.tracking_enabled
-          ? renderTrackedHtmlBody({
-              body: claim.body,
-              workspaceName: claim.workspace_name,
-              mailingAddress: claim.mailing_address,
-              pageUrl: urls.pageUrl,
-              provider,
-            })
-          : undefined;
+        const htmlBody =
+          claim.channel.tracking_enabled && provider !== "resend"
+            ? renderTrackedHtmlBody({
+                body: claim.body,
+                workspaceName: claim.workspace_name,
+                mailingAddress: claim.mailing_address,
+                pageUrl: urls.pageUrl,
+                provider,
+              })
+            : undefined;
         const credentials = await openCredentialEnvelope({
           keyringSource,
           context: {
@@ -138,6 +139,7 @@ export async function handleDeliveryWorker(request: Request) {
           envelope: claim.credential,
         });
         const receipt = await adapter.send({
+          requestContext: { kind: "task", id: claim.task_id },
           credentials,
           providerConfig: claim.channel.provider_config,
           senderAddress: claim.channel.sender_address,

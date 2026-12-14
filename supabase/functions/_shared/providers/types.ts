@@ -1,5 +1,5 @@
 export type DeliveryProviderName =
-  "aliyun_directmail" | "amazon_ses" | "sendgrid";
+  "aliyun_directmail" | "amazon_ses" | "sendgrid" | "resend";
 
 export type DeliveryErrorCategory =
   | "authentication"
@@ -10,6 +10,7 @@ export type DeliveryErrorCategory =
   | "unknown";
 
 export type DeliveryFailure = {
+  retry_after_seconds?: number;
   status: "failed" | "unknown";
   error_category: DeliveryErrorCategory;
   error_code: string;
@@ -30,6 +31,7 @@ export type DeliveryCredentials = {
 };
 
 export type DeliverySendInput = {
+  requestContext?: { kind: "test" | "task"; id: string };
   credentials: DeliveryCredentials;
   providerConfig: Record<string, unknown>;
   senderAddress: string;
@@ -51,6 +53,8 @@ export type DeliveryReceipt = {
 };
 
 export type NormalizedDeliveryEvent = {
+  test_attempt_id?: string;
+  delivery_task_id?: string;
   provider_event_id?: string;
   provider_event_type: string;
   event_type:
@@ -89,6 +93,7 @@ export type VerifiedWebhook =
     };
 
 export type VerifyWebhookInput = {
+  signingSecret?: string;
   requestUrl: string;
   canonicalUrls?: string[];
   headers: Headers;

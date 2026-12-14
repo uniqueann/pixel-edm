@@ -70,5 +70,7 @@
   "trackingAliyunTagRequired": "Enter an Aliyun tracking tag before enabling tracking",
   "trackingAliyunTagInvalid": "Aliyun tag may only contain letters, digits, and underscores",
   "trackingSesConfigSetRequired": "Enter an SES configuration set name before enabling tracking",
-  "trackingSesConfigSetInvalid": "SES configuration set name must be 1–64 letters, digits, underscores, or hyphens"
+  "trackingSesConfigSetInvalid": "SES configuration set name must be 1–64 letters, digits, underscores, or hyphens",
+  "channelResendKeyRequired": "Enter your Resend API key to connect.",
+  "channelResendSecretInvalid": "Enter a valid Resend signing secret."
 }

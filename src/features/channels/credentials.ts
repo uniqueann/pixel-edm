@@ -22,7 +22,7 @@ export function credentialStorageReady() {
 }
 
 export function sealProviderCredentials(input: {
-  provider: DeliveryProviderName;
+  provider: DeliveryProviderName | "resend-webhook";
   workspaceId: string;
   channelId: string;
   credentialVersion: number;

@@ -58,7 +58,7 @@ test("P8-1 服务商注册表、provider_config 校验与归一化退信分级",
       [workspace, viewer],
     );
 
-    await t.test("注册表登记三家厂商且未开放的厂商不能配置", async () => {
+    await t.test("注册表登记四家厂商且未开放的厂商不能配置", async () => {
       const providers = (
         await asUser(
           db,
@@ -72,6 +72,7 @@ test("P8-1 服务商注册表、provider_config 校验与归一化退信分级",
       assert.deepEqual(Object.keys(byId).sort(), [
         "aliyun_directmail",
         "amazon_ses",
+        "resend",
         "sendgrid",
       ]);
       assert.equal(byId.aliyun_directmail.enabled, true);
@@ -85,6 +86,11 @@ test("P8-1 服务商注册表、provider_config 校验与归一化退信分级",
         byId.amazon_ses.requires_webhook_subscription_confirmation,
         true,
       );
+      assert.equal(byId.resend.enabled, false);
+      assert.equal(byId.resend.default_rate_per_second, 2);
+      assert.equal(byId.resend.default_daily_quota, 100);
+      assert.equal(byId.resend.supports_open_tracking, false);
+      assert.equal(byId.resend.supports_click_tracking, false);
       assert.equal(byId.sendgrid.enabled, false);
       assert.equal(byId.sendgrid.requires_sender_domain, true);
       assert.equal(byId.sendgrid.default_rate_per_second, 10);
@@ -93,7 +99,7 @@ test("P8-1 服务商注册表、provider_config 校验与归一化退信分级",
         false,
       );
 
-      for (const provider of ["amazon_ses", "sendgrid"]) {
+      for (const provider of ["amazon_ses", "sendgrid", "resend"]) {
         await assert.rejects(
           asUser(
             db,

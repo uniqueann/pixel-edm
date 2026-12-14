@@ -220,7 +220,13 @@ export function ChannelSettings({
       {channels.length === 0 && (
         <div className={styles.intro}>
           <h3>{t("intro.title")}</h3>
-          <p className={styles.supporting}>{t("intro.subtitle")}</p>
+          <p className={styles.supporting}>
+            {t(
+              addableProviders.some((p) => p.provider === "resend")
+                ? "resend.intro"
+                : "intro.subtitle",
+            )}
+          </p>
           <ul className={styles.preparation}>
             <li>
               <strong>{t("intro.senderTitle")}</strong>
@@ -228,7 +234,13 @@ export function ChannelSettings({
             </li>
             <li>
               <strong>{t("intro.regionTitle")}</strong>
-              <span>{t("intro.regionBody")}</span>
+              <span>
+                {t(
+                  addableProviders.some((p) => p.provider === "resend")
+                    ? "resend.regionNote"
+                    : "intro.regionBody",
+                )}
+              </span>
             </li>
             <li>
               <strong>{t("intro.credentialTitle")}</strong>
@@ -377,7 +389,13 @@ export function ChannelSettings({
               }
               updateDetail(result.data, addProvider.provider);
               closeAdd();
-              toast.success(t("toast.savedNeedTest"));
+              toast.success(
+                t(
+                  addProvider.provider === "resend"
+                    ? "resend.savedSetup"
+                    : "toast.savedNeedTest",
+                ),
+              );
               refreshList();
             } catch {
               if (request.isCurrent())

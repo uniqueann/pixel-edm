@@ -17,7 +17,12 @@ type CredentialContext = {
   workspaceId: string;
   channelId: string;
   credentialVersion: number;
-  provider?: "aliyun_directmail" | "amazon_ses" | "sendgrid";
+  provider?:
+    | "aliyun_directmail"
+    | "amazon_ses"
+    | "sendgrid"
+    | "resend"
+    | "resend-webhook";
 };
 
 type DeliveryCredentials = {
@@ -29,6 +34,7 @@ type DeliveryCredentials = {
 const formatVersion = "v1";
 
 function providerAadSegment(provider?: CredentialContext["provider"]) {
+  if (provider === "resend" || provider === "resend-webhook") return provider;
   if (provider === "amazon_ses") return "amazon-ses";
   if (provider === "sendgrid") return "sendgrid";
   return "aliyun-directmail";

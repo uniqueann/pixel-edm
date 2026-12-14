@@ -58,3 +58,6 @@ verify_jwt = false
 
 [functions.edm-unsubscribe]
 verify_jwt = false
+
+[functions.edm-resend-events]
+verify_jwt = false

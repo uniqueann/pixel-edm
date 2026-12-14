@@ -469,3 +469,65 @@ test("已有通道的只读成员不能修改、测试或查看凭据尾号", as
   ).toHaveCount(0);
   await expect(root.getByText("••••1234", { exact: true })).toHaveCount(0);
 });
+
+test("Resend 仅在管理员投递回执通过后验证，撤销令牌后失效", async ({
+  page,
+  request,
+}) => {
+  await scenario(request, { resend: true });
+  await login(page);
+  await page.getByRole("button", { name: "添加 Resend" }).click();
+  const dialog = page.getByRole("dialog");
+  await expect(dialog.getByRole("combobox")).toHaveCount(0);
+  await dialog.getByLabel("发件域名", { exact: true }).fill("send.example.com");
+  await dialog
+    .getByLabel("发件地址", { exact: true })
+    .fill("hello@send.example.com");
+  await dialog
+    .getByLabel("API Key", { exact: true })
+    .fill("re_local_fixture_only_123456");
+  await dialog.getByRole("button", { name: "保存配置", exact: true }).click();
+  const card = page.locator('[data-channel-provider="resend"]');
+  const testButton = card.getByRole("button", { name: "发送测试邮件" });
+  await expect(testButton).toBeDisabled();
+  await expect(card.locator("[data-channel-tracking]")).toHaveCount(0);
+  await expect(card.getByText(/首次测试无需配置/)).toHaveCount(0);
+  await expect(card.getByText(/测试前必填/)).toBeVisible();
+  await expect(card.getByText(/本地上限为每秒 2 封、每天 100 封/)).toHaveCount(
+    1,
+  );
+  await card.getByRole("button", { name: "生成令牌" }).click();
+  await expect(card.getByLabel("HTTPS 目标地址")).toHaveValue(
+    /edm-resend-events\?channel_id=.+&token=.+/,
+  );
+  await card
+    .getByLabel("签名密钥（Signing Secret）")
+    .fill("whsec_MDEyMzQ1Njc4OWFiY2RlZjAxMjM0NTY3ODlhYmNkZWY=");
+  await card.getByRole("button", { name: "保存签名密钥" }).click();
+  await expect(testButton).toBeEnabled();
+  await testButton.click();
+  await expect(
+    card.getByText("已受理，等待投递回执", { exact: true }),
+  ).toBeVisible();
+  await expect(card.getByText("已验证", { exact: true })).toHaveCount(0);
+  // 先确认等待状态可以跨刷新恢复，避免提交后的自动刷新与模拟回执竞争。
+  await page.reload();
+  await expect(
+    card.getByRole("button", { name: "只刷新测试结果" }),
+  ).toBeVisible();
+  await scenario(request, { operation: "resendDelivered" });
+  await card.getByRole("button", { name: "只刷新测试结果" }).click();
+  await expect(card.getByText("测试邮件已投递，回执验证通过")).toBeVisible();
+  await page.setViewportSize({ width: 390, height: 844 });
+  await expect
+    .poll(() =>
+      page.evaluate(() => document.documentElement.scrollWidth <= innerWidth),
+    )
+    .toBe(true);
+  const webhook = card.locator("[data-channel-webhook]");
+  if (!(await webhook.evaluate((el) => el.hasAttribute("open"))))
+    await webhook.locator("summary").click();
+  page.once("dialog", (dialog) => dialog.accept());
+  await webhook.getByRole("button", { name: /停用/ }).click();
+  await expect(testButton).toBeDisabled();
+});

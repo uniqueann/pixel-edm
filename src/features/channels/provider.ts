@@ -17,7 +17,7 @@ export type DeliveryRequest = {
 };
 
 export type DeliveryResult = {
-  provider: "aliyun_directmail" | "amazon_ses";
+  provider: import("./model").DeliveryProviderName;
   requestId: string;
   acceptanceId: string;
   acceptedAt: string;
