@@ -506,9 +506,17 @@ test("Resend 仅在管理员投递回执通过后验证，撤销令牌后失效"
   await expect(card.getByLabel("HTTPS 目标地址")).toHaveValue(
     /edm-resend-events\?channel_id=.+&token=.+/,
   );
-  await card
-    .getByLabel("签名密钥（Signing Secret）")
-    .fill("whsec_MDEyMzQ1Njc4OWFiY2RlZjAxMjM0NTY3ODlhYmNkZWY=");
+  const signingSecret = card.getByLabel("签名密钥（Signing Secret）");
+  // 非法签名密钥应提示文案且保持未验证，不写入密文。
+  await signingSecret.fill("not-a-valid-secret");
+  await card.getByRole("button", { name: "保存签名密钥" }).click();
+  await expect(card.getByRole("alert")).toHaveText(
+    "请填写有效的 Resend 签名密钥",
+  );
+  await expect(testButton).toBeDisabled();
+  await signingSecret.fill(
+    "whsec_MDEyMzQ1Njc4OWFiY2RlZjAxMjM0NTY3ODlhYmNkZWY=",
+  );
   await card.getByRole("button", { name: "保存签名密钥" }).click();
   await expect(testButton).toBeEnabled();
   await testButton.click();
