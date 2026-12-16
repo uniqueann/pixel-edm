@@ -210,11 +210,20 @@ test("英文核心业务流：总览、预置模板本地化、客户与导入�
     await expect(
       helpToc.getByRole("link", { name: "DirectMail setup walkthrough" }),
     ).toBeVisible();
+    await expect(
+      helpToc.getByRole("link", { name: "Connect a Resend sending channel" }),
+    ).toBeVisible();
     await page
       .getByRole("searchbox", { name: "Search help guide" })
       .fill("SendGrid");
     await expect(
       page.getByText('Found 2 matching sections for "SendGrid"'),
+    ).toBeVisible();
+    await page
+      .getByRole("searchbox", { name: "Search help guide" })
+      .fill("Resend");
+    await expect(
+      page.getByText('Found 2 matching sections for "Resend"'),
     ).toBeVisible();
   } finally {
     // 复位 owner 账号回简体中文，避免影响复用同一夹具的中文 E2E

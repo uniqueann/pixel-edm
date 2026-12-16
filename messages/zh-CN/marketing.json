@@ -1,11 +1,11 @@
 {
   "meta": {
     "homeTitle": "卖家邮局 · 自有发信通道的独立站与外贸邮件营销工作台",
-    "homeDescription": "连接你自己的阿里云 DirectMail 账号（Amazon SES 与 SendGrid 适配器已内置、按批次开放）。从授权名单导入、6 套电商模板预览到发前受众快照锁定，不按发信量加价。",
+    "homeDescription": "连接你自己的阿里云 DirectMail 账号（Amazon SES、SendGrid 与 Resend 适配器已内置、按批次开放）。从授权名单导入、6 套电商模板预览到发前受众快照锁定，不按发信量加价。",
     "pricingTitle": "套餐定价",
     "pricingDescription": "查看卖家邮局 Free、Pro 与 Team 套餐定价。按有效客户与团队协作成长，自有 ESP 发信通道零加价。",
     "docsTitle": "使用文档与发信指南",
-    "docsDescription": "卖家邮局完整操作指南：阿里云 DirectMail 域名 DNS 与 EventBridge 回执图解、授权名单导入、活动快照锁定与团队角色权限。",
+    "docsDescription": "卖家邮局完整操作指南：阿里云 DirectMail 域名 DNS 与 EventBridge 回执图解、Resend 接入与 Signed Webhook 回执、授权名单导入、活动快照锁定与团队角色权限。",
     "templatesTitle": "电商纯文本邮件模板库",
     "templatesDescription": "浏览卖家邮局免费内置的 6 套纯文本电商场景模板：欢迎新客、弃购挽回、促销活动、物流通知、复购唤醒与评价邀请，支持动态变量与合规退订页脚预览。",
     "compareTitle": "方案对比与选型指南",
@@ -59,7 +59,7 @@
       "campaignName": "秋季上新 · 老客户首单回馈",
       "statusLocked": "已锁定，待确认发送",
       "channelHeading": "1. 发件通道与域名验证",
-      "channelHint": "点击切换预览不同自有 ESP 通道配置（SES / SendGrid 即将开放）",
+      "channelHint": "点击切换预览不同自有 ESP 通道配置（SES / SendGrid / Resend 即将开放）",
       "channelVerified": "通道已验证",
       "channelPendingBadge": "适配器已内置 · 尚未开放",
       "comingSoonTag": "即将开放",
@@ -98,6 +98,14 @@
           "fromEmail": "hello@morningmist.shop",
           "dns": "Domain Authentication 验证（适配器已内置）",
           "receipt": "Signed Event Webhook 验签回执"
+        },
+        "resend": {
+          "label": "Resend",
+          "region": "全球服务（resend.com · 即将开放）",
+          "fromAlias": "晨雾手作 · 客服台",
+          "fromEmail": "hello@morningmist.shop",
+          "dns": "发件域名 DNS 验证（适配器已内置）",
+          "receipt": "Signed Webhook 签名投递回执"
         }
       }
     },
@@ -238,7 +246,7 @@
       },
       "c3": {
         "title": "自有 ESP 直连与回执闭环",
-        "body": "当前工作区正式开放阿里云邮件推送（DirectMail）直连；Amazon SES 与 SendGrid 适配器与回执已内置，待云资源验收后分批放开。"
+        "body": "当前工作区正式开放阿里云邮件推送（DirectMail）直连；Amazon SES、SendGrid 与 Resend 适配器与回执已内置，待云资源验收后分批放开。"
       }
     },
     "closingTitle": "一分钟创建工作区，直接编辑并预览这 6 套模板",
@@ -252,7 +260,7 @@
     "steps": {
       "s1": {
         "title": "连接发信账号",
-        "body": "验证发信域名，填好店铺地址，再给自己发一封测试邮件。当前支持阿里云 DirectMail，Amazon SES 与 SendGrid 适配器已内置、按批次开放。"
+        "body": "验证发信域名，填好店铺地址，再给自己发一封测试邮件。当前支持阿里云 DirectMail，Amazon SES、SendGrid 与 Resend 适配器已内置、按批次开放。"
       },
       "s2": {
         "title": "核对收件人",
@@ -311,7 +319,7 @@
     "items": {
       "q1": {
         "question": "软件订阅费用包含 ESP 发信通道费用吗？",
-        "answer": "不包含。工作台按套餐收费，发信通道费由服务商直接收取，卖家邮局不加价。当前支持阿里云 DirectMail，Amazon SES 与 SendGrid 适配器已内置、按批次开放。"
+        "answer": "不包含。工作台按套餐收费，发信通道费由服务商直接收取，卖家邮局不加价。当前支持阿里云 DirectMail，Amazon SES、SendGrid 与 Resend 适配器已内置、按批次开放。"
       },
       "q2": {
         "question": "已经有 DirectMail，为什么还要用卖家邮局？",
@@ -400,7 +408,7 @@
       "softwareBody": "提供客户库与订阅授权隔离、6 套电商模板与变量预览、发前受众快照锁定、合规退订页脚与团队协作。费用固定封顶，不因邮件发送次数抽成。",
       "softwareNote": "免费版 $0 · 专业版 {proMonthly}/月 · 团队版 {teamMonthly}/月",
       "espTitle": "第 2 笔账 · 你的自有 ESP 发信通道",
-      "espBody": "直接绑定你自己的发信通道账号：当前正式支持阿里云 DirectMail，Amazon SES 与 SendGrid 适配器与回执已内置待开放。每一封邮件走你名下的域名与密钥发出，费用按官方原价由服务商结算。",
+      "espBody": "直接绑定你自己的发信通道账号：当前正式支持阿里云 DirectMail，Amazon SES、SendGrid 与 Resend 适配器与回执已内置待开放。每一封邮件走你名下的域名与密钥发出，费用按官方原价由服务商结算。",
       "espNote": "零加价转售 · 域名信誉完全独立 · 日发信护栏仅作平台安全保护"
     },
     "comparison": {
@@ -438,7 +446,7 @@
         "auditLogs": "操作审计日志保留",
         "auditLogsPro": "近 {days} 天",
         "auditLogsTeam": "完整历史保留",
-        "espSupport": "自有 ESP 直连（DirectMail 已开放 / SES 与 SendGrid 适配中）",
+        "espSupport": "自有 ESP 直连（DirectMail 已开放 / SES、SendGrid 与 Resend 适配中）",
         "espIncluded": "已包含",
         "dailySafeguard": "平台日发信安全护栏（非计费项）",
         "dailySafeguardFree": "{count} 封 / 日",
@@ -490,14 +498,14 @@
   },
   "docs": {
     "title": "使用文档与发信接入指南",
-    "description": "面向独立站与外贸团队的公开操作手册：从阿里云 DirectMail 域名验证与回执接入，到授权名单、快照锁定与上线核对清单，全部与工作台内帮助同源维护。",
-    "searchPlaceholder": "检索指南，如：DirectMail、DNS、SPF、EventBridge、退订、快照…",
+    "description": "面向独立站与外贸团队的公开操作手册：从阿里云 DirectMail 域名验证与 EventBridge 回执接入、Resend Signed Webhook 回执，到授权名单、快照锁定与上线核对清单，全部与工作台内帮助同源维护。",
+    "searchPlaceholder": "检索指南，如：DirectMail、Resend、DNS、SPF、EventBridge、退订、快照…",
     "searchAriaLabel": "搜索公开文档",
     "searchClearAria": "清空搜索",
     "searchSummary": "共匹配 {count} 篇文档（关键词：“{query}”）",
     "searchReset": "重置",
     "emptyTitle": "未找到匹配的文档指南",
-    "emptyDescription": "试试更换关键词（如 DNS、DirectMail、退订、角色），或切换全部分类浏览。",
+    "emptyDescription": "试试更换关键词（如 DNS、DirectMail、Resend、退订、角色），或切换全部分类浏览。",
     "showAll": "查看全部文档",
     "allCategories": "全部主题",
     "categories": {

@@ -479,6 +479,9 @@ test("Resend 仅在管理员投递回执通过后验证，撤销令牌后失效"
   await page.getByRole("button", { name: "添加 Resend" }).click();
   const dialog = page.getByRole("dialog");
   await expect(dialog.getByRole("combobox")).toHaveCount(0);
+  await expect(
+    dialog.getByRole("link", { name: "查看 Resend 接入教程（新标签页）" }),
+  ).toHaveAttribute("href", "/help#help-resend-setup");
   await dialog.getByLabel("发件域名", { exact: true }).fill("send.example.com");
   await dialog
     .getByLabel("发件地址", { exact: true })

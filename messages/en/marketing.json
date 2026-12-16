@@ -1,11 +1,11 @@
 {
   "meta": {
     "homeTitle": "Pixel EDM · Calm Email Marketing on Your Own ESP",
-    "homeDescription": "Connect your own Alibaba Cloud DirectMail account (Amazon SES & SendGrid adapters built-in, rolling out in batches). Import consented contacts, preview 6 e-commerce templates, and lock campaign snapshots with zero per-send markup.",
+    "homeDescription": "Connect your own Alibaba Cloud DirectMail account (Amazon SES, SendGrid, and Resend adapters built-in, rolling out in batches). Import consented contacts, preview 6 e-commerce templates, and lock campaign snapshots with zero per-send markup.",
     "pricingTitle": "Pricing",
     "pricingDescription": "Compare Pixel EDM Free, Pro, and Team plans. Clear contact and collaboration tiers with zero markup on your own ESP delivery channel.",
     "docsTitle": "Documentation & Sending Guides",
-    "docsDescription": "Complete Pixel EDM guides covering Alibaba Cloud DirectMail DNS & EventBridge setup, consented contacts, campaign snapshot locking, and workspace roles.",
+    "docsDescription": "Complete Pixel EDM guides covering Alibaba Cloud DirectMail DNS & EventBridge setup, Resend signed webhook receipts, consented contacts, campaign snapshot locking, and workspace roles.",
     "templatesTitle": "E-Commerce Plain-Text Email Templates",
     "templatesDescription": "Browse all 6 built-in plain-text e-commerce email templates included free in every Pixel EDM workspace: welcome, abandoned cart, promotions, shipping updates, win-back, and review requests.",
     "compareTitle": "Compare Pixel EDM & Email Architectures",
@@ -59,7 +59,7 @@
       "campaignName": "Autumn Drop · Returning Customer Note",
       "statusLocked": "Locked · Ready to confirm",
       "channelHeading": "1. Channel & domain verification",
-      "channelHint": "Click to inspect ESP channel profiles (SES / SendGrid coming soon)",
+      "channelHint": "Click to inspect ESP channel profiles (SES / SendGrid / Resend coming soon)",
       "channelVerified": "Verified",
       "channelPendingBadge": "Adapter built-in · Not yet available",
       "comingSoonTag": "Coming soon",
@@ -98,6 +98,14 @@
           "fromEmail": "hello@harborroast.shop",
           "dns": "Domain Authentication (adapter built-in)",
           "receipt": "Signed Event Webhook verification"
+        },
+        "resend": {
+          "label": "Resend",
+          "region": "Global (resend.com · coming soon)",
+          "fromAlias": "Harbor Roast Studio",
+          "fromEmail": "hello@harborroast.shop",
+          "dns": "Sender domain DNS verification (adapter built-in)",
+          "receipt": "Signed webhook delivery receipts"
         }
       }
     },
@@ -238,7 +246,7 @@
       },
       "c3": {
         "title": "Direct connection to your own ESP",
-        "body": "Alibaba Cloud DirectMail is live across all workspaces today; Amazon SES and SendGrid adapters and signed webhook handlers are built-in and rolling out sequentially."
+        "body": "Alibaba Cloud DirectMail is live across all workspaces today; Amazon SES, SendGrid, and Resend adapters and signed webhook handlers are built-in and rolling out sequentially."
       }
     },
     "closingTitle": "Create a workspace in one minute and customize all 6 templates",
@@ -252,7 +260,7 @@
     "steps": {
       "s1": {
         "title": "Connect your account",
-        "body": "Verify your domain, enter a store address and send yourself a test email. Alibaba Cloud DirectMail is available now. Access to Amazon SES and SendGrid is rolling out in stages."
+        "body": "Verify your domain, enter a store address and send yourself a test email. Alibaba Cloud DirectMail is available now. Access to Amazon SES, SendGrid, and Resend is rolling out in stages."
       },
       "s2": {
         "title": "Review the recipients",
@@ -311,7 +319,7 @@
     "items": {
       "q1": {
         "question": "Does the subscription include email sending fees from my ESP?",
-        "answer": "No. You pay for the workspace and your provider bills you directly for delivery, with no markup from Pixel EDM. Alibaba Cloud DirectMail is available now, with Amazon SES and SendGrid rolling out in stages."
+        "answer": "No. You pay for the workspace and your provider bills you directly for delivery, with no markup from Pixel EDM. Alibaba Cloud DirectMail is available now, with Amazon SES, SendGrid, and Resend rolling out in stages."
       },
       "q2": {
         "question": "What does Pixel EDM add to DirectMail?",
@@ -400,7 +408,7 @@
       "softwareBody": "Covers contact consent tracking, 6 starter templates, variable preview, pre-send audience snapshot locking, compliance footers, and team roles. Fixed predictable pricing.",
       "softwareNote": "Free $0 · Pro {proMonthly}/mo · Team {teamMonthly}/mo",
       "espTitle": "Bill 2 · Your Own ESP Account",
-      "espBody": "Connect your own sending provider: Alibaba Cloud DirectMail is live today, with Amazon SES and SendGrid adapters built-in for staged rollout. Every email dispatches through your verified domain at your provider's native rate.",
+      "espBody": "Connect your own sending provider: Alibaba Cloud DirectMail is live today, with Amazon SES, SendGrid, and Resend adapters built-in for staged rollout. Every email dispatches through your verified domain at your provider's native rate.",
       "espNote": "Zero transport markup · Isolated sender reputation · Daily safeguard caps only"
     },
     "comparison": {
@@ -438,7 +446,7 @@
         "auditLogs": "Activity log retention",
         "auditLogsPro": "{days} days",
         "auditLogsTeam": "Full history",
-        "espSupport": "BYO ESP (DirectMail live / SES & SendGrid staged)",
+        "espSupport": "BYO ESP (DirectMail live / SES, SendGrid & Resend staged)",
         "espIncluded": "Included",
         "dailySafeguard": "Platform daily safeguard cap (non-billing)",
         "dailySafeguardFree": "{count} / day",
@@ -490,14 +498,14 @@
   },
   "docs": {
     "title": "Documentation & Sending Guides",
-    "description": "Public documentation for DTC and export email teams — from DirectMail DNS and EventBridge receipts to consented contact imports, snapshot locking, and launch checks.",
-    "searchPlaceholder": "Search guides, e.g. DirectMail, DNS, SPF, EventBridge, unsubscribe, snapshot…",
+    "description": "Public documentation for DTC and export email teams — from DirectMail DNS and EventBridge receipts and Resend signed webhook receipts to consented contact imports, snapshot locking, and launch checks.",
+    "searchPlaceholder": "Search guides, e.g. DirectMail, Resend, DNS, SPF, EventBridge, unsubscribe, snapshot…",
     "searchAriaLabel": "Search documentation",
     "searchClearAria": "Clear search",
     "searchSummary": "Showing {count, plural, one {# matching guide} other {# matching guides}} for \"{query}\"",
     "searchReset": "Reset",
     "emptyTitle": "No matching documentation guides",
-    "emptyDescription": "Try a different keyword (such as DNS, DirectMail, unsubscribe, or roles) or browse all topics.",
+    "emptyDescription": "Try a different keyword (such as DNS, DirectMail, Resend, unsubscribe, or roles) or browse all topics.",
     "showAll": "View all guides",
     "allCategories": "All topics",
     "categories": {
