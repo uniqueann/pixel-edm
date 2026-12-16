@@ -20,6 +20,7 @@ export const PUBLIC_DOC_SLUGS = [
   "onboarding",
   "directmail-setup",
   "directmail-channel",
+  "resend-setup",
   "contacts",
   "campaigns",
   "go-live",

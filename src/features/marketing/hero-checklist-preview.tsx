@@ -10,7 +10,12 @@ import { formatOutboundFromLine } from "@/lib/email-outbound-preview";
 import { useRovingTablist } from "./use-roving-tablist";
 import styles from "./marketing.module.css";
 
-const PROVIDER_KEYS = ["aliyun_directmail", "amazon_ses", "sendgrid"] as const;
+const PROVIDER_KEYS = [
+  "aliyun_directmail",
+  "amazon_ses",
+  "sendgrid",
+  "resend",
+] as const;
 
 type ProviderKey = (typeof PROVIDER_KEYS)[number];
 
@@ -21,7 +26,7 @@ export function HeroChecklistPreview() {
   const locale = isAppLocale(rawLocale) ? rawLocale : DEFAULT_LOCALE;
   const baseId = useId();
   const [provider, setProvider] = useState<ProviderKey>("aliyun_directmail");
-  // SES / SendGrid 目前仅提供适配器预览，不能呈现“已验证 / 可发送”状态。
+  // SES / SendGrid / Resend 目前仅提供适配器预览，不能呈现“已验证 / 可发送”状态。
   const isLiveProvider = provider === "aliyun_directmail";
   const { registerTab, handleKeyDown, getTabIndex } = useRovingTablist({
     keys: PROVIDER_KEYS,

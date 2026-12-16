@@ -292,6 +292,7 @@
     "connectTitle": "连接{provider}",
     "description": "先保存发件身份与访问凭据，再向当前管理员邮箱发送测试。保存配置不代表已通过验证。",
     "directmailGuideLink": "查看 DirectMail 图文开通教程（新标签页）",
+    "resendGuideLink": "查看 Resend 接入教程（新标签页）",
     "identityLegend": "发件身份",
     "identityHelp": "先在服务商控制台完成发件身份验证，再将相同信息填入下方。",
     "senderAliasLabel": "发件人名称",

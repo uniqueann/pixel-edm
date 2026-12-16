@@ -13,6 +13,7 @@ test("未登录公开首页、定价、模板库、对比页与文档中心路�
     "/pricing",
     "/docs",
     "/docs/directmail-setup",
+    "/docs/resend-setup",
     "/email-templates",
     "/compare",
     "/compare/mailchimp",
@@ -22,6 +23,7 @@ test("未登录公开首页、定价、模板库、对比页与文档中心路�
     "/en/pricing",
     "/en/docs",
     "/en/docs/directmail-setup",
+    "/en/docs/resend-setup",
     "/en/email-templates",
     "/en/compare",
     "/en/compare/mailchimp",
@@ -163,6 +165,12 @@ test("未登录公开首页、定价、模板库、对比页与文档中心路�
   await checklist.getByRole("tab", { name: "SendGrid" }).click();
   await expect(checklist.getByText(/Signed Event Webhook/)).toBeVisible();
   await expect(checklist.getByText("适配器已内置 · 尚未开放")).toBeVisible();
+  await checklist.getByRole("tab", { name: "Resend" }).click();
+  await expect(
+    checklist.getByText(/Signed Webhook 签名投递回执/),
+  ).toBeVisible();
+  await expect(checklist.getByText("适配器已内置 · 尚未开放")).toBeVisible();
+  await expect(checklist.getByText("通道已验证")).toHaveCount(0);
   // 切回 DirectMail 后恢复已验证与锁定状态。
   await checklist.getByRole("tab", { name: "阿里云 DirectMail" }).click();
   await expect(checklist.getByText("通道已验证")).toBeVisible();
@@ -626,6 +634,8 @@ test("未登录模板库、对比页、文档中心、OG 图、robots/sitemap、
     "http://localhost:3100/en/compare/mailchimp",
     "http://localhost:3100/docs/directmail-setup",
     "http://localhost:3100/en/docs/directmail-setup",
+    "http://localhost:3100/docs/resend-setup",
+    "http://localhost:3100/en/docs/resend-setup",
     "http://localhost:3100/privacy",
     "http://localhost:3100/en/privacy",
     "http://localhost:3100/terms",
@@ -1162,11 +1172,11 @@ test("P3 套餐标记、CTA 目的地、价格脚注与 SES 说明收敛", async
     page.getByRole("link", { name: "阅读两笔账与竞品对比指南" }),
   ).toHaveAttribute("href", "/compare");
 
-  // 4. SES / SendGrid 说明收敛：核对单提示只保留“即将开放”，
+  // 4. SES / SendGrid / Resend 说明收敛：核对单提示只保留“即将开放”，
   //    接入步骤与 FAQ 保留完整说明。
   await expect(
     page.getByText(
-      "点击切换预览不同自有 ESP 通道配置（SES / SendGrid 即将开放）",
+      "点击切换预览不同自有 ESP 通道配置（SES / SendGrid / Resend 即将开放）",
     ),
   ).toBeVisible();
   await expect(page.getByText(/待生产验收后分批开放/)).toHaveCount(0);
@@ -1175,12 +1185,12 @@ test("P3 套餐标记、CTA 目的地、价格脚注与 SES 说明收敛", async
   );
   await expect(
     page.locator("ol li").filter({ hasText: "连接发信账号" }),
-  ).toContainText("Amazon SES 与 SendGrid 适配器已内置、按批次开放");
+  ).toContainText("Amazon SES、SendGrid 与 Resend 适配器已内置、按批次开放");
   const channelFaq = page.locator("details").filter({
     hasText: "软件订阅费用包含 ESP 发信通道费用吗？",
   });
   await expect(channelFaq.locator("p")).toContainText(
-    "Amazon SES 与 SendGrid 适配器已内置、按批次开放",
+    "Amazon SES、SendGrid 与 Resend 适配器已内置、按批次开放",
   );
 
   // 5. 模板预览页脚的“退订”是占位文本，不再带链接样式。

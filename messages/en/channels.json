@@ -292,6 +292,7 @@
     "connectTitle": "Connect {provider}",
     "description": "Save your sender identity and credentials first, then send a test email to the current Admin. Saving does not verify the channel.",
     "directmailGuideLink": "View DirectMail setup guide (new tab)",
+    "resendGuideLink": "View Resend setup guide (new tab)",
     "identityLegend": "Sender identity",
     "identityHelp": "Verify your sender identity in your provider console first, then enter the exact details below.",
     "senderAliasLabel": "From name",

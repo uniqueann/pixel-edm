@@ -316,6 +316,16 @@ export function ChannelFormDialog({
                   {t("dialog.directmailGuideLink")}
                 </Link>
               )}
+              {provider.provider === "resend" && (
+                <Link
+                  href="/help#help-resend-setup"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="w-fit text-sm underline underline-offset-2"
+                >
+                  {t("dialog.resendGuideLink")}
+                </Link>
+              )}
             </DialogHeader>
             <form
               id={formId}

@@ -6,6 +6,7 @@ export const HELP_SECTION_IDS = [
   "onboarding",
   "directmail-setup",
   "directmail-channel",
+  "resend-setup",
   "contacts",
   "campaigns",
   "go-live",
@@ -137,7 +138,7 @@ const HELP_SECTIONS_ZH: readonly LocalizedHelpSection[] = [
     readingMinutes: 2,
     keywords: ["工作区", "订阅", "配额", "限制", "主通道", "套餐"],
     intro:
-      "卖家邮局（EDM）以工作区为单位管理订阅客户、邮件模板和发信活动。正式邮件通过你自有的发信服务商账号发出；当前默认使用阿里云邮件推送（DirectMail）。更多发信通道（如 Amazon SES、SendGrid）正在适配中。",
+      "卖家邮局（EDM）以工作区为单位管理订阅客户、邮件模板和发信活动。正式邮件通过你自有的发信服务商账号发出；当前默认使用阿里云邮件推送（DirectMail），Resend 适配器已内置、待验收后开放，更多发信通道（如 Amazon SES、SendGrid）正在适配中。",
     bullets: [
       "每个工作区同时只有一个主发信通道；进行中的活动会锁定创建时的通道，切换主通道不影响已在发送中的任务。",
       "退订与防打扰名单以工作区为准；外部平台的重新订阅不会自动恢复本系统的订阅状态。",
@@ -247,6 +248,47 @@ const HELP_SECTIONS_ZH: readonly LocalizedHelpSection[] = [
     warning:
       "请勿在聊天或邮件中分享 `AccessKey`、`Webhook` 明文令牌或完整客户名单导出文件。",
     relatedSlugs: ["directmail-setup", "campaigns", "go-live"],
+  },
+  {
+    id: "resend-setup",
+    slug: "resend-setup",
+    category: "channels",
+    icon: "mail",
+    targetRole: "adminOnly",
+    targetRoleLabel: TARGET_ROLE_LABELS["zh-CN"].adminOnly,
+    title: "接入 Resend 发信通道",
+    summary:
+      "从 Resend 域名验证、发送专用 API Key、设置页连接，到 Signed Webhook 投递回执与测试邮件验证的完整步骤。",
+    readingMinutes: 5,
+    keywords: [
+      "Resend",
+      "API Key",
+      "域名验证",
+      "Webhook",
+      "签名密钥",
+      "测试邮件",
+      "投递回执",
+    ],
+    intro:
+      "Resend 通道使用你自己的工作区 Resend 账号与已验证发件域名。保存通道配置后还必须配置投递回执 Webhook，并在收到测试邮件的有效签名送达回执后，通道才会变为已验证并允许正式发送。",
+    steps: [
+      "在 Resend 控制台验证发件域名（建议使用专用子域名），按提示添加所需的 DNS 记录。首版暂不支持打开与点击追踪，请在 Resend 的域名设置中关闭该域名的追踪。",
+      "在 Resend 创建仅有发送权限、限定到该域名的 API Key（以 `re_` 开头）。",
+      "进入「设置 → 发信通道 → 添加 Resend」，填写发件人名称（最多 64 个字符）、发件地址（域名须与所填发件域名一致）、发件域名与选填的回复地址，并填入 API Key 后保存配置。Resend 无需选择服务区域。",
+      "展开「投递回执配置」并生成令牌，复制完整 HTTPS 地址。该地址包含仅本次显示的令牌，请勿粘贴到工单、聊天或日志；轮换令牌后须立即更新 Resend 中的地址并重新测试。",
+      "在 Resend 控制台的 Webhooks 中新建端点并填入完整地址，订阅 `email.delivered`、`email.bounced`、`email.complained`、`email.failed`、`email.suppressed`，再将端点的 Signing Secret（以 `whsec_` 开头）保存到设置页。",
+      "点击「发送测试邮件」，测试只发往当前管理员的已验证邮箱。服务商受理后页面会提示等待投递回执；只有收到本次测试的有效签名 `email.delivered` 回执，通道才显示「已验证」，之后才能设为主通道并正式发送。",
+    ],
+    bullets: [
+      "Resend 首版暂不支持打开与点击追踪；默认本地限速 2 封/秒、100 封/日（北京时间每日 00:00 重置），实际发送还受工作区套餐与 Resend 团队共享额度限制。",
+      "更换 API Key、发件身份、回复地址或签名密钥前，请先暂停正在发送的活动；修改后需要重新发送测试并等待回执验证。",
+      "断开通道会删除发信凭据，但不会自动停用回执 Webhook；停用 Webhook 会同时清除签名密文。",
+    ],
+    note: "首次连接时必须填写完整的新 API Key；更新配置时留空 API Key 表示保留已保存的凭据。只有管理员可以配置通道与签名密钥。",
+    warning:
+      "请勿在聊天、工单或日志中分享 API Key、Webhook 完整地址或 Signing Secret。",
+    links: [{ label: "前往发信通道设置", href: "/settings#settings-channels" }],
+    relatedSlugs: ["directmail-setup", "go-live", "overview"],
   },
   {
     id: "contacts",
@@ -368,7 +410,7 @@ const HELP_SECTIONS_EN: readonly LocalizedHelpSection[] = [
       "SendGrid",
     ],
     intro:
-      "Pixel EDM organizes subscribed contacts, email templates, and campaigns inside each workspace. Formal emails are sent through your own ESP account — Alibaba Cloud DirectMail by default, with additional providers such as Amazon SES and SendGrid integrating across workspaces.",
+      "Pixel EDM organizes subscribed contacts, email templates, and campaigns inside each workspace. Formal emails are sent through your own ESP account — Alibaba Cloud DirectMail by default, with the Resend adapter built in for staged rollout and additional providers such as Amazon SES and SendGrid integrating across workspaces.",
     bullets: [
       "Each workspace has one primary sending channel at a time. In-progress campaigns lock the channel selected when created, so switching the primary channel never disrupts active deliveries.",
       "Unsubscribe and suppression lists apply at the workspace level. Re-subscribing on an external platform does not automatically restore subscription status here.",
@@ -489,6 +531,52 @@ const HELP_SECTIONS_EN: readonly LocalizedHelpSection[] = [
     warning:
       "Never share `AccessKey` secrets, plaintext `Webhook` tokens, or full contact exports in chat or email.",
     relatedSlugs: ["directmail-setup", "campaigns", "go-live"],
+  },
+  {
+    id: "resend-setup",
+    slug: "resend-setup",
+    category: "channels",
+    icon: "mail",
+    targetRole: "adminOnly",
+    targetRoleLabel: TARGET_ROLE_LABELS.en.adminOnly,
+    title: "Connect a Resend sending channel",
+    summary:
+      "Step-by-step setup covering Resend domain verification, a sending-only API key, channel configuration, signed webhook receipts, and test verification.",
+    readingMinutes: 5,
+    keywords: [
+      "Resend",
+      "API Key",
+      "domain verification",
+      "Webhook",
+      "Signing Secret",
+      "test email",
+      "delivery receipt",
+    ],
+    intro:
+      "The Resend channel uses your own Resend account and verified sending domain. After saving the channel, you must also configure delivery receipt webhooks and receive a validly signed delivery event for the test email before the channel becomes Verified and formal sending is allowed.",
+    steps: [
+      "Verify your sending domain in the Resend console (a dedicated subdomain is recommended) by adding the required DNS records. Open and click tracking are not supported in this version — turn off tracking for the domain in Resend.",
+      "Create a Resend API key with sending access only, restricted to this domain (it starts with `re_`).",
+      "Go to Settings → Sending channels → Add Resend. Enter the from name (up to 64 characters), sender address (its domain must match the sender domain), sender domain, optional reply-to address, and the API key, then save. Resend does not require a region.",
+      "Expand Delivery receipt configuration, generate a token, and copy the full HTTPS URL. The token in this URL is shown only once — never paste it into tickets, chat, or logs. After rotating the token, update the URL in Resend immediately and re-run the test.",
+      "In Resend Webhooks, create an endpoint with the full URL and subscribe to `email.delivered`, `email.bounced`, `email.complained`, `email.failed`, and `email.suppressed`. Then save the endpoint Signing Secret (starts with `whsec_`) in Pixel EDM.",
+      "Click Send test email; tests are sent only to the current Admin's verified email. After the provider accepts the message, the page waits for a delivery receipt. The channel becomes Verified only after a validly signed `email.delivered` event for this test arrives; only then can it be set as primary and used for formal sending.",
+    ],
+    bullets: [
+      "Open and click tracking are not supported for Resend in this version. Local limits default to 2 emails/second and 100 emails/day (resetting at 00:00 Beijing time), further bounded by your workspace plan and Resend team-wide limits.",
+      "Pause active campaigns before changing the API key, sender identity, reply-to address, or signing secret. After any change, send a new test and wait for receipt verification.",
+      "Disconnecting the channel deletes sending credentials but does not revoke receipt webhooks; disabling the webhook also clears the encrypted signing secret.",
+    ],
+    note: "A complete new API key is required on initial connection. When updating, leave the API key blank to keep the saved credential. Only workspace Admins can configure channels and signing secrets.",
+    warning:
+      "Never share API keys, full webhook URLs, or Signing Secrets in chat, tickets, or logs.",
+    links: [
+      {
+        label: "Open sending channel settings",
+        href: "/settings#settings-channels",
+      },
+    ],
+    relatedSlugs: ["directmail-setup", "go-live", "overview"],
   },
   {
     id: "contacts",
