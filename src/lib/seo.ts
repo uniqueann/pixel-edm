@@ -21,6 +21,7 @@ export const PUBLIC_DOC_SLUGS = [
   "directmail-setup",
   "directmail-channel",
   "resend-setup",
+  "sendgrid-setup",
   "contacts",
   "campaigns",
   "go-live",

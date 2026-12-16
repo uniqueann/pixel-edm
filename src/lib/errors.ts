@@ -137,6 +137,15 @@ export const DEFAULT_ZH_ERROR_MESSAGES: Record<string, string> = {
   "errors.channels.snsTopicInvalid": "SNS Topic 配置无效。",
   "errors.channels.sesConfigSetInvalid": "SES 配置集名称无效。",
   "errors.channels.disconnected": "已断开的发信通道无法执行此操作。",
+  "errors.channels.sendgridPublicKeyInvalid":
+    "请填写有效的 SendGrid 验签公钥。",
+  "errors.channels.sendgridRegionInvalid": "SendGrid 数据中心无效。",
+  "errors.channels.webhookTokenRequired": "请先生成回执令牌。",
+  "errors.channels.sendgridWebhookRequired":
+    "请先生成回执令牌并保存 SendGrid 验签公钥。",
+  "errors.channels.resendWebhookRequired": "请先配置 Resend 回执签名密钥。",
+  "errors.channels.pauseDeliveryBeforeUpdate":
+    "请先暂停正式发送再更新通道凭据。",
 
   // 计费与折扣码错误
   "errors.billing.unauthenticated": "请先登录。",
@@ -254,6 +263,24 @@ const CHANNEL_PREFIX_RULES: PrefixRule[] = [
   { prefix: "SNS Topic", code: "errors.channels.snsTopicInvalid" },
   { prefix: "SES 配置集", code: "errors.channels.sesConfigSetInvalid" },
   { prefix: "已断开的发信通道", code: "errors.channels.disconnected" },
+  {
+    prefix: "SendGrid Webhook 公钥",
+    code: "errors.channels.sendgridPublicKeyInvalid",
+  },
+  {
+    prefix: "SendGrid 数据中心",
+    code: "errors.channels.sendgridRegionInvalid",
+  },
+  { prefix: "请先生成回执令牌", code: "errors.channels.webhookTokenRequired" },
+  {
+    prefix: "请先配置 SendGrid",
+    code: "errors.channels.sendgridWebhookRequired",
+  },
+  { prefix: "请先配置 Resend", code: "errors.channels.resendWebhookRequired" },
+  {
+    prefix: "请先暂停正式发送",
+    code: "errors.channels.pauseDeliveryBeforeUpdate",
+  },
 ];
 
 export function matchPrefixCode(

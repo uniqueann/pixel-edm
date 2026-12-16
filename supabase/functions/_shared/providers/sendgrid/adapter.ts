@@ -4,14 +4,23 @@ import {
 } from "./request.ts";
 import { parseSendGridEvent } from "./event.ts";
 import { verifySendGridWebhook } from "./webhook.ts";
-import { classifySendGridError, sendGridHttpError } from "./error.ts";
+import {
+  classifySendGridError,
+  parseSendGridRetryAfter,
+  SendGridError,
+  sendGridHttpFailure,
+} from "./error.ts";
 import type { DeliveryAdapter, DeliverySendInput } from "../types.ts";
 
-export { classifySendGridError } from "./error.ts";
+export { classifySendGridError, sendGridHttpFailure } from "./error.ts";
 
-export async function sendSendGrid(input: DeliverySendInput) {
+export async function sendSendGrid(
+  input: DeliverySendInput,
+  fetcher: typeof fetch = fetch,
+) {
   const apiBase = resolveSendGridApiBaseUrl(input.providerConfig.api_host);
   const payload = buildSendGridMailPayload({
+    requestContext: input.requestContext,
     senderAddress: input.senderAddress,
     senderAlias: input.senderAlias,
     replyToAddress: input.replyToAddress,
@@ -23,41 +32,40 @@ export async function sendSendGrid(input: DeliverySendInput) {
     headers: input.headers,
   });
 
-  const controller = new AbortController();
-  const timeout = setTimeout(() => controller.abort(), 30_000);
-  try {
-    const response = await fetch(`${apiBase}/v3/mail/send`, {
-      method: "POST",
-      headers: {
-        authorization: `Bearer ${input.credentials.accessKeySecret}`,
-        "content-type": "application/json",
-        accept: "application/json",
-      },
-      body: JSON.stringify(payload),
-      signal: controller.signal,
-    });
-    if (response.status !== 202) {
-      let errorCode: string | undefined;
-      try {
-        const body = (await response.json()) as {
-          errors?: { message?: string }[];
-        };
-        errorCode = body.errors?.[0]?.message?.slice(0, 80);
-      } catch {
-        errorCode = undefined;
-      }
-      throw sendGridHttpError(response.status, errorCode);
-    }
-    const providerMessageId = response.headers.get("x-message-id")?.trim();
-    if (!providerMessageId) throw new Error("PROVIDER_RECEIPT_INCOMPLETE");
-    return {
-      providerRequestId: providerMessageId,
-      providerAcceptanceId: providerMessageId,
-      providerMessageId,
-    };
-  } finally {
-    clearTimeout(timeout);
+  const response = await fetcher(`${apiBase}/v3/mail/send`, {
+    method: "POST",
+    redirect: "error",
+    signal: AbortSignal.timeout(30_000),
+    headers: {
+      authorization: `Bearer ${input.credentials.accessKeySecret}`,
+      "content-type": "application/json",
+      accept: "application/json",
+    },
+    body: JSON.stringify(payload),
+  });
+  if (response.status !== 202) {
+    const body = (await response.json().catch(() => null)) as {
+      errors?: { message?: string }[];
+    } | null;
+    const errorMessage = body?.errors?.[0]?.message;
+    const retryAfter = parseSendGridRetryAfter(response.headers);
+    throw new SendGridError(
+      sendGridHttpFailure(response.status, errorMessage, retryAfter),
+    );
   }
+  const providerMessageId = response.headers.get("x-message-id")?.trim();
+  if (!providerMessageId) {
+    throw new SendGridError({
+      status: "unknown",
+      error_category: "unknown",
+      error_code: "SENDGRID_RECEIPT_MISSING",
+    });
+  }
+  return {
+    providerRequestId: providerMessageId,
+    providerAcceptanceId: providerMessageId,
+    providerMessageId,
+  };
 }
 
 export const sendGridAdapter: DeliveryAdapter = {

@@ -60,6 +60,8 @@
   "channelSenderDomainMismatch": "发件地址必须属于所填发件域名",
   "channelSnsTopicInvalid": "SNS Topic ARN 格式无效",
   "channelSendgridKeyRequired": "首次连接必须填写 SendGrid API Key",
+  "channelSendgridKeyFormat": "SendGrid API Key 必须以 SG. 开头",
+  "channelSendgridPublicKeyInvalid": "请填写有效的 SendGrid 验签公钥",
   "channelApiKeyTooShort": "API Key 长度无效",
   "channelCredentialsPairRequired": "{label} ID 和 Secret 必须同时填写",
   "channelCredentialsInitialRequired": "首次连接必须填写完整 {label}",

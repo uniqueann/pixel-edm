@@ -393,7 +393,9 @@ export function ChannelSettings({
                 t(
                   addProvider.provider === "resend"
                     ? "resend.savedSetup"
-                    : "toast.savedNeedTest",
+                    : addProvider.provider === "sendgrid"
+                      ? "sendgrid.savedSetup"
+                      : "toast.savedNeedTest",
                 ),
               );
               refreshList();

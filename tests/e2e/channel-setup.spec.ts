@@ -560,3 +560,108 @@ test("Resend 仅在管理员投递回执通过后验证，撤销令牌后失效"
   await webhook.getByRole("button", { name: /停用/ }).click();
   await expect(testButton).toBeDisabled();
 });
+
+test("SendGrid 仅在管理员投递回执通过后验证，支持追踪与停用清理", async ({
+  page,
+  request,
+}) => {
+  await scenario(request, { sendgrid: true });
+  await login(page);
+  await page.getByRole("button", { name: "添加 SendGrid" }).click();
+  const dialog = page.getByRole("dialog");
+  await expect(
+    dialog.getByRole("combobox", { name: "SendGrid 数据中心" }),
+  ).toBeVisible();
+  await expect(
+    dialog.getByRole("link", { name: "查看 SendGrid 接入教程（新标签页）" }),
+  ).toHaveAttribute("href", "/help#help-sendgrid-setup");
+  await dialog.getByLabel("发件域名", { exact: true }).fill("send.example.com");
+  await dialog
+    .getByLabel("发件地址", { exact: true })
+    .fill("hello@send.example.com");
+  const apiKey = dialog.getByLabel("API Key", { exact: true });
+  await apiKey.fill("local_fixture_only_123456");
+  await dialog.getByRole("button", { name: "保存配置", exact: true }).click();
+  await expect(apiKey).toHaveAttribute("aria-invalid", "true");
+  await expect(apiKey).toHaveAccessibleDescription(
+    /SendGrid API Key 必须以 SG\. 开头/,
+  );
+  await apiKey.fill("SG.local_fixture_only_123456");
+  await dialog.getByRole("button", { name: "保存配置", exact: true }).click();
+
+  const card = page.locator('[data-channel-provider="sendgrid"]');
+  const testButton = card.getByRole("button", { name: "发送测试邮件" });
+  await expect(testButton).toBeDisabled();
+  await expect(card.locator("[data-channel-tracking]")).toHaveCount(1);
+  await expect(card.getByText(/测试前必填/)).toBeVisible();
+  await expect(
+    card.getByText(/本地上限为每秒 10 封、每天 100000 封（UTC 零点重置）/),
+  ).toHaveCount(1);
+
+  await card.getByRole("button", { name: "生成令牌" }).click();
+  await expect(card.getByLabel("HTTPS 目标地址")).toHaveValue(
+    /edm-sendgrid-events\?channel_id=.+&token=.+/,
+  );
+
+  const publicKeyInput = card.getByLabel("验签公钥（Verification Key）");
+  await publicKeyInput.fill("not-a-valid-key");
+  await card.getByRole("button", { name: "保存验签公钥" }).click();
+  await expect(card.getByRole("alert")).toHaveText(
+    "请填写有效的 SendGrid 验签公钥。",
+  );
+  await expect(testButton).toBeDisabled();
+
+  await publicKeyInput.fill(
+    "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEO3pI/ySNpaY7YTSSQpQ6H9pX4K7Tzw1yUxkRO+wxuSTfCTNP2UZ8vBtXEcQuUd09+f8DJdjEbJJFiIWpdo/QFw==",
+  );
+  await card.getByRole("button", { name: "保存验签公钥" }).click();
+  await expect(testButton).toBeEnabled();
+
+  await testButton.click();
+  await expect(
+    card.getByText("已受理，等待投递回执", { exact: true }),
+  ).toBeVisible();
+  await expect(card.getByText("已验证", { exact: true })).toHaveCount(0);
+
+  const refreshButton = card.getByRole("button", { name: "刷新本次测试结果" });
+  await expect(refreshButton).toBeEnabled();
+  const beforeRefresh = await (await request.get(fixtureUrl)).json();
+  expect(beforeRefresh.attempts).toHaveLength(1);
+  await refreshButton.click();
+  await expect(page.getByText("已刷新测试结果")).toBeVisible();
+  const afterRefresh = await (await request.get(fixtureUrl)).json();
+  expect(afterRefresh.attempts).toHaveLength(1);
+  expect(afterRefresh.providerAcceptances).toBe(
+    beforeRefresh.providerAcceptances,
+  );
+
+  await page.reload();
+  await expect(
+    card.getByRole("button", { name: "刷新本次测试结果" }),
+  ).toBeVisible();
+
+  await scenario(request, { operation: "sendgridDelivered" });
+  await card.getByRole("button", { name: "刷新本次测试结果" }).click();
+  await expect(card.getByText("测试邮件已投递，回执验证通过")).toBeVisible();
+
+  // SendGrid 支持打开与点击追踪（无需额外标签名）
+  const tracking = card.locator("[data-channel-tracking]");
+  await tracking.locator("summary").click();
+  await tracking.getByRole("checkbox").check();
+  await tracking.getByRole("button", { name: "保存追踪设置" }).click();
+  await expect(tracking.getByText("已开启", { exact: true })).toBeVisible();
+
+  await page.setViewportSize({ width: 390, height: 844 });
+  await expect
+    .poll(() =>
+      page.evaluate(() => document.documentElement.scrollWidth <= innerWidth),
+    )
+    .toBe(true);
+
+  const webhook = card.locator("[data-channel-webhook]");
+  if (!(await webhook.evaluate((el) => el.hasAttribute("open"))))
+    await webhook.locator("summary").click();
+  page.once("dialog", (confirm) => confirm.accept());
+  await webhook.getByRole("button", { name: /停用/ }).click();
+  await expect(testButton).toBeDisabled();
+});

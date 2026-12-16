@@ -52,9 +52,9 @@
       "regionFieldLabel": "SendGrid 数据中心",
       "trackingFieldHelp": "SendGrid 在 Mail Send 请求中开关打开/点击追踪，无需额外配置字段。",
       "trackingDesc": "开启后，新邮件将通过 SendGrid 统计打开与点击行为；历史活动数据不受影响。",
-      "webhookDesc": "在 SendGrid Event Webhook 中启用 Signed Event，将 HTTPS 目标指向上方地址并填入验签公钥。",
-      "webhookTokenGuide": "Webhook URL 须包含 token= 查询参数，或使用请求头 x-edm-webhook-token。",
-      "secretHelp": "API Key 需具备 Mail Send 权限。"
+      "webhookDesc": "生成令牌后，复制完整地址到 SendGrid Event Webhook，勾选下方事件、开启 Signed Event Webhook 并保存验签公钥。",
+      "webhookTokenGuide": "上方完整地址已包含令牌，仅本次显示。轮换后请立即更新 SendGrid Event Webhook 地址并重新测试。",
+      "secretHelp": "API Key 须以 SG. 开头并具备 Mail Send 权限。"
     },
     "resend": {
       "name": "Resend",
@@ -293,6 +293,7 @@
     "description": "先保存发件身份与访问凭据，再向当前管理员邮箱发送测试。保存配置不代表已通过验证。",
     "directmailGuideLink": "查看 DirectMail 图文开通教程（新标签页）",
     "resendGuideLink": "查看 Resend 接入教程（新标签页）",
+    "sendgridGuideLink": "查看 SendGrid 接入教程（新标签页）",
     "identityLegend": "发件身份",
     "identityHelp": "先在服务商控制台完成发件身份验证，再将相同信息填入下方。",
     "senderAliasLabel": "发件人名称",
@@ -369,5 +370,24 @@
     "description": "先保存发件身份与 API Key，再配置 Webhook 并向管理员邮箱发送测试邮件。",
     "ready": "下一步，发送测试邮件",
     "readyHelp": "系统将在收到本次测试的有效签名投递回执后开放正式发送。"
+  },
+  "sendgrid": {
+    "savedSetup": "配置已保存，下一步配置回执 Webhook",
+    "setup": "先配置回执 Webhook",
+    "setupHelp": "下方生成带令牌的地址并保存验签公钥后，即可发送测试邮件。",
+    "waiting": "已受理，等待投递回执",
+    "waitingHelp": "收到本次测试的有效签名投递回执后才能群发。可刷新结果或检查 SendGrid 的 Event Webhook 记录。",
+    "verified": "测试邮件已投递，回执验证通过",
+    "verifiedHelp": "已确认管理员邮箱服务器接收邮件，可以正式发送。",
+    "failed": "测试未投递，请检查 SendGrid 中的退信、丢弃或抑制记录后重新测试。",
+    "publicKey": "验签公钥（Verification Key）",
+    "savePublicKey": "保存验签公钥",
+    "savedPublicKey": "验签公钥已保存，更换后需重新测试。",
+    "quota": "本地上限为每秒 {rate} 封、每天 {daily} 封（UTC 零点重置）。实际发送还受工作区套餐和 SendGrid 账号额度限制。",
+    "summaryMeta": "{state} · 测试前必填",
+    "description": "先保存发件身份、数据中心与 API Key，再配置 Signed Event Webhook 并向管理员邮箱发送测试邮件。",
+    "ready": "下一步，发送测试邮件",
+    "readyHelp": "系统将在收到本次测试的有效签名投递回执后开放正式发送。",
+    "trackingEventsHint": "若在下方开启打开或点击追踪，请同时在 SendGrid Event Webhook 中勾选 open 与 click。"
   }
 }

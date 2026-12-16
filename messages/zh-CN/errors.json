@@ -64,7 +64,13 @@
     "providerUnavailable": "该发信服务商暂不可用。",
     "snsTopicInvalid": "SNS Topic 配置无效。",
     "sesConfigSetInvalid": "SES 配置集名称无效。",
-    "disconnected": "已断开的发信通道无法执行此操作。"
+    "disconnected": "已断开的发信通道无法执行此操作。",
+    "sendgridPublicKeyInvalid": "请填写有效的 SendGrid 验签公钥。",
+    "sendgridRegionInvalid": "SendGrid 数据中心无效。",
+    "webhookTokenRequired": "请先生成回执令牌。",
+    "sendgridWebhookRequired": "请先生成回执令牌并保存 SendGrid 验签公钥。",
+    "resendWebhookRequired": "请先配置 Resend 回执签名密钥。",
+    "pauseDeliveryBeforeUpdate": "请先暂停正式发送再更新通道凭据。"
   },
   "billing": {
     "unauthenticated": "请先登录。",

@@ -87,6 +87,9 @@ export const DEFAULT_ZH_VALIDATION_MESSAGES: Record<string, string> = {
   "validation.channelResendKeyFormat": "Resend API Key 必须以 re_ 开头",
   "validation.channelResendSecretInvalid": "请填写有效的 Resend 签名密钥",
   "validation.channelSendgridKeyRequired": "首次连接必须填写 SendGrid API Key",
+  "validation.channelSendgridKeyFormat": "SendGrid API Key 必须以 SG. 开头",
+  "validation.channelSendgridPublicKeyInvalid":
+    "请填写有效的 SendGrid 验签公钥",
   "validation.channelApiKeyTooShort": "API Key 长度无效",
   "validation.channelCredentialsPairRequired":
     "{label} ID 和 Secret 必须同时填写",

@@ -38,6 +38,7 @@ import {
   revokeDeliveryWebhook,
   saveDeliveryChannel,
   saveResendSigningSecret,
+  saveSendGridWebhookPublicKey,
   sendDeliveryChannelTest,
   setPrimaryDeliveryChannel,
 } from "./actions";
@@ -134,6 +135,7 @@ export function ChannelDetail({
   const returnFocus = useRef<HTMLButtonElement | null>(null);
   const [testSource, setTestSource] = useState(initialTest);
   const signingInput = useRef<HTMLInputElement>(null);
+  const sendgridKeyInput = useRef<HTMLTextAreaElement>(null);
   const [webhookToken, setWebhookToken] = useState<string | null>(null);
   const [trackingEnabled, setTrackingEnabled] = useState(
     channel?.tracking_enabled ?? false,
@@ -157,10 +159,14 @@ export function ChannelDetail({
     setLastTest((current) => latestTestSnapshot(current, initialTest));
   }
   const resend = provider.provider === "resend";
+  const sendgrid = provider.provider === "sendgrid";
+  const webhookVerifiedChannel = resend || sendgrid;
   const attemptPending = isTestPending(lastTest?.status);
-  const resendWaiting = Boolean(resend && channel?.webhook?.receipt_pending);
+  const receiptWaiting = Boolean(
+    webhookVerifiedChannel && channel?.webhook?.receipt_pending,
+  );
   // 等待投递回执与测试进行中都属于“本次测试尚未完成”：主按钮统一收敛为刷新，避免再次发起测试。
-  const testPending = attemptPending || resendWaiting;
+  const testPending = attemptPending || receiptWaiting;
   // 仅进行中的测试会因通道配置变更而失效；等待回执时保留更新/轮换入口，便于修复 Webhook。
   const mutationBlocked = operation.busy || attemptPending;
   const setupState = channelSetupStateKey(channel, lastTest?.status);
@@ -180,13 +186,24 @@ export function ChannelDetail({
   const providerDisplayName = t(`providers.${provider.provider}.name`);
   const providerShortName = t(`providers.${provider.provider}.shortName`);
   const acceptedLabel = t(`providers.${provider.provider}.acceptedTestLabel`);
-  const needsSecret =
+  const webhookPublicKeyConfigured = Boolean(
+    channel?.webhook?.public_key_configured ??
+    (channel?.provider_config &&
+      typeof channel.provider_config.event_webhook_public_key === "string" &&
+      channel.provider_config.event_webhook_public_key.trim()),
+  );
+  const needsResendSecret =
     resend && canEdit && !channel?.webhook?.signing_secret_configured;
-  const resendState =
-    resend && connected
-      ? needsSecret
+  const needsSendgridWebhook =
+    sendgrid &&
+    canEdit &&
+    (!channel?.webhook?.configured || !webhookPublicKeyConfigured);
+  const needsWebhookConfig = needsResendSecret || needsSendgridWebhook;
+  const receiptState =
+    webhookVerifiedChannel && connected
+      ? needsWebhookConfig
         ? "setup"
-        : resendWaiting
+        : receiptWaiting
           ? "waiting"
           : channel.status === "verified"
             ? "verified"
@@ -240,9 +257,13 @@ export function ChannelDetail({
       toast.success(
         resend && !result.data.webhook?.signing_secret_configured
           ? t("resend.savedSetup")
-          : connected
-            ? t("toast.updatedVerify")
-            : t("toast.savedNeedTest"),
+          : sendgrid &&
+              (!result.data.webhook?.configured ||
+                !result.data.webhook?.public_key_configured)
+            ? t("sendgrid.savedSetup")
+            : connected
+              ? t("toast.updatedVerify")
+              : t("toast.savedNeedTest"),
       );
       onChannelsListChange?.();
       router.refresh();
@@ -405,6 +426,29 @@ export function ChannelDetail({
     });
   }
 
+  function saveSendGridPublicKey() {
+    if (!channel || mutationBlocked || !sendgridKeyInput.current) return;
+    const publicKey = sendgridKeyInput.current.value;
+    perform(startWebhookUpdate, async (request) => {
+      const result = await saveSendGridWebhookPublicKey({
+        workspace_id: workspaceId,
+        channel_id: channel.id,
+        expected_version: channel.version,
+        public_key: publicKey,
+      });
+      if (!request.isCurrent()) return;
+      if ("error" in result) {
+        setActionError(resolveError(result));
+        return;
+      }
+      if (sendgridKeyInput.current) sendgridKeyInput.current.value = "";
+      onChannelChange(result.data);
+      setWebhookToken(null);
+      toast.success(t("sendgrid.savedPublicKey"));
+      router.refresh();
+    });
+  }
+
   function configureWebhook() {
     if (!channel || mutationBlocked) return;
     perform(startWebhookUpdate, async (request) => {
@@ -508,12 +552,6 @@ export function ChannelDetail({
     });
   }
 
-  const webhookPublicKeyConfigured = Boolean(
-    channel?.provider_config &&
-    typeof channel.provider_config.event_webhook_public_key === "string" &&
-    channel.provider_config.event_webhook_public_key.trim(),
-  );
-
   const regionLabel = (() => {
     const region = channel?.region;
     if (!region) return t("regions.unset");
@@ -602,16 +640,21 @@ export function ChannelDetail({
         rate: channel?.rate_per_second ?? provider.default_rate_per_second,
         daily: channel?.daily_quota ?? provider.default_daily_quota,
       })
-    : provider.quota_timezone === "Asia/Shanghai"
-      ? t("capabilities.quotaHintBeijing", {
-          rate: provider.default_rate_per_second,
-          daily: provider.default_daily_quota,
+    : sendgrid
+      ? t("sendgrid.quota", {
+          rate: channel?.rate_per_second ?? provider.default_rate_per_second,
+          daily: channel?.daily_quota ?? provider.default_daily_quota,
         })
-      : t("capabilities.quotaHintTimezone", {
-          rate: provider.default_rate_per_second,
-          daily: provider.default_daily_quota,
-          timezone: provider.quota_timezone,
-        });
+      : provider.quota_timezone === "Asia/Shanghai"
+        ? t("capabilities.quotaHintBeijing", {
+            rate: provider.default_rate_per_second,
+            daily: provider.default_daily_quota,
+          })
+        : t("capabilities.quotaHintTimezone", {
+            rate: provider.default_rate_per_second,
+            daily: provider.default_daily_quota,
+            timezone: provider.quota_timezone,
+          });
 
   return (
     <Card data-channel-provider={provider.provider}>
@@ -657,17 +700,20 @@ export function ChannelDetail({
 
         <div className={styles.status}>
           <h3>
-            {resendState
-              ? t(`resend.${resendState}`)
+            {receiptState
+              ? t(`${provider.provider}.${receiptState}`)
               : t(`setupState.${setupState}.title`)}
           </h3>
           <p className={styles.supporting}>
-            {resendState
-              ? t(`resend.${resendState}Help`)
+            {receiptState
+              ? t(`${provider.provider}.${receiptState}Help`)
               : resend &&
                   channel?.last_error_code === "RESEND_TEST_DELIVERY_FAILED"
                 ? t("resend.failed")
-                : t(`setupState.${setupState}.detail`)}
+                : sendgrid &&
+                    channel?.last_error_code === "SENDGRID_TEST_DELIVERY_FAILED"
+                  ? t("sendgrid.failed")
+                  : t(`setupState.${setupState}.detail`)}
           </p>
           {connected && (
             <p className={styles.supporting}>
@@ -693,8 +739,8 @@ export function ChannelDetail({
                     }
                     disabled={
                       operation.busy ||
-                      needsSecret ||
-                      (resend && !provider.enabled)
+                      needsWebhookConfig ||
+                      (webhookVerifiedChannel && !provider.enabled)
                     }
                     onClick={() => {
                       if (testPending) refreshTest();
@@ -742,7 +788,8 @@ export function ChannelDetail({
                 <Button
                   variant="outline"
                   disabled={
-                    mutationBlocked || (resend && channel.status !== "verified")
+                    mutationBlocked ||
+                    (webhookVerifiedChannel && channel.status !== "verified")
                   }
                   onClick={makePrimary}
                 >
@@ -807,7 +854,7 @@ export function ChannelDetail({
             acceptedLabel={acceptedLabel}
             historical={
               lastTest.status === "accepted" &&
-              !resendWaiting &&
+              !receiptWaiting &&
               (channel?.status !== "verified" || !channel.credential_configured)
             }
           />
@@ -907,16 +954,28 @@ export function ChannelDetail({
           <details
             className={styles.disclosure}
             data-channel-webhook
-            open={resend && needsSecret ? true : undefined}
+            open={
+              (resend && needsResendSecret) ||
+              (sendgrid && needsSendgridWebhook)
+                ? true
+                : undefined
+            }
           >
             <summary>
               {t("webhook.summaryTitle")}{" "}
               <span>
-                {t(resend ? "resend.summaryMeta" : "webhook.summaryMeta", {
-                  state: channel.webhook.configured
-                    ? t("webhook.stateTokenGenerated")
-                    : t("webhook.stateNotConfigured"),
-                })}
+                {t(
+                  resend
+                    ? "resend.summaryMeta"
+                    : sendgrid
+                      ? "sendgrid.summaryMeta"
+                      : "webhook.summaryMeta",
+                  {
+                    state: channel.webhook.configured
+                      ? t("webhook.stateTokenGenerated")
+                      : t("webhook.stateNotConfigured"),
+                  },
+                )}
               </span>
             </summary>
             <div className={`space-y-4 ${styles.disclosureBody}`}>
@@ -943,7 +1002,7 @@ export function ChannelDetail({
                 </Badge>
               </div>
 
-              {(!resend || webhookToken) && (
+              {(!webhookVerifiedChannel || webhookToken) && (
                 <div className="space-y-2">
                   <Label htmlFor={`webhook-endpoint-${channel.id}`}>
                     {t("webhook.endpointLabel")}
@@ -953,7 +1012,7 @@ export function ChannelDetail({
                       id={`webhook-endpoint-${channel.id}`}
                       readOnly
                       value={
-                        resend
+                        webhookVerifiedChannel
                           ? channel.webhook.endpoint + "&token=" + webhookToken
                           : channel.webhook.endpoint
                       }
@@ -966,7 +1025,7 @@ export function ChannelDetail({
                       aria-label={t("webhook.copyEndpointAria")}
                       onClick={() =>
                         copy(
-                          resend
+                          webhookVerifiedChannel
                             ? channel.webhook!.endpoint +
                                 "&token=" +
                                 webhookToken
@@ -1005,7 +1064,7 @@ export function ChannelDetail({
                         placeholder="whsec_…"
                         disabled={mutationBlocked}
                       />
-                      {!needsSecret && (
+                      {!needsResendSecret && (
                         <p className="hint">{t("resend.saved")}</p>
                       )}
                       <Button
@@ -1019,7 +1078,48 @@ export function ChannelDetail({
                   )}
                 </>
               )}
-              {!resend && webhookToken && (
+              {sendgrid && (
+                <>
+                  <p className="text-sm break-words" lang="en">
+                    delivered · bounce · dropped · spamreport · unsubscribe ·
+                    group_unsubscribe
+                  </p>
+                  <p className="hint m-0">{t("sendgrid.trackingEventsHint")}</p>
+                  {webhookToken && (
+                    <p className="hint">
+                      {t("providers.sendgrid.webhookTokenGuide")}
+                    </p>
+                  )}
+                  {channel.webhook.configured && connected && (
+                    <div className="space-y-2">
+                      <Label htmlFor={`sendgrid-public-key-${channel.id}`}>
+                        {t("sendgrid.publicKey")}
+                      </Label>
+                      <textarea
+                        ref={sendgridKeyInput}
+                        id={`sendgrid-public-key-${channel.id}`}
+                        rows={3}
+                        spellCheck={false}
+                        autoComplete="off"
+                        placeholder="MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAE…"
+                        disabled={mutationBlocked}
+                        className="border-input bg-background w-full rounded-md border px-3 py-2 font-mono text-xs"
+                      />
+                      {webhookPublicKeyConfigured && (
+                        <p className="hint">{t("sendgrid.savedPublicKey")}</p>
+                      )}
+                      <Button
+                        type="button"
+                        onClick={saveSendGridPublicKey}
+                        disabled={mutationBlocked}
+                      >
+                        {t("sendgrid.savePublicKey")}
+                      </Button>
+                    </div>
+                  )}
+                </>
+              )}
+              {!webhookVerifiedChannel && webhookToken && (
                 <div className="space-y-2 rounded-lg border border-amber-300 bg-amber-50 p-3 text-amber-950 dark:border-amber-900 dark:bg-amber-950/30 dark:text-amber-100">
                   <p className="text-sm font-medium">
                     {t("webhook.tokenOnceNotice")}

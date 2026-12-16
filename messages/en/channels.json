@@ -52,9 +52,9 @@
       "regionFieldLabel": "SendGrid data center",
       "trackingFieldHelp": "SendGrid toggles open/click tracking directly in Mail Send requests — no extra field required.",
       "trackingDesc": "When enabled, new emails track opens and clicks via SendGrid. Past campaigns are unaffected.",
-      "webhookDesc": "Enable Signed Event Webhook in SendGrid, point the HTTPS URL above, and save the verification public key.",
-      "webhookTokenGuide": "Include token= in the webhook URL or pass it in the x-edm-webhook-token header.",
-      "secretHelp": "API Key must have Mail Send permission."
+      "webhookDesc": "Generate a token, copy the full URL into SendGrid Event Webhook, subscribe to the events below, enable Signed Event Webhook, and save the verification public key.",
+      "webhookTokenGuide": "The full URL above includes the token and is shown once. After rotation, update it in SendGrid Event Webhook and retest.",
+      "secretHelp": "API Key must start with SG. and have Mail Send permission."
     },
     "resend": {
       "name": "Resend",
@@ -293,6 +293,7 @@
     "description": "Save your sender identity and credentials first, then send a test email to the current Admin. Saving does not verify the channel.",
     "directmailGuideLink": "View DirectMail setup guide (new tab)",
     "resendGuideLink": "View Resend setup guide (new tab)",
+    "sendgridGuideLink": "View SendGrid setup guide (new tab)",
     "identityLegend": "Sender identity",
     "identityHelp": "Verify your sender identity in your provider console first, then enter the exact details below.",
     "senderAliasLabel": "From name",
@@ -369,5 +370,24 @@
     "description": "Save the sender and API key, configure the webhook, then send a test to the admin email.",
     "ready": "Send a test email",
     "readyHelp": "Campaign sending requires a signed delivery event for this test."
+  },
+  "sendgrid": {
+    "savedSetup": "Configuration saved. Set up your webhook next.",
+    "setup": "Configure the webhook first",
+    "setupHelp": "Generate the URL and save your verification public key below to send a test.",
+    "waiting": "Accepted, awaiting delivery confirmation",
+    "waitingHelp": "Campaigns require a signed delivery event for this test. Refresh the result or check Event Webhook logs in SendGrid.",
+    "verified": "Test delivered and webhook verified",
+    "verifiedHelp": "The admin’s mail server accepted the message. Campaign sending is available.",
+    "failed": "Delivery failed. Check bounces, drops, or suppressions in SendGrid and retest.",
+    "publicKey": "Verification Key (Public Key)",
+    "savePublicKey": "Save public key",
+    "savedPublicKey": "Verification public key saved. Retest after replacing it.",
+    "quota": "Local limit of {rate}/second and {daily}/day, resetting at midnight UTC. Workspace plan and SendGrid account limits also apply.",
+    "summaryMeta": "{state} · Required before testing",
+    "description": "Save the sender identity, data residency, and API key, configure Signed Event Webhook, then send a test to the admin email.",
+    "ready": "Send a test email",
+    "readyHelp": "Campaign sending requires a signed delivery event for this test.",
+    "trackingEventsHint": "If you enable open or click tracking below, also select open and click in SendGrid Event Webhook."
   }
 }

@@ -303,7 +303,9 @@ export function ChannelFormDialog({
                 {t(
                   provider.provider === "resend"
                     ? "resend.description"
-                    : "dialog.description",
+                    : provider.provider === "sendgrid"
+                      ? "sendgrid.description"
+                      : "dialog.description",
                 )}
               </DialogDescription>
               {provider.provider === "aliyun_directmail" && (
@@ -324,6 +326,16 @@ export function ChannelFormDialog({
                   className="w-fit text-sm underline underline-offset-2"
                 >
                   {t("dialog.resendGuideLink")}
+                </Link>
+              )}
+              {provider.provider === "sendgrid" && (
+                <Link
+                  href="/help#help-sendgrid-setup"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="w-fit text-sm underline underline-offset-2"
+                >
+                  {t("dialog.sendgridGuideLink")}
                 </Link>
               )}
             </DialogHeader>

@@ -53,6 +53,22 @@ const sesConfigSetPattern = /^[A-Za-z0-9_-]+$/;
 const snsTopicArnPattern =
   /^arn:(aws|aws-cn|aws-us-gov):sns:[a-z0-9-]+:[0-9]{12}:[A-Za-z0-9_-]+$/;
 
+/** 客户端与模型层纯 JS 校验 SendGrid SPKI 公钥格式（PEM 或单行 Base64）。 */
+export function isValidSendGridPublicKeyFormat(raw: string): boolean {
+  const stripped = raw
+    .trim()
+    .replace(/-----BEGIN PUBLIC KEY-----/g, "")
+    .replace(/-----END PUBLIC KEY-----/g, "")
+    .replace(/\s+/g, "");
+  if (!stripped || !/^[A-Za-z0-9+/]+={0,2}$/.test(stripped)) return false;
+  try {
+    const decoded = atob(stripped);
+    return decoded.length >= 56 && decoded.length <= 512;
+  } catch {
+    return false;
+  }
+}
+
 function encodeIssue(code: string, params?: Record<string, string | number>) {
   if (!params) return code;
   const search = new URLSearchParams();
@@ -183,6 +199,18 @@ export function createDeliveryChannelInput(options: {
         });
       }
 
+      if (
+        options.provider === "sendgrid" &&
+        value.event_webhook_public_key &&
+        !isValidSendGridPublicKeyFormat(value.event_webhook_public_key)
+      ) {
+        context.addIssue({
+          code: "custom",
+          path: ["event_webhook_public_key"],
+          message: "validation.channelSendgridPublicKeyInvalid",
+        });
+      }
+
       const hasId = Boolean(value.access_key_id);
       const hasSecret = Boolean(value.access_key_secret);
       const credentialLabel =
@@ -205,7 +233,7 @@ export function createDeliveryChannelInput(options: {
         const apiKeyIssue = hasSecret
           ? channelApiKeyIssueCode(
               value.access_key_secret ?? "",
-              options.provider === "resend",
+              options.provider,
             )
           : null;
         if (apiKeyIssue) {
@@ -350,6 +378,7 @@ export type DeliveryChannel = {
   daily_quota?: number;
   webhook?: {
     signing_secret_configured?: boolean;
+    public_key_configured?: boolean;
     receipt_verified_at?: string;
     receipt_pending?: boolean;
     configured: boolean;

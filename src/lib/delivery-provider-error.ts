@@ -121,7 +121,7 @@ const CODE_RULES: {
   },
   {
     test: (code) =>
-      /resend_domain_invalid|mailfromdomainnotverified|sender|mailfrom|domain.*verif|accountsuspended|sendingpaused/.test(
+      /resend_domain_invalid|sendgrid_sender_not_verified|mailfromdomainnotverified|sender|mailfrom|domain.*verif|accountsuspended|sendingpaused/.test(
         code,
       ),
     key: "senderNotVerified",
@@ -135,7 +135,7 @@ const CODE_RULES: {
   },
   {
     test: (code) =>
-      /quota|rate_limit|limitexceeded|throttl|ratelimit|http_429|toomanyrequests|frequency/.test(
+      /sendgrid_credits_exceeded|sendgrid_rate_limit|quota|rate_limit|limitexceeded|throttl|ratelimit|http_429|toomanyrequests|frequency/.test(
         code,
       ),
     key: "rate_limit",
