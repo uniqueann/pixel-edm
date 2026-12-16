@@ -64,7 +64,13 @@
     "providerUnavailable": "This email provider is currently unavailable.",
     "snsTopicInvalid": "Invalid SNS Topic configuration.",
     "sesConfigSetInvalid": "Invalid SES configuration set name.",
-    "disconnected": "This action is unavailable for a disconnected channel."
+    "disconnected": "This action is unavailable for a disconnected channel.",
+    "sendgridPublicKeyInvalid": "Enter a valid SendGrid webhook verification public key.",
+    "sendgridRegionInvalid": "Invalid SendGrid data residency.",
+    "webhookTokenRequired": "Generate a webhook token first.",
+    "sendgridWebhookRequired": "Generate a webhook token and save the SendGrid verification public key first.",
+    "resendWebhookRequired": "Configure the Resend webhook signing secret first.",
+    "pauseDeliveryBeforeUpdate": "Pause active campaign deliveries before updating channel credentials."
   },
   "billing": {
     "unauthenticated": "Please sign in first.",

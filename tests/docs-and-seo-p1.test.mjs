@@ -29,8 +29,8 @@ test("PUBLIC_DOC_SLUGS 与 HELP_SECTION_IDS 严格一致且双语帮助正文完
   const zhSections = getHelpSections("zh-CN");
   const enSections = getHelpSections("en");
 
-  assert.equal(zhSections.length, 11);
-  assert.equal(enSections.length, 11);
+  assert.equal(zhSections.length, 12);
+  assert.equal(enSections.length, 12);
 
   for (const section of zhSections) {
     assert.ok(section.title.trim().length > 0);
@@ -84,12 +84,18 @@ test("PUBLIC_DOC_SLUGS 与 HELP_SECTION_IDS 严格一致且双语帮助正文完
     }
   }
 
-  // 英文搜索 "SendGrid" 须精确匹配 overview 与 sendgrid-future 两章（与 E2E 一致）
+  // 英文搜索 "SendGrid" 须精确匹配 overview、sendgrid-setup 与 sendgrid-future 三章
   const sendgridHits = searchHelpSections(enSections, "SendGrid", "en");
   assert.deepEqual(
     sendgridHits.map((item) => item.slug),
-    ["overview", "sendgrid-future"],
+    ["overview", "sendgrid-setup", "sendgrid-future"],
   );
+
+  // SendGrid 接入教程双语正文须完整且为 6 个步骤
+  const zhSendgrid = getHelpSectionBySlug("sendgrid-setup", "zh-CN");
+  const enSendgrid = getHelpSectionBySlug("sendgrid-setup", "en");
+  assert.ok(zhSendgrid?.steps?.length && zhSendgrid.steps.length === 6);
+  assert.ok(enSendgrid?.steps?.length && enSendgrid.steps.length === 6);
 
   // Resend 章节双语正文与搜索命中须同时存在，且不与 DirectMail 指南混淆
   const zhResend = getHelpSectionBySlug("resend-setup", "zh-CN");
@@ -327,7 +333,7 @@ test("JSON-LD 构建器安全转义并严格同步 EDM_PLAN_CATALOG 报价", () 
     sections: getHelpSections("en"),
   });
   assert.equal(docsIndexLd["@graph"][0]["@type"], "CollectionPage");
-  assert.equal(docsIndexLd["@graph"][0].hasPart.length, 11);
+  assert.equal(docsIndexLd["@graph"][0].hasPart.length, 12);
   assert.equal(docsIndexLd["@graph"][1]["@type"], "BreadcrumbList");
 
   const article = getHelpSectionBySlug("directmail-setup", "en");

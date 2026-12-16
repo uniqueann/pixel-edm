@@ -70,3 +70,34 @@ test("toast 文案不把英文 category 当作标题", () => {
   assert.doesNotMatch(toast.title, /^authentication/i);
   assert.match(toast.description ?? "", /技术信息：/);
 });
+
+test("SendGrid 专属错误码映射为发件身份未验证、限额与数据中心提示", () => {
+  assert.equal(
+    describeDeliveryProviderError({
+      error_category: "configuration",
+      error_code: "SENDGRID_SENDER_NOT_VERIFIED",
+    }).key,
+    "senderNotVerified",
+  );
+  assert.equal(
+    describeDeliveryProviderError({
+      error_category: "configuration",
+      error_code: "SENDGRID_CREDITS_EXCEEDED",
+    }).key,
+    "rate_limit",
+  );
+  assert.equal(
+    describeDeliveryProviderError({
+      error_category: "rate_limit",
+      error_code: "SENDGRID_RATE_LIMIT",
+    }).key,
+    "rate_limit",
+  );
+  assert.equal(
+    describeDeliveryProviderError({
+      error_category: "configuration",
+      error_code: "SENDGRID_API_HOST_INVALID",
+    }).key,
+    "regionMismatch",
+  );
+});

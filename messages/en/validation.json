@@ -60,6 +60,8 @@
   "channelSenderDomainMismatch": "Sender address must belong to the specified sending domain",
   "channelSnsTopicInvalid": "Invalid SNS Topic ARN format",
   "channelSendgridKeyRequired": "SendGrid API Key is required for initial connection",
+  "channelSendgridKeyFormat": "SendGrid API Key must start with SG.",
+  "channelSendgridPublicKeyInvalid": "Enter a valid SendGrid webhook verification public key.",
   "channelApiKeyTooShort": "API Key length is invalid",
   "channelCredentialsPairRequired": "Both {label} ID and Secret are required",
   "channelCredentialsInitialRequired": "Complete {label} credentials are required for initial connection",

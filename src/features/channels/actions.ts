@@ -1,6 +1,11 @@
 "use server";
 
-import { createHash, randomBytes, randomUUID } from "node:crypto";
+import {
+  createHash,
+  createPublicKey,
+  randomBytes,
+  randomUUID,
+} from "node:crypto";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { getContext } from "@/lib/workspace";
@@ -24,6 +29,31 @@ import {
   type DeliveryChannelSummary,
   type DeliveryProviderRecord,
 } from "./registry";
+
+function validateSendGridPublicKey(raw: string): string {
+  const trimmed = raw.trim();
+  const stripped = trimmed
+    .replace(/-----BEGIN PUBLIC KEY-----/g, "")
+    .replace(/-----END PUBLIC KEY-----/g, "")
+    .replace(/\s+/g, "");
+  if (!stripped || !/^[A-Za-z0-9+/]+={0,2}$/.test(stripped)) {
+    throw new AppError("errors.channels.sendgridPublicKeyInvalid");
+  }
+  const pem = `-----BEGIN PUBLIC KEY-----\n${stripped.replace(/(.{64})/g, "$1\n").trimEnd()}\n-----END PUBLIC KEY-----`;
+  try {
+    const key = createPublicKey(pem);
+    if (
+      key.asymmetricKeyType !== "ec" ||
+      key.asymmetricKeyDetails?.namedCurve !== "prime256v1"
+    ) {
+      throw new AppError("errors.channels.sendgridPublicKeyInvalid");
+    }
+  } catch (error) {
+    if (error instanceof AppError) throw error;
+    throw new AppError("errors.channels.sendgridPublicKeyInvalid");
+  }
+  return trimmed;
+}
 
 function deliveryWebhookFunction(provider: string) {
   if (provider === "resend") return "edm-resend-events";
@@ -202,6 +232,11 @@ export async function saveDeliveryChannel(input: unknown) {
           })
         : undefined;
 
+    const sendgridPublicKey =
+      parsed.provider === "sendgrid" && parsed.event_webhook_public_key
+        ? validateSendGridPublicKey(parsed.event_webhook_public_key)
+        : undefined;
+
     const currentConfig = current?.provider_config ?? {};
     const providerConfig =
       parsed.provider === "resend"
@@ -210,9 +245,9 @@ export async function saveDeliveryChannel(input: unknown) {
           ? {
               api_host: parsed.region,
               region: parsed.region,
-              ...(parsed.event_webhook_public_key
+              ...(sendgridPublicKey
                 ? {
-                    event_webhook_public_key: parsed.event_webhook_public_key,
+                    event_webhook_public_key: sendgridPublicKey,
                   }
                 : typeof currentConfig.event_webhook_public_key === "string"
                   ? {
@@ -349,6 +384,43 @@ export async function configureDeliveryWebhook(input: unknown) {
     revalidatePath("/logs");
     return { data: channel, token };
   } catch (error) {
+    return actionError(error);
+  }
+}
+
+export async function saveSendGridWebhookPublicKey(input: unknown) {
+  try {
+    const parsed = deliveryWebhookInput
+      .extend({
+        expected_version: z.number().int().positive(),
+        public_key: z.string().trim().min(1).max(8192),
+      })
+      .parse(input);
+    const publicKey = validateSendGridPublicKey(parsed.public_key);
+    const db = await adminWorkspace(parsed.workspace_id);
+    const { data, error } = await db.rpc("save_sendgrid_webhook_public_key", {
+      payload: {
+        workspace_id: parsed.workspace_id,
+        channel_id: parsed.channel_id,
+        expected_version: parsed.expected_version,
+        public_key: publicKey,
+      },
+    });
+    if (error) throw new Error(error.message);
+    revalidatePath("/settings");
+    return {
+      data: normalizeChannel(
+        data as unknown as DeliveryChannel,
+        supabaseConfig().url,
+      ),
+    };
+  } catch (error) {
+    if (error instanceof z.ZodError) {
+      const issue = error.issues[0];
+      if (issue?.path.includes("public_key")) {
+        return buildActionError("errors.channels.sendgridPublicKeyInvalid");
+      }
+    }
     return actionError(error);
   }
 }

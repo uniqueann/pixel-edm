@@ -7,6 +7,7 @@ export const HELP_SECTION_IDS = [
   "directmail-setup",
   "directmail-channel",
   "resend-setup",
+  "sendgrid-setup",
   "contacts",
   "campaigns",
   "go-live",
@@ -291,6 +292,53 @@ const HELP_SECTIONS_ZH: readonly LocalizedHelpSection[] = [
     relatedSlugs: ["directmail-setup", "go-live", "overview"],
   },
   {
+    id: "sendgrid-setup",
+    slug: "sendgrid-setup",
+    category: "channels",
+    icon: "mail",
+    targetRole: "adminOnly",
+    targetRoleLabel: TARGET_ROLE_LABELS["zh-CN"].adminOnly,
+    title: "接入 SendGrid 发信通道",
+    summary:
+      "从 SendGrid Domain Authentication、Restricted API Key、数据中心选择，到 Signed Event Webhook 验签回执、打开/点击追踪与测试验证的完整步骤。",
+    readingMinutes: 6,
+    keywords: [
+      "SendGrid",
+      "API Key",
+      "Domain Authentication",
+      "Event Webhook",
+      "Signed Event Webhook",
+      "验签公钥",
+      "追踪",
+      "测试邮件",
+      "投递回执",
+    ],
+    intro:
+      "SendGrid 通道使用工作区自己的 SendGrid 账号与完成 Domain Authentication 的发件域名（目前处于开放前验收阶段，功能开放后即可按下列步骤启用）。保存通道配置后必须配置 Signed Event Webhook 与验签公钥，并在收到测试邮件的有效签名送达回执后，通道才会变为已验证并允许正式发送。",
+    steps: [
+      "在 SendGrid 控制台完成 Domain Authentication（建议使用专用子域名如 `send.example.com` 并开启 Automated Security）。若需要开启打开与点击追踪，建议同步配置 Link Branding；若同一根域名已接入 DirectMail，请使用独立子域名以免 DNS 记录冲突。",
+      "在 SendGrid 创建 Restricted Access API Key，仅授予 Mail Send（Full Access）权限（以 `SG.` 开头）。",
+      "进入「设置 → 发信通道 → 添加 SendGrid」，选择与账号匹配的数据中心（全球 `api.sendgrid.com` 或欧盟 `api.eu.sendgrid.com`），填写发件人名称（最多 64 个字符）、发件域名、发件地址（域名须与所填发件域名一致）与选填的回复地址，并填入 API Key 后保存配置。",
+      "展开「投递回执配置」并生成令牌，复制完整 HTTPS 地址。该地址包含仅本次显示的令牌，请勿粘贴到工单、聊天或日志；轮换令牌后须立即更新 SendGrid 中的目标地址并重新测试。",
+      "在 SendGrid 控制台 **Settings → Mail Settings → Event Webhook** 中新建或编辑端点并填入完整 HTTPS 地址，勾选 `Delivered`、`Bounced`、`Dropped`、`Spam Report`、`Unsubscribe`、`Group Unsubscribe`（若需统计打开与点击，请同时勾选 `Open`、`Click`），开启 **Signed Event Webhook** 后复制 Verification Key 并保存到设置页。",
+      "点击「发送测试邮件」，测试只发往当前管理员的已验证邮箱。SendGrid 受理后页面会提示等待投递回执；只有收到本次测试的有效签名 `delivered` 回执，通道才显示「已验证」，之后才能设为主通道并正式发送。",
+    ],
+    bullets: [
+      'SendGrid 支持按通道开关打开与点击追踪：开启后发送带 `clicktracking="off"` 退订链接的 HTML 正文，并显式关闭 `subscription_tracking`；未开启追踪时仅发纯文本并显式关闭请求级追踪，避免被账号默认设置覆盖。',
+      "默认本地限速 10 封/秒、100,000 封/日（UTC 每日 00:00 重置），实际发送还受工作区套餐上限与 SendGrid 账号额度限制；触发 `Maximum credits exceeded` 时系统会自动暂停活动且不会把收件人误写入永久抑制名单。",
+      "与其他系统共用同一 SendGrid 账号时，不携带卖家邮局发送标识的事件会被自动忽略，不会影响工作区客户订阅。",
+      "更换 API Key、数据中心、发件身份、回复地址或验签公钥前，请先暂停正在发送的活动；修改后需要重新发送测试并等待回执验证。断开通道会删除发信 API Key，停用 Webhook 会同时清除保存的验签公钥。",
+    ],
+    note: "首次连接时必须填写完整的新 API Key（以 `SG.` 开头）；更新配置时留空 API Key 表示保留已保存的凭据。只有管理员可以配置通道与验签公钥。",
+    warning:
+      "请勿在聊天、工单或日志中分享 API Key、完整 Webhook 地址或客户名单导出文件。",
+    links: [
+      { label: "前往发信通道设置", href: "/settings#settings-channels" },
+      { label: "关于 SendGrid（即将支持）", href: "/docs/sendgrid-future" },
+    ],
+    relatedSlugs: ["directmail-setup", "resend-setup", "go-live"],
+  },
+  {
     id: "contacts",
     slug: "contacts",
     category: "operations",
@@ -364,10 +412,18 @@ const HELP_SECTIONS_ZH: readonly LocalizedHelpSection[] = [
     readingMinutes: 1,
     keywords: ["SendGrid", "通道适配", "后续规划"],
     bullets: [
-      "SendGrid 发信通道适配正在进行中，将在后续版本面向所有工作区开放。",
-      "开放后支持使用自有的 SendGrid 账号与域名认证发件，并支持送达、打开与点击回执追踪。",
+      "SendGrid 发信通道适配器、Signed Event Webhook 验签与设置引导已内置在代码库中，待生产云资源验收通过后面向工作区开放。",
+      "开放后支持使用自有的 SendGrid 账号、全球/欧盟数据中心与 Domain Authentication 发件域，并支持送达、打开与点击回执追踪。",
     ],
-    relatedSlugs: ["ses-future", "directmail-setup", "overview"],
+    links: [
+      { label: "提前阅读 SendGrid 接入教程", href: "/docs/sendgrid-setup" },
+    ],
+    relatedSlugs: [
+      "sendgrid-setup",
+      "ses-future",
+      "directmail-setup",
+      "overview",
+    ],
   },
   {
     id: "ses-future",
@@ -579,6 +635,59 @@ const HELP_SECTIONS_EN: readonly LocalizedHelpSection[] = [
     relatedSlugs: ["directmail-setup", "go-live", "overview"],
   },
   {
+    id: "sendgrid-setup",
+    slug: "sendgrid-setup",
+    category: "channels",
+    icon: "mail",
+    targetRole: "adminOnly",
+    targetRoleLabel: TARGET_ROLE_LABELS.en.adminOnly,
+    title: "Connect a SendGrid sending channel",
+    summary:
+      "Step-by-step setup covering Domain Authentication, a Restricted Mail Send API key, data residency selection, Signed Event Webhook receipts, engagement tracking, and test verification.",
+    readingMinutes: 6,
+    keywords: [
+      "SendGrid",
+      "API Key",
+      "Domain Authentication",
+      "Event Webhook",
+      "Signed Event Webhook",
+      "Verification Key",
+      "tracking",
+      "test email",
+      "delivery receipt",
+    ],
+    intro:
+      "The SendGrid channel uses your own SendGrid account and Domain Authentication setup (currently awaiting production verification before rollout). After saving the channel, you must also configure Signed Event Webhook with a verification public key and receive a validly signed delivery event for the test email before the channel becomes Verified and formal sending is allowed.",
+    steps: [
+      "Complete Domain Authentication in the SendGrid console (a dedicated subdomain such as `send.example.com` with Automated Security is recommended). If you plan to use open and click tracking, configure Link Branding as well. Keep a separate subdomain if your root domain already uses DirectMail to avoid DNS conflicts.",
+      "Create a Restricted Access SendGrid API key with Mail Send (Full Access) permission only (it starts with `SG.`).",
+      "Go to Settings → Sending channels → Add SendGrid. Choose the matching data residency (Global `api.sendgrid.com` or EU `api.eu.sendgrid.com`), enter the from name (up to 64 characters), sender domain, sender address (its domain must match the sender domain), optional reply-to address, and the API key, then save.",
+      "Expand Delivery receipt configuration, generate a token, and copy the full HTTPS URL. The token in this URL is shown only once — never paste it into tickets, chat, or logs. After rotating the token, update the URL in SendGrid immediately and re-run the test.",
+      "In SendGrid under Settings → Mail Settings → Event Webhook, set the full HTTPS URL and subscribe to `Delivered`, `Bounced`, `Dropped`, `Spam Report`, `Unsubscribe`, and `Group Unsubscribe` (plus `Open` and `Click` if you want engagement tracking). Enable Signed Event Webhook and save the Verification Key in Pixel EDM.",
+      "Click Send test email; tests go strictly to the current Admin's verified email. After SendGrid accepts the request, the page waits for a delivery receipt. The channel becomes Verified only after a validly signed `delivered` event for this test arrives; only then can it be set as primary and used for formal sending.",
+    ],
+    bullets: [
+      'SendGrid supports per-channel open and click tracking: when enabled, Pixel EDM sends an HTML body with `clicktracking="off"` on the unsubscribe link and explicitly disables `subscription_tracking`; when disabled, plain-text only is sent with request-level open and click tracking explicitly turned off.',
+      "Local limits default to 10 emails/second and 100,000 emails/day (resetting at 00:00 UTC), bounded by your workspace plan and SendGrid account limits. `Maximum credits exceeded` drops pause the campaign automatically without adding recipients to workspace suppression.",
+      "Events from other apps sharing the same SendGrid account do not carry Pixel EDM `custom_args` identifiers and are safely ignored without altering contact subscriptions.",
+      "Pause active campaigns before changing the API key, data residency, sender identity, reply-to address, or verification public key. After any change, send a new test and wait for receipt verification. Disconnecting removes sending credentials; disabling the webhook also clears the saved verification public key.",
+    ],
+    note: "A complete new API key starting with `SG.` is required on initial connection. When updating, leave the API key blank to keep the saved credential. Only workspace Admins can configure channels and verification public keys.",
+    warning:
+      "Never share API keys, full webhook URLs, or contact exports in chat, tickets, or logs.",
+    links: [
+      {
+        label: "Open sending channel settings",
+        href: "/settings#settings-channels",
+      },
+      {
+        label: "About SendGrid (coming soon)",
+        href: "/docs/sendgrid-future",
+      },
+    ],
+    relatedSlugs: ["directmail-setup", "resend-setup", "go-live"],
+  },
+  {
     id: "contacts",
     slug: "contacts",
     category: "operations",
@@ -674,10 +783,21 @@ const HELP_SECTIONS_EN: readonly LocalizedHelpSection[] = [
     readingMinutes: 1,
     keywords: ["SendGrid", "provider adapter", "roadmap"],
     bullets: [
-      "SendGrid channel support is rolling out for direct workspace integration across upcoming releases.",
-      "Connect your own SendGrid API key with Domain Authentication and Signed Event Webhook verification for delivery, open, and click tracking.",
+      "SendGrid channel adapters, Signed Event Webhook verification, and setup guides are built into the codebase and rolling out once production cloud verification is complete.",
+      "Once enabled, connect your own SendGrid API key (Global or EU) with Domain Authentication and Signed Event Webhook verification for delivery, open, and click tracking.",
     ],
-    relatedSlugs: ["ses-future", "directmail-setup", "overview"],
+    links: [
+      {
+        label: "Preview the SendGrid setup guide",
+        href: "/docs/sendgrid-setup",
+      },
+    ],
+    relatedSlugs: [
+      "sendgrid-setup",
+      "ses-future",
+      "directmail-setup",
+      "overview",
+    ],
   },
   {
     id: "ses-future",

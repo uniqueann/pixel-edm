@@ -1315,6 +1315,11 @@ export type Database = {
       disconnect_delivery_channel: { Args: { payload: Json }; Returns: Json };
       save_resend_signing_secret: { Args: { payload: Json }; Returns: Json };
       resend_webhook_secret: { Args: { payload: Json }; Returns: Json };
+      save_sendgrid_webhook_public_key: {
+        Args: { payload: Json };
+        Returns: Json;
+      };
+      sendgrid_webhook_config: { Args: { payload: Json }; Returns: Json };
       configure_delivery_webhook: { Args: { payload: Json }; Returns: Json };
       configure_delivery_tracking: { Args: { payload: Json }; Returns: Json };
       revoke_delivery_webhook: { Args: { payload: Json }; Returns: Json };

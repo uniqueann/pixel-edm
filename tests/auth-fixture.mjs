@@ -537,6 +537,18 @@ const server = createServer(async (req, res) => {
         );
         return send(result.rows[0]?.result ?? { status: "missing" });
       }
+      if (input.operation === "sendgridDelivered") {
+        const result = await db.query(
+          `select edm.webhook_ingest_delivery_event(jsonb_build_object(
+          'channel_id',channel_id,'token_digest',token_digest,
+          'test_attempt_id',sendgrid_test_id,'recipient_email','channels@example.test',
+          'provider_message_id','fixture-env-654321','provider_event_type','sendgrid:delivered',
+          'event_type','delivery_succeeded','provider_event_id','fixture-sendgrid-event'
+        )) as result from edm_private.delivery_webhook_tokens where workspace_id=$1 and sendgrid_test_id is not null`,
+          [channelWorkspace],
+        );
+        return send(result.rows[0]?.result ?? { status: "missing" });
+      }
       if (req.method === "GET")
         return send({
           requests: channelRequests,
@@ -636,6 +648,10 @@ const server = createServer(async (req, res) => {
       if (input.resend)
         await db.query(
           "update edm.delivery_providers set enabled=true where provider='resend'",
+        );
+      if (input.sendgrid)
+        await db.query(
+          "update edm.delivery_providers set enabled=true where provider='sendgrid'",
         );
       if (input.multiple) {
         await db.query(
@@ -831,6 +847,7 @@ const server = createServer(async (req, res) => {
           "disconnect_delivery_channel",
           "configure_delivery_tracking",
           "configure_delivery_webhook",
+          "save_sendgrid_webhook_public_key",
           "set_primary_delivery_channel",
         ].includes(rpc)
       ) {
@@ -880,6 +897,7 @@ const server = createServer(async (req, res) => {
         "disconnect_delivery_channel",
         "configure_delivery_webhook",
         "save_resend_signing_secret",
+        "save_sendgrid_webhook_public_key",
         "configure_delivery_tracking",
         "revoke_delivery_webhook",
         "prepare_delivery_test",
