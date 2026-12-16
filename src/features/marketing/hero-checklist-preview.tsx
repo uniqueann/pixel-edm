@@ -19,6 +19,12 @@ const PROVIDER_KEYS = [
 
 type ProviderKey = (typeof PROVIDER_KEYS)[number];
 
+/** 已正式开放的通道展示“已验证 / 已锁定”状态；SES 与 SendGrid 仍仅展示适配器预览。 */
+const LIVE_PROVIDER_KEYS: ReadonlySet<ProviderKey> = new Set([
+  "aliyun_directmail",
+  "resend",
+]);
+
 /** 首页交互式「发前核对单」示例预览组件。 */
 export function HeroChecklistPreview() {
   const t = useTranslations("marketing.hero.checklist");
@@ -26,8 +32,7 @@ export function HeroChecklistPreview() {
   const locale = isAppLocale(rawLocale) ? rawLocale : DEFAULT_LOCALE;
   const baseId = useId();
   const [provider, setProvider] = useState<ProviderKey>("aliyun_directmail");
-  // SES / SendGrid / Resend 目前仅提供适配器预览，不能呈现“已验证 / 可发送”状态。
-  const isLiveProvider = provider === "aliyun_directmail";
+  const isLiveProvider = LIVE_PROVIDER_KEYS.has(provider);
   const { registerTab, handleKeyDown, getTabIndex } = useRovingTablist({
     keys: PROVIDER_KEYS,
     activeKey: provider,
@@ -76,7 +81,7 @@ export function HeroChecklistPreview() {
           aria-label={t("channelHeading")}
         >
           {PROVIDER_KEYS.map((key) => {
-            const comingSoon = key !== "aliyun_directmail";
+            const comingSoon = !LIVE_PROVIDER_KEYS.has(key);
             return (
               <button
                 key={key}
@@ -132,6 +137,11 @@ export function HeroChecklistPreview() {
               </dd>
             </div>
           </dl>
+          {provider === "resend" ? (
+            <p className={styles.providerNote}>
+              {t("providers.resend.trackingNote")}
+            </p>
+          ) : null}
         </div>
       </section>
 

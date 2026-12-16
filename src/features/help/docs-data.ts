@@ -138,7 +138,7 @@ const HELP_SECTIONS_ZH: readonly LocalizedHelpSection[] = [
     readingMinutes: 2,
     keywords: ["工作区", "订阅", "配额", "限制", "主通道", "套餐"],
     intro:
-      "卖家邮局（EDM）以工作区为单位管理订阅客户、邮件模板和发信活动。正式邮件通过你自有的发信服务商账号发出；当前默认使用阿里云邮件推送（DirectMail），Resend 适配器已内置、待验收后开放，更多发信通道（如 Amazon SES、SendGrid）正在适配中。",
+      "卖家邮局（EDM）以工作区为单位管理订阅客户、邮件模板和发信活动。正式邮件通过你自有的发信服务商账号发出；当前可使用阿里云邮件推送（DirectMail）与 Resend，更多发信通道（如 Amazon SES、SendGrid）即将支持。",
     bullets: [
       "每个工作区同时只有一个主发信通道；进行中的活动会锁定创建时的通道，切换主通道不影响已在发送中的任务。",
       "退订与防打扰名单以工作区为准；外部平台的重新订阅不会自动恢复本系统的订阅状态。",
@@ -410,7 +410,7 @@ const HELP_SECTIONS_EN: readonly LocalizedHelpSection[] = [
       "SendGrid",
     ],
     intro:
-      "Pixel EDM organizes subscribed contacts, email templates, and campaigns inside each workspace. Formal emails are sent through your own ESP account — Alibaba Cloud DirectMail by default, with the Resend adapter built in for staged rollout and additional providers such as Amazon SES and SendGrid integrating across workspaces.",
+      "Pixel EDM organizes subscribed contacts, email templates, and campaigns inside each workspace. Formal emails are sent through your own ESP account — Alibaba Cloud DirectMail and Resend are available now, with additional providers such as Amazon SES and SendGrid coming soon.",
     bullets: [
       "Each workspace has one primary sending channel at a time. In-progress campaigns lock the channel selected when created, so switching the primary channel never disrupts active deliveries.",
       "Unsubscribe and suppression lists apply at the workspace level. Re-subscribing on an external platform does not automatically restore subscription status here.",

@@ -96,15 +96,119 @@ test("PUBLIC_DOC_SLUGS 与 HELP_SECTION_IDS 严格一致且双语帮助正文完
   const enResend = getHelpSectionBySlug("resend-setup", "en");
   assert.ok(zhResend?.steps?.length && zhResend.steps.length === 6);
   assert.ok(enResend?.steps?.length && enResend.steps.length === 6);
-  assert.ok(
-    searchHelpSections(enSections, "Resend", "en").some(
-      (item) => item.slug === "resend-setup",
-    ),
+  assert.deepEqual(
+    searchHelpSections(enSections, "Resend", "en").map((item) => item.slug),
+    ["overview", "resend-setup"],
   );
 
   const adj = getAdjacentHelpSections("directmail-setup", "en");
   assert.equal(adj.prev?.slug, "onboarding");
   assert.equal(adj.next?.slug, "directmail-channel");
+});
+
+test("帮助概述与营销文案同步 Resend 已开放、SES / SendGrid 保持即将开放", async () => {
+  const zhOverview = getHelpSectionBySlug("overview", "zh-CN");
+  const enOverview = getHelpSectionBySlug("overview", "en");
+  assert.ok(zhOverview?.intro && enOverview?.intro);
+  assert.match(zhOverview.intro, /DirectMail）与 Resend/);
+  assert.doesNotMatch(zhOverview.intro, /待验收后开放|适配中/);
+  assert.match(zhOverview.intro, /Amazon SES、SendGrid）即将支持/);
+  assert.match(enOverview.intro, /DirectMail and Resend are available now/);
+  assert.doesNotMatch(enOverview.intro, /staged rollout/);
+  assert.match(enOverview.intro, /Amazon SES and SendGrid coming soon/);
+
+  // SES / SendGrid 后续规划章节维持“即将支持 / coming soon”。
+  assert.equal(
+    getHelpSectionBySlug("sendgrid-future", "zh-CN")?.title,
+    "关于 SendGrid（即将支持）",
+  );
+  assert.equal(
+    getHelpSectionBySlug("ses-future", "en")?.title,
+    "About Amazon SES (coming soon)",
+  );
+
+  const zhMarketing = JSON.parse(
+    await readFile("messages/zh-CN/marketing.json", "utf8"),
+  );
+  const enMarketing = JSON.parse(
+    await readFile("messages/en/marketing.json", "utf8"),
+  );
+
+  // 首页、定价与对比核心文案把 Resend 与 DirectMail 并列为已开放通道。
+  assert.match(zhMarketing.meta.homeDescription, /阿里云 DirectMail 或 Resend/);
+  assert.match(
+    enMarketing.meta.homeDescription,
+    /Alibaba Cloud DirectMail or Resend/,
+  );
+  assert.match(zhMarketing.hero.subtitle, /DirectMail 或 Resend/);
+  assert.match(enMarketing.hero.subtitle, /DirectMail or Resend/);
+  assert.match(zhMarketing.hero.checklist.channelHint, /Resend 已开放/);
+  assert.match(enMarketing.hero.checklist.channelHint, /Resend live/);
+  assert.doesNotMatch(
+    zhMarketing.hero.checklist.providers.resend.region,
+    /即将开放/,
+  );
+  assert.doesNotMatch(
+    enMarketing.hero.checklist.providers.resend.region,
+    /coming soon/i,
+  );
+  assert.match(
+    zhMarketing.hero.checklist.providers.resend.trackingNote,
+    /暂不支持打开与点击追踪/,
+  );
+  assert.match(
+    enMarketing.hero.checklist.providers.resend.trackingNote,
+    /Open and click tracking are not supported/,
+  );
+  assert.match(
+    zhMarketing.pricing.comparison.rows.espSupport,
+    /DirectMail、Resend 已开放/,
+  );
+  assert.match(
+    enMarketing.pricing.comparison.rows.espSupport,
+    /DirectMail & Resend live/,
+  );
+  assert.match(
+    zhMarketing.pricing.twoBills.espBody,
+    /当前正式支持阿里云 DirectMail 与 Resend/,
+  );
+  assert.match(
+    enMarketing.pricing.twoBills.espBody,
+    /Alibaba Cloud DirectMail and Resend are live/,
+  );
+
+  // 中英文营销文案不得残留把 Resend 归入“按批次 / 适配中 / staged”的旧短语。
+  const stalePatterns = [
+    /SendGrid 与 Resend/,
+    /SendGrid \/ Resend/,
+    /SendGrid, and Resend/,
+    /SendGrid & Resend/,
+    /Resend 适配器已内置/,
+    /Resend 适配器与回执已内置/,
+    /Resend 适配中/,
+    /Resend staged/,
+  ];
+  const flatten = (node, out = []) => {
+    if (typeof node === "string") out.push(node);
+    else if (node && typeof node === "object") {
+      Object.values(node).forEach((value) => flatten(value, out));
+    }
+    return out;
+  };
+  for (const [locale, marketing] of [
+    ["zh-CN", zhMarketing],
+    ["en", enMarketing],
+  ]) {
+    for (const text of flatten(marketing)) {
+      for (const pattern of stalePatterns) {
+        assert.doesNotMatch(
+          text,
+          pattern,
+          `${locale} 不应残留旧文案 ${pattern}: ${text}`,
+        );
+      }
+    }
+  }
 });
 
 test("DirectMail 图解双语文案与明暗两套 SVG 文件全部就绪", async () => {

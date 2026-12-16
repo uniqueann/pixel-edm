@@ -63,6 +63,43 @@ test("对比页 slugs 与双语文案完整、无硬编码竞品美元报价且�
   assert.equal(formatUsd(EDM_PLAN_CATALOG.team.monthlyUsd), "$44.90");
 });
 
+test("对比页文案同步 Resend 已开放、SES / SendGrid 保持分批开放", async () => {
+  const compareSource = await readFile(
+    "src/features/marketing/compare-data.ts",
+    "utf8",
+  );
+  for (const stale of [
+    "Resend 适配器内置待放开",
+    "SES / SendGrid / Resend 适配中",
+    "SES、SendGrid 与 Resend 适配器已内置待开放",
+    "Amazon SES、SendGrid 与 Resend 适配器与回执已内置待开放",
+    "SES SNS、SendGrid Signed Webhook 与 Resend Webhook 适配器也已内置待放开",
+    "Amazon SES, SendGrid, and Resend adapters built-in for staged rollout",
+    "with Amazon SES, SendGrid, and Resend adapters built-in for staged rollout",
+    "SES, SendGrid & Resend adapters built-in for staged rollout",
+    "preparing for staged SES / SendGrid / Resend rollout",
+    "and Resend webhook adapters built-in for rollout",
+    "Why are Amazon SES, SendGrid, and Resend marked as staged",
+  ]) {
+    assert.equal(
+      compareSource.includes(stale),
+      false,
+      `compare-data.ts 不应残留旧文案: ${stale}`,
+    );
+  }
+  assert.match(compareSource, /DirectMail 与 Resend 已开放/);
+  assert.match(compareSource, /Alibaba Cloud DirectMail and Resend are live/);
+  assert.match(
+    compareSource,
+    /SES & SendGrid adapters built-in for staged rollout/,
+  );
+  assert.match(compareSource, /Resend 首版不含打开与点击追踪/);
+  assert.match(
+    compareSource,
+    /open and click tracking are not supported in this version/,
+  );
+});
+
 test("6 套预置电商模板双语预览正文完整、英文零中文残留", () => {
   const keys = Object.keys(STARTER_TEMPLATE_PREVIEWS["zh-CN"]);
   assert.deepEqual(keys, Object.keys(STARTER_TEMPLATE_PREVIEWS.en));
