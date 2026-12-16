@@ -155,7 +155,7 @@ test("未登录公开首页、定价、模板库、对比页与文档中心路�
   await expect(checklist.getByText("已锁定，待确认发送")).toBeVisible();
   await checklist.getByRole("tab", { name: "Amazon SES" }).click();
   await expect(checklist.getByText(/Easy DKIM · .*MAIL FROM/)).toBeVisible();
-  // 未开放通道只展示适配器预览，不得出现“已验证 / 已锁定”等可发送状态。
+  // SES 与 SendGrid 尚未开放：只展示适配器预览，不得出现“已验证 / 已锁定”等可发送状态。
   await expect(
     checklist.getByRole("tab", { name: "Amazon SES" }),
   ).toContainText("即将开放");
@@ -163,14 +163,23 @@ test("未登录公开首页、定价、模板库、对比页与文档中心路�
   await expect(checklist.getByText("通道已验证")).toHaveCount(0);
   await expect(checklist.getByText("已锁定，待确认发送")).toHaveCount(0);
   await checklist.getByRole("tab", { name: "SendGrid" }).click();
+  await expect(checklist.getByRole("tab", { name: "SendGrid" })).toContainText(
+    "即将开放",
+  );
   await expect(checklist.getByText(/Signed Event Webhook/)).toBeVisible();
   await expect(checklist.getByText("适配器已内置 · 尚未开放")).toBeVisible();
-  await checklist.getByRole("tab", { name: "Resend" }).click();
+  // Resend 已正式开放：与 DirectMail 一样呈现已验证与锁定状态，不再带“即将开放”标签。
+  const resendTab = checklist.getByRole("tab", { name: "Resend" });
+  await resendTab.click();
+  await expect(resendTab).not.toContainText("即将开放");
   await expect(
     checklist.getByText(/Signed Webhook 签名投递回执/),
   ).toBeVisible();
-  await expect(checklist.getByText("适配器已内置 · 尚未开放")).toBeVisible();
-  await expect(checklist.getByText("通道已验证")).toHaveCount(0);
+  await expect(checklist.getByText("发件域名 DNS 验证已通过")).toBeVisible();
+  await expect(checklist.getByText(/首版暂不支持打开与点击追踪/)).toBeVisible();
+  await expect(checklist.getByText("通道已验证")).toBeVisible();
+  await expect(checklist.getByText("已锁定，待确认发送")).toBeVisible();
+  await expect(checklist.getByText("适配器已内置 · 尚未开放")).toHaveCount(0);
   // 切回 DirectMail 后恢复已验证与锁定状态。
   await checklist.getByRole("tab", { name: "阿里云 DirectMail" }).click();
   await expect(checklist.getByText("通道已验证")).toBeVisible();
@@ -915,7 +924,7 @@ test("模板画廊移动端网格、tablist 键盘语义、深色选中态与中
     "aria-labelledby",
     (await sesTab.getAttribute("id"))!,
   );
-  // 键盘切换后仍保持 P1 的“即将开放”语义，不出现可发送状态。
+  // 键盘切换到 SES 后仍保持“即将开放”语义，不出现可发送状态。
   await expect(checklist.getByText("通道已验证")).toHaveCount(0);
   await expect(checklist.getByText("已锁定，待确认发送")).toHaveCount(0);
 
@@ -1172,25 +1181,36 @@ test("P3 套餐标记、CTA 目的地、价格脚注与 SES 说明收敛", async
     page.getByRole("link", { name: "阅读两笔账与竞品对比指南" }),
   ).toHaveAttribute("href", "/compare");
 
-  // 4. SES / SendGrid / Resend 说明收敛：核对单提示只保留“即将开放”，
+  // 4. 通道开放状态收敛：Resend 与 DirectMail 已开放，SES / SendGrid 保留“即将开放”，
   //    接入步骤与 FAQ 保留完整说明。
   await expect(
     page.getByText(
-      "点击切换预览不同自有 ESP 通道配置（SES / SendGrid / Resend 即将开放）",
+      "点击切换预览不同自有 ESP 通道配置（Resend 已开放 · SES / SendGrid 即将开放）",
     ),
   ).toBeVisible();
   await expect(page.getByText(/待生产验收后分批开放/)).toHaveCount(0);
   await expect(page.getByText(/SES 与 SendGrid 适配器待分批开放/)).toHaveCount(
     0,
   );
+  // 落地页明确把 Resend 呈现为已开放通道，而不是“即将开放”。
+  await expect(page.getByText(/连接阿里云 DirectMail 或 Resend/)).toBeVisible();
+  await expect(page.getByRole("tab", { name: "Resend" })).not.toContainText(
+    "即将开放",
+  );
   await expect(
     page.locator("ol li").filter({ hasText: "连接发信账号" }),
-  ).toContainText("Amazon SES、SendGrid 与 Resend 适配器已内置、按批次开放");
+  ).toContainText("当前支持阿里云 DirectMail 与 Resend");
+  await expect(
+    page.locator("ol li").filter({ hasText: "连接发信账号" }),
+  ).toContainText("Amazon SES、SendGrid 适配器已内置、按批次开放");
   const channelFaq = page.locator("details").filter({
     hasText: "软件订阅费用包含 ESP 发信通道费用吗？",
   });
   await expect(channelFaq.locator("p")).toContainText(
-    "Amazon SES、SendGrid 与 Resend 适配器已内置、按批次开放",
+    "当前支持阿里云 DirectMail 与 Resend",
+  );
+  await expect(channelFaq.locator("p")).toContainText(
+    "Amazon SES、SendGrid 适配器已内置、按批次开放",
   );
 
   // 5. 模板预览页脚的“退订”是占位文本，不再带链接样式。
@@ -1232,6 +1252,35 @@ test("P3 套餐标记、CTA 目的地、价格脚注与 SES 说明收敛", async
   await expect(
     page.getByRole("link", { name: "See how the two-bill model compares" }),
   ).toHaveAttribute("href", "/en/compare");
+
+  // 英文落地页同步：Resend 呈现为已开放，并如实说明不提供打开与点击追踪。
+  await expect(
+    page.getByText(/Send through Alibaba Cloud DirectMail or Resend/),
+  ).toBeVisible();
+  const enChecklist = page.getByTestId("hero-checklist-preview");
+  const enResendTab = enChecklist.getByRole("tab", { name: "Resend" });
+  await expect(enResendTab).not.toContainText("Coming soon");
+  await enResendTab.click();
+  await expect(
+    enChecklist.getByText(/Signed webhook delivery receipts/),
+  ).toBeVisible();
+  await expect(
+    enChecklist.getByText(/Open and click tracking are not supported/),
+  ).toBeVisible();
+  await expect(
+    enChecklist.getByText("Verified", { exact: true }),
+  ).toBeVisible();
+  await expect(
+    enChecklist.getByText("Locked · Ready to confirm", { exact: true }),
+  ).toBeVisible();
+  // SES / SendGrid 标签仍保留“Coming soon”，Resend 标签已移除。
+  await expect(
+    enChecklist.getByRole("tab", { name: "Amazon SES" }),
+  ).toContainText("Coming soon");
+  await expect(
+    enChecklist.getByRole("tab", { name: "SendGrid" }),
+  ).toContainText("Coming soon");
+  await expect(enResendTab).not.toContainText("Coming soon");
 
   // 7. /pricing 同样区分“包含”与“上限/不含”，免费 CTA 与目的地保持一致。
   await page.goto("/pricing");

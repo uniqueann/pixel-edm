@@ -1,7 +1,7 @@
 {
   "meta": {
     "homeTitle": "Pixel EDM · Calm Email Marketing on Your Own ESP",
-    "homeDescription": "Connect your own Alibaba Cloud DirectMail account (Amazon SES, SendGrid, and Resend adapters built-in, rolling out in batches). Import consented contacts, preview 6 e-commerce templates, and lock campaign snapshots with zero per-send markup.",
+    "homeDescription": "Connect your own Alibaba Cloud DirectMail or Resend account (Amazon SES and SendGrid adapters built-in, rolling out in batches). Import consented contacts, preview 6 e-commerce templates, and lock campaign snapshots with zero per-send markup.",
     "pricingTitle": "Pricing",
     "pricingDescription": "Compare Pixel EDM Free, Pro, and Team plans. Clear contact and collaboration tiers with zero markup on your own ESP delivery channel.",
     "docsTitle": "Documentation & Sending Guides",
@@ -49,7 +49,7 @@
   },
   "hero": {
     "headline": "Every email from <nw>your own domain.</nw>",
-    "subtitle": "Send through Alibaba Cloud DirectMail with your store’s address. Check the list and message first, then track delivery.",
+    "subtitle": "Send through Alibaba Cloud DirectMail or Resend with your store’s address. Check the list and message first, then track delivery.",
     "primaryCta": "Start free",
     "secondaryCta": "View pricing",
     "signedInCta": "Open workspace",
@@ -59,7 +59,7 @@
       "campaignName": "Autumn Drop · Returning Customer Note",
       "statusLocked": "Locked · Ready to confirm",
       "channelHeading": "1. Channel & domain verification",
-      "channelHint": "Click to inspect ESP channel profiles (SES / SendGrid / Resend coming soon)",
+      "channelHint": "Click to inspect ESP channel profiles (Resend live · SES / SendGrid coming soon)",
       "channelVerified": "Verified",
       "channelPendingBadge": "Adapter built-in · Not yet available",
       "comingSoonTag": "Coming soon",
@@ -101,11 +101,12 @@
         },
         "resend": {
           "label": "Resend",
-          "region": "Global (resend.com · coming soon)",
+          "region": "Global (resend.com)",
           "fromAlias": "Harbor Roast Studio",
           "fromEmail": "hello@harborroast.shop",
-          "dns": "Sender domain DNS verification (adapter built-in)",
-          "receipt": "Signed webhook delivery receipts"
+          "dns": "Sender domain DNS records verified",
+          "receipt": "Signed webhook delivery receipts",
+          "trackingNote": "Open and click tracking are not supported in this version — turn off tracking for this domain in Resend."
         }
       }
     },
@@ -246,11 +247,11 @@
       },
       "c3": {
         "title": "Direct connection to your own ESP",
-        "body": "Alibaba Cloud DirectMail is live across all workspaces today; Amazon SES, SendGrid, and Resend adapters and signed webhook handlers are built-in and rolling out sequentially."
+        "body": "Alibaba Cloud DirectMail and Resend are live across all workspaces today; Amazon SES and SendGrid adapters and signed webhook handlers are built-in and rolling out sequentially."
       }
     },
     "closingTitle": "Create a workspace in one minute and customize all 6 templates",
-    "closingDescription": "No credit card required: edit starter templates, inspect variable previews, and send a live test once your DirectMail domain is ready.",
+    "closingDescription": "No credit card required: edit starter templates, inspect variable previews, and send a live test once your DirectMail or Resend domain is ready.",
     "closingSecondaryPricing": "View plans & limits",
     "closingSecondaryCompare": "Compare architectures"
   },
@@ -260,7 +261,7 @@
     "steps": {
       "s1": {
         "title": "Connect your account",
-        "body": "Verify your domain, enter a store address and send yourself a test email. Alibaba Cloud DirectMail is available now. Access to Amazon SES, SendGrid, and Resend is rolling out in stages."
+        "body": "Verify your domain, enter a store address and send yourself a test email. Alibaba Cloud DirectMail and Resend are available now; Amazon SES and SendGrid adapters are built-in and rolling out in stages."
       },
       "s2": {
         "title": "Review the recipients",
@@ -319,7 +320,7 @@
     "items": {
       "q1": {
         "question": "Does the subscription include email sending fees from my ESP?",
-        "answer": "No. You pay for the workspace and your provider bills you directly for delivery, with no markup from Pixel EDM. Alibaba Cloud DirectMail is available now, with Amazon SES, SendGrid, and Resend rolling out in stages."
+        "answer": "No. You pay for the workspace and your provider bills you directly for delivery, with no markup from Pixel EDM. Alibaba Cloud DirectMail and Resend are available now, with Amazon SES and SendGrid rolling out in stages."
       },
       "q2": {
         "question": "What does Pixel EDM add to DirectMail?",
@@ -408,7 +409,7 @@
       "softwareBody": "Covers contact consent tracking, 6 starter templates, variable preview, pre-send audience snapshot locking, compliance footers, and team roles. Fixed predictable pricing.",
       "softwareNote": "Free $0 · Pro {proMonthly}/mo · Team {teamMonthly}/mo",
       "espTitle": "Bill 2 · Your Own ESP Account",
-      "espBody": "Connect your own sending provider: Alibaba Cloud DirectMail is live today, with Amazon SES, SendGrid, and Resend adapters built-in for staged rollout. Every email dispatches through your verified domain at your provider's native rate.",
+      "espBody": "Connect your own sending provider: Alibaba Cloud DirectMail and Resend are live today, with Amazon SES and SendGrid adapters built-in for staged rollout. Every email dispatches through your verified domain at your provider's native rate.",
       "espNote": "Zero transport markup · Isolated sender reputation · Daily safeguard caps only"
     },
     "comparison": {
@@ -446,7 +447,7 @@
         "auditLogs": "Activity log retention",
         "auditLogsPro": "{days} days",
         "auditLogsTeam": "Full history",
-        "espSupport": "BYO ESP (DirectMail live / SES, SendGrid & Resend staged)",
+        "espSupport": "BYO ESP (DirectMail & Resend live / SES & SendGrid coming soon)",
         "espIncluded": "Included",
         "dailySafeguard": "Platform daily safeguard cap (non-billing)",
         "dailySafeguardFree": "{count} / day",

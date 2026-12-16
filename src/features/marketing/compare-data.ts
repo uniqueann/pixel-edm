@@ -123,7 +123,7 @@ const COMPARE_OVERVIEW: Record<CompareLocale, CompareOverviewSpec> = {
       {
         dimension: "发信通道与域名信誉",
         pixelEdm:
-          "直连自有账号（DirectMail 已开放；SES / SendGrid / Resend 适配器内置待放开），域名信誉完全独立",
+          "直连自有账号（DirectMail 与 Resend 已开放；SES / SendGrid 适配器内置、按批次开放），域名信誉完全独立",
         allInOne: "默认共享平台通道池，独立 IP 或高级隔离通常需高阶套餐",
         diyEsp: "完全使用自有通道与域名，但无统一多通道工作台校验",
       },
@@ -149,7 +149,7 @@ const COMPARE_OVERVIEW: Record<CompareLocale, CompareOverviewSpec> = {
       },
     ],
     closingTitle: "已经清楚自己的边界？一分钟先试用免费工作区",
-    closingDescription: `免费版包含 ${FREE_CONTACTS} 位有效客户、${FREE_CUSTOM_TEMPLATES} 个自定义模板与 ${STARTER_TEMPLATE_COUNT} 套预置模板，支持直接校验你的阿里云 DirectMail 通道。`,
+    closingDescription: `免费版包含 ${FREE_CONTACTS} 位有效客户、${FREE_CUSTOM_TEMPLATES} 个自定义模板与 ${STARTER_TEMPLATE_COUNT} 套预置模板，支持直接校验你的阿里云 DirectMail 或 Resend 通道。`,
   },
   en: {
     title:
@@ -201,7 +201,7 @@ const COMPARE_OVERVIEW: Record<CompareLocale, CompareOverviewSpec> = {
       {
         dimension: "Sending channel & reputation",
         pixelEdm:
-          "BYO account (DirectMail live now; SES, SendGrid & Resend adapters built-in for staged rollout) with isolated domain reputation",
+          "BYO account (DirectMail & Resend live now; SES & SendGrid adapters built-in for staged rollout) with isolated domain reputation",
         allInOne:
           "Shared sending pools by default; dedicated isolation typically gated to upper tiers",
         diyEsp:
@@ -234,7 +234,7 @@ const COMPARE_OVERVIEW: Record<CompareLocale, CompareOverviewSpec> = {
       },
     ],
     closingTitle: "Ready to test the workflow yourself?",
-    closingDescription: `Start free with up to ${FREE_CONTACTS} active contacts, ${FREE_CUSTOM_TEMPLATES} custom templates, and all ${STARTER_TEMPLATE_COUNT} starter templates — connect your Alibaba DirectMail domain in minutes.`,
+    closingDescription: `Start free with up to ${FREE_CONTACTS} active contacts, ${FREE_CUSTOM_TEMPLATES} custom templates, and all ${STARTER_TEMPLATE_COUNT} starter templates — connect your Alibaba DirectMail or Resend domain in minutes.`,
   },
 };
 
@@ -252,7 +252,7 @@ const COMPARE_DETAILS: Record<
       pageTitle: "卖家邮局（Pixel EDM）vs Mailchimp",
       summary:
         "Mailchimp 是老牌全功能视觉营销套件；卖家邮局则将工作台订阅与自有 ESP 通道彻底拆开，把重点放在纯文本送达可控性、防误发快照与中英双语团队协作。",
-      tldr: `如果你希望把邮件通道费用按官方原价直接留在自己的阿里云 DirectMail 账号里（SES、SendGrid 与 Resend 适配器已内置待放开），且日常以通知、回访、上新和轻量促销为主，卖家邮局能提供清晰封顶的软件订阅（专业版 ${PRO_MONTHLY}/月、团队版 ${TEAM_MONTHLY}/月）；如果你重度依赖拖拽式视觉画报排版、多分支自动化客户旅程或第三方应用市场，Mailchimp 更成熟。`,
+      tldr: `如果你希望把邮件通道费用按官方原价直接留在自己的阿里云 DirectMail 或 Resend 账号里（Amazon SES 与 SendGrid 适配器已内置、按批次开放），且日常以通知、回访、上新和轻量促销为主，卖家邮局能提供清晰封顶的软件订阅（专业版 ${PRO_MONTHLY}/月、团队版 ${TEAM_MONTHLY}/月）；如果你重度依赖拖拽式视觉画报排版、多分支自动化客户旅程或第三方应用市场，Mailchimp 更成熟。`,
       tableRows: [
         {
           dimension: "计费与成本结构",
@@ -264,7 +264,7 @@ const COMPARE_DETAILS: Record<
         {
           dimension: "发信通道与域名隔离",
           pixelEdm:
-            "强制直连你自己的 ESP 账号（当前正式开放阿里云 DirectMail；Amazon SES、SendGrid 与 Resend 适配器与回执已内置待开放），域名 SPF/DKIM/DMARC 信誉完全归你自己。",
+            "强制直连你自己的 ESP 账号（当前正式开放阿里云 DirectMail 与 Resend；Amazon SES、SendGrid 适配器与回执已内置待开放），域名 SPF/DKIM/DMARC 信誉完全归你自己。",
           other:
             "默认使用 Mailchimp 共享发送池；多商户共享同一基础设施，独立 IP 仅在更高阶方案提供。",
           advantage: "pixelEdm",
@@ -316,7 +316,7 @@ const COMPARE_DETAILS: Record<
         },
       ],
       bestForUs: [
-        "拥有独立站或外贸品牌，已经（或准备）配置自有发信域名与阿里云 DirectMail（或等待 SES/SendGrid/Resend 开放）的团队。",
+        "拥有独立站或外贸品牌，已经（或准备）配置自有发信域名与阿里云 DirectMail 或 Resend（或等待 SES/SendGrid 开放）的团队。",
         "不想为每封发出邮件支付软件平台加价，且名单中同时有活跃客户与只保留不常发信的留存客户。",
         "重视发前人为核对、运营/管理员职责隔离，以及中英双语团队共同协作的店铺。",
       ],
@@ -343,7 +343,7 @@ const COMPARE_DETAILS: Record<
           id: "mc-q3",
           question: "卖家邮局现在就支持接 Mailchimp 里的同款通道吗？",
           answer:
-            "卖家邮局对接的是底层的云 ESP 账号而非共享营销代发池。目前所有工作区已正式开放阿里云邮件推送（DirectMail）直连；Amazon SES、SendGrid 与 Resend 的适配器及回执处理也已内置代码，待生产云资源验收后逐步开放。",
+            "卖家邮局对接的是底层的云 ESP 账号而非共享营销代发池。目前所有工作区已正式开放阿里云邮件推送（DirectMail）与 Resend 直连；Amazon SES、SendGrid 的适配器及回执处理也已内置代码，待生产云资源验收后逐步开放。",
         },
         {
           id: "mc-q4",
@@ -395,7 +395,7 @@ const COMPARE_DETAILS: Record<
         {
           dimension: "发信通道所有权",
           pixelEdm:
-            "直接使用你的自有 ESP（DirectMail 已上线，SES / SendGrid / Resend 适配中），发送日志与退信事件与你的云账号一一对应。",
+            "直接使用你的自有 ESP（DirectMail 与 Resend 已上线，SES / SendGrid 即将开放），发送日志与退信事件与你的云账号一一对应。",
           other:
             "由平台基础设施统一调度投递，深度配置独立发送域或专属 IP 需更高档位支持。",
           advantage: "pixelEdm",
@@ -418,7 +418,7 @@ const COMPARE_DETAILS: Record<
       bestForUs: [
         "年发信需求稳定但不想被高阶自动化平台月费捆绑的独立站、工贸一体品牌与小团队。",
         "不希望自动化脚本在后台“悄悄给未确认客户发信”，更偏好「准备完 → 预览 → 锁快照 → 管理员点确认」的稳健节奏。",
-        "需要中英文切换后台、支持国内常用支付方式（支付宝/微信支付）以及阿里云 DirectMail 直连的团队。",
+        "需要中英文切换后台、支持国内常用支付方式（支付宝/微信支付）以及阿里云 DirectMail 与 Resend 直连的团队。",
       ],
       bestForOther: [
         "GMV 依赖实时弃购挽回 Flow、浏览流失触发以及精准到单笔订单 ROI 归因的成熟 Shopify 大店。",
@@ -496,7 +496,7 @@ const COMPARE_DETAILS: Record<
         {
           dimension: "回执 Webhook 与状态追踪",
           pixelEdm:
-            "内置阿里云 EventBridge HTTP 验签与事件消费队列（SES SNS、SendGrid Signed Webhook 与 Resend Webhook 适配器也已内置待放开），自动映射接收、送达、退信、打开与点击。",
+            "内置阿里云 EventBridge HTTP 验签与事件消费队列，以及 Resend Signed Webhook 投递回执（SES SNS 与 SendGrid Signed Event Webhook 适配器也已内置待放开），自动映射接收、送达、退信、打开与点击（Resend 首版不含打开与点击追踪）。",
           other:
             "需要自己对接服务商各不相同的 Webhook 签名算法、握手确认逻辑与失败重试补偿。",
           advantage: "pixelEdm",
@@ -518,7 +518,7 @@ const COMPARE_DETAILS: Record<
         },
       ],
       bestForUs: [
-        "已经开通了阿里云 DirectMail 域名和密钥，但不希望团队天天在云控制台裸传 CSV 或找工程师改脚本发邮件。",
+        "已经开通了阿里云 DirectMail 或 Resend 域名和密钥，但不希望团队天天在云控制台裸传 CSV 或找工程师改脚本发邮件。",
         "有专职运营或客服参与撰稿、整理客户名单，需要把「编辑权」和「通道密钥/正式发信确认权」分开的店铺。",
         "重视合规退订（支持中英文收件人）、操作审计记录以及可控并发限速的团队。",
       ],
@@ -542,9 +542,9 @@ const COMPARE_DETAILS: Record<
         {
           id: "byo-q3",
           question:
-            "你们自己写好 SES、SendGrid 和 Resend 适配器了吗？为什么现在还没全部开放？",
+            "你们现在支持哪些自有 ESP 通道？SES 和 SendGrid 什么时候开放？",
           answer:
-            "Amazon SES（含 SNS 签名与配置集）、SendGrid（含 Signed Event Webhook）和 Resend（含 Signed Webhook 投递回执）的适配器、UI 配置字段与 Edge Function 均已在代码库中完成；它们在注册表中保持分批开放状态，待对应云端基础设施与人工端到端验收完成后再逐家放开。",
+            "阿里云 DirectMail 与 Resend 均已正式开放，所有工作区都可以接入：Resend 使用自有账号与已验证域名，通过 Signed Webhook 接收投递回执（首版暂不支持打开与点击追踪）。Amazon SES（含 SNS 签名与配置集）和 SendGrid（含 Signed Event Webhook）的适配器、UI 配置字段与 Edge Function 均已在代码库中完成，目前保持分批开放状态，待对应云端基础设施与人工端到端验收完成后再逐家放开。",
         },
         {
           id: "byo-q4",
@@ -564,7 +564,7 @@ const COMPARE_DETAILS: Record<
       pageTitle: "Pixel EDM vs Mailchimp",
       summary:
         "Mailchimp is a mature all-in-one visual email marketing suite; Pixel EDM separates predictable workspace pricing from your own ESP transport channel with plain-text discipline and pre-send snapshot locks.",
-      tldr: `If you want raw ESP transport billed directly through your own Alibaba Cloud DirectMail account (with Amazon SES, SendGrid, and Resend adapters built-in for staged rollout) plus calm plain-text outreach, Pixel EDM keeps software costs predictable (Pro ${PRO_MONTHLY}/mo, Team ${TEAM_MONTHLY}/mo). If your team relies on drag-and-drop visual newsletters, complex multi-branch journeys, or an app marketplace, Mailchimp is the stronger fit.`,
+      tldr: `If you want raw ESP transport billed directly through your own Alibaba Cloud DirectMail or Resend account (with Amazon SES and SendGrid adapters built-in for staged rollout) plus calm plain-text outreach, Pixel EDM keeps software costs predictable (Pro ${PRO_MONTHLY}/mo, Team ${TEAM_MONTHLY}/mo). If your team relies on drag-and-drop visual newsletters, complex multi-branch journeys, or an app marketplace, Mailchimp is the stronger fit.`,
       tableRows: [
         {
           dimension: "Billing structure",
@@ -576,7 +576,7 @@ const COMPARE_DETAILS: Record<
         {
           dimension: "ESP ownership & reputation",
           pixelEdm:
-            "Mandatory connection to your own ESP account (Alibaba Cloud DirectMail live today; Amazon SES, SendGrid, and Resend adapters built-in for staged rollout). SPF, DKIM, and DMARC stay solely under your domain.",
+            "Mandatory connection to your own ESP account (Alibaba Cloud DirectMail and Resend live today; Amazon SES and SendGrid adapters built-in for staged rollout). SPF, DKIM, and DMARC stay solely under your domain.",
           other:
             "Shared sending infrastructure by default; dedicated IP isolation typically requires upper-tier plans.",
           advantage: "pixelEdm",
@@ -629,7 +629,7 @@ const COMPARE_DETAILS: Record<
         },
       ],
       bestForUs: [
-        "Export and DTC brands already managing (or ready to manage) their own verified sending domain on Alibaba DirectMail — or preparing for staged SES / SendGrid / Resend rollout.",
+        "Export and DTC brands already managing (or ready to manage) their own verified sending domain on Alibaba DirectMail or Resend — or preparing for staged SES / SendGrid rollout.",
         "Teams that want predictable software pricing without paying markup on every email sent.",
         "Cross-border teams that want bilingual English/Chinese support, strict Editor vs. Admin controls, and pre-send snapshot locks.",
       ],
@@ -657,7 +657,7 @@ const COMPARE_DETAILS: Record<
           id: "mc-q3",
           question: "Which ESPs can I connect in Pixel EDM today?",
           answer:
-            "Alibaba Cloud DirectMail is live across all workspaces today. Amazon SES, SendGrid, and Resend adapters, UI forms, and signed webhook handlers are built into the codebase and rolling out in stages after production verification.",
+            "Alibaba Cloud DirectMail and Resend are live across all workspaces today. Amazon SES and SendGrid adapters, UI forms, and signed webhook handlers are built into the codebase and rolling out in stages after production verification.",
         },
         {
           id: "mc-q4",
@@ -711,7 +711,7 @@ const COMPARE_DETAILS: Record<
         {
           dimension: "Sending channel control",
           pixelEdm:
-            "Direct connection to your own ESP account (DirectMail live; SES, SendGrid & Resend adapters built-in for staged rollout) with per-campaign locked provider snapshots.",
+            "Direct connection to your own ESP account (DirectMail and Resend live; SES & SendGrid adapters built-in for staged rollout) with per-campaign locked provider snapshots.",
           other:
             "Managed platform sending infrastructure; dedicated sending isolation is geared toward higher-volume accounts.",
           advantage: "pixelEdm",
@@ -735,7 +735,7 @@ const COMPARE_DETAILS: Record<
       bestForUs: [
         "Export brands and DTC stores tired of paying steep monthly SaaS tiers for features they rarely use.",
         "Teams that prefer intentional, admin-confirmed sends over always-on background automation scripts.",
-        "Bilingual EN/ZH teams using Alibaba DirectMail (or preparing for SES/SendGrid/Resend) with role separation.",
+        "Bilingual EN/ZH teams using Alibaba DirectMail or Resend (or preparing for SES/SendGrid) with role separation.",
       ],
       bestForOther: [
         "High-velocity Shopify Plus stores optimizing automated cart/browse recovery flows and SKU-level revenue attribution.",
@@ -815,7 +815,7 @@ const COMPARE_DETAILS: Record<
         {
           dimension: "Webhook receipt pipelines",
           pixelEdm:
-            "Handles DirectMail EventBridge HTTP receipts out of the box (with SES SNS confirmation, SendGrid Signed Event Webhook, and Resend webhook adapters built-in for rollout).",
+            "Handles DirectMail EventBridge HTTP receipts and Resend signed webhook delivery receipts out of the box (with SES SNS confirmation and SendGrid Signed Event Webhook adapters built-in for rollout).",
           other:
             "Requires implementing and maintaining each ESP's distinct signature verification, handshakes, and retry queues.",
           advantage: "pixelEdm",
@@ -837,7 +837,7 @@ const COMPARE_DETAILS: Record<
         },
       ],
       bestForUs: [
-        "Teams that already have Alibaba DirectMail verified and want operators to import contacts, preview variables, and ship safely without engineering tickets.",
+        "Teams that already have Alibaba DirectMail or Resend verified and want operators to import contacts, preview variables, and ship safely without engineering tickets.",
         "Businesses separating copywriting/list prep (Editors) from API credentials and final send approval (Admins).",
         "Anyone wanting signed bilingual unsubscribe pages and delivery event logs without building internal tools.",
       ],
@@ -862,9 +862,9 @@ const COMPARE_DETAILS: Record<
         {
           id: "byo-q3",
           question:
-            "Why are Amazon SES, SendGrid, and Resend marked as staged if adapters exist in the repo?",
+            "Which ESPs are live today, and when will Amazon SES and SendGrid open?",
           answer:
-            "Full adapters, configuration forms, and webhook functions for Amazon SES, SendGrid, and Resend are already built in code, while the database provider registry enables Alibaba DirectMail first and flips additional providers live only after end-to-end cloud verification.",
+            "Alibaba Cloud DirectMail and Resend are live across all workspaces: Resend connects your own account and verified domain and uses signed webhooks for delivery receipts (open and click tracking are not supported in this version). Full adapters, configuration forms, and webhook functions for Amazon SES (SNS signatures and configuration sets) and SendGrid (Signed Event Webhook) are already built in code; they remain in staged rollout and flip live only after end-to-end cloud verification.",
         },
         {
           id: "byo-q4",
