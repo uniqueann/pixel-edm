@@ -6,7 +6,8 @@
     "store": "店铺信息",
     "channels": "发信通道",
     "billing": "套餐",
-    "appearance": "外观"
+    "appearance": "外观",
+    "ai": "AI 助手"
   },
   "store": {
     "title": "店铺信息",
@@ -53,5 +54,28 @@
     "description": "选择适合你的视觉风格，支持浅色、深色或随系统自动切换。",
     "languageTitle": "界面语言",
     "languageDescription": "切换当前账号的界面显示语言，不会改动已有邮件内容与客户资料。"
+  },
+  "ai": {
+    "title": "AI 助手",
+    "description": "开启后可在邮件模板与活动预览中手动使用。系统不会自动分析或修改邮件。",
+    "adminOnly": "仅管理员可以修改 AI 设置。",
+    "detectionTitle": "AI 检测",
+    "detectionDescription": "检查邮件合规、垃圾邮件风险及品牌一致性。",
+    "optimizationTitle": "AI 优化",
+    "optimizationDescription": "根据检查结果提供主题、正文和品牌表达的修改建议；当前版本不自动生成或替换文案。",
+    "enabled": "已开启",
+    "disabled": "已关闭",
+    "saveButton": "保存 AI 设置",
+    "saving": "保存中…",
+    "savedToast": "AI 设置已保存",
+    "saveFailed": "AI 设置保存失败，请重试。",
+    "versionConflict": "设置已被其他管理员修改，请刷新后重试。",
+    "dirtyHint": "有未保存的更改",
+    "privacyTitle": "数据与隐私",
+    "privacyNote": "默认在本地检查。只有合成样本或经审核的公开模板，且在服务端明确开启外部 AI 时，才允许提交 Google AI 服务；真实客户邮件与未公开文案不会外发。",
+    "feeNote": "仅使用免费额度；额度耗尽或服务不可用时保留本地检查，不切换付费服务。",
+    "remoteUnavailable": "云端 AI 暂不可用，当前仅提供本地检查。",
+    "remoteReadyNote": "云端 AI 已配置：仅符合外发条件的内容才会调用，其余内容仍只做本地检查。",
+    "advisoryNote": "AI 检测与优化结果仅作参考，不改变现有发送前检查、权限与拦截。"
   }
 }

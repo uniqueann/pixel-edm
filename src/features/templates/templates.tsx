@@ -41,6 +41,8 @@ import {
 import { localizeTemplateCategory, localizeTemplateName } from "./localization";
 import { TemplatePreview } from "./template-preview";
 import { TemplateGrid } from "./template-grid";
+import { AiFloatingActions } from "@/features/ai/ai-floating-actions";
+import type { AiToolSettings } from "@/features/ai/model";
 import { ConfirmDialog } from "@/components/confirm-dialog";
 import { useUnsavedEditDialog } from "@/hooks/use-unsaved-edit-dialog";
 import { PlanUsageNote } from "@/features/workspace/plan-usage-note";
@@ -64,6 +66,7 @@ export function Templates({
   mailingAddress,
   senderAlias,
   senderAddress,
+  aiTools,
   canEdit,
   customTemplateQuota,
   data,
@@ -76,6 +79,7 @@ export function Templates({
   mailingAddress: string;
   senderAlias: string;
   senderAddress: string;
+  aiTools: AiToolSettings;
   canEdit: boolean;
   customTemplateQuota: PlanQuota | null;
   data: TemplateList;
@@ -130,6 +134,16 @@ export function Templates({
     busy,
   });
   const validationErrors = validateTemplateText(subject, body);
+  const aiToolsMounted =
+    canEdit &&
+    (aiTools.ai_detection_enabled || aiTools.ai_optimization_enabled);
+  const templateMatchesSaved =
+    editing !== null &&
+    editing !== undefined &&
+    editing.subject === subject &&
+    editing.body === body &&
+    editing.category === category &&
+    editing.name === name;
   const hasFilters = Boolean(filters.q || filters.category);
   const showInitialEmpty = !data.items.length && !hasFilters && !archived;
 
@@ -778,6 +792,38 @@ export function Templates({
                   }}
                 />
               </section>
+              {aiToolsMounted && (
+                <AiFloatingActions
+                  workspaceId={workspace}
+                  settings={aiTools}
+                  canUse={canEdit}
+                  target={{
+                    kind: "template-editor",
+                    templateId: editing?.id,
+                    version: editing?.version,
+                    subject,
+                    body,
+                    category,
+                    name,
+                    matchesSaved: templateMatchesSaved,
+                    onFocusField: (field) => {
+                      setEditorView("edit");
+                      requestAnimationFrame(() => {
+                        if (field === "subject") subjectRef.current?.focus();
+                        else bodyRef.current?.focus();
+                      });
+                    },
+                  }}
+                  localContext={{
+                    workspaceName,
+                    mailingAddress,
+                    senderAlias,
+                    senderAddress,
+                    memberDisplayName: memberName,
+                    memberDisplayNameCustomized,
+                  }}
+                />
+              )}
             </div>
           </div>
           <div
@@ -855,6 +901,18 @@ export function Templates({
               mailingAddress={mailingAddress}
               senderAlias={senderAlias}
               senderAddress={senderAddress}
+            />
+          )}
+          {previewing && aiToolsMounted && (
+            <AiFloatingActions
+              workspaceId={workspace}
+              settings={aiTools}
+              canUse={canEdit}
+              target={{
+                kind: "template-saved",
+                templateId: previewing.id,
+                version: previewing.version,
+              }}
             />
           )}
         </DialogContent>

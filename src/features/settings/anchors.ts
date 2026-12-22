@@ -4,6 +4,7 @@ export const SETTINGS_SECTION_IDS = {
   store: "settings-store",
   profile: "settings-profile",
   channels: "settings-channels",
+  ai: "settings-ai",
   billing: "settings-billing",
   appearance: "settings-appearance",
 } as const;

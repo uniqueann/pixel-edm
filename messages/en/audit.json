@@ -93,7 +93,8 @@
     "fallback_template": "Template action",
     "fallback_delivery": "Delivery action",
     "fallback_team": "Team action",
-    "fallback_other": "Other action"
+    "fallback_other": "Other action",
+    "workspace_ai_settings_updated": "Updated AI assistant settings"
   },
   "shortActions": {
     "contact_created": "Added",

@@ -82,6 +82,7 @@ export default async function Page({
         "campaigns",
         "templates",
         "channels",
+        "ai",
       ])}
     >
       <Campaigns
@@ -92,6 +93,11 @@ export default async function Page({
         mailingAddress={context.workspace.mailing_address}
         senderAlias={primaryChannel?.sender_alias ?? ""}
         senderAddress={primaryChannel?.sender_address ?? ""}
+        aiTools={{
+          ai_detection_enabled: context.workspace.ai_detection_enabled,
+          ai_optimization_enabled: context.workspace.ai_optimization_enabled,
+          ai_settings_version: context.workspace.ai_settings_version,
+        }}
         canEdit={canEdit}
         canSend={canSend}
         maxRecipientsPerCampaign={maxRecipientsPerCampaign}

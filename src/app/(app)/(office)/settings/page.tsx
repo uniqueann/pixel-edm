@@ -17,6 +17,8 @@ import {
   listDeliveryChannels,
   listDeliveryProviders,
 } from "@/features/channels/actions";
+import { AiSettings } from "@/features/settings/ai-settings";
+import { resolveAiRuntimeConfig } from "@/features/ai/decision-client";
 import { ChannelSettings } from "@/features/channels/channel-settings";
 import { credentialStorageReady } from "@/features/channels/credentials";
 import { SETTINGS_SECTION_IDS } from "@/features/settings/anchors";
@@ -144,6 +146,26 @@ export default async function SettingsPage() {
             !mailingAddressProblem(workspace.mailing_address)
           }
           signatureReady={isMemberSenderNameCustomized(member)}
+        />
+      </section>
+      <section
+        id={SETTINGS_SECTION_IDS.ai}
+        className="settings-section mt-7 space-y-3"
+      >
+        <div>
+          <h2>{tSettings("ai.title")}</h2>
+          <p className="hint mt-2 mb-0">{tSettings("ai.description")}</p>
+        </div>
+        <AiSettings
+          key={`${workspace.id}:${role}:${workspace.ai_settings_version}`}
+          workspaceId={workspace.id}
+          initialSettings={{
+            ai_detection_enabled: workspace.ai_detection_enabled,
+            ai_optimization_enabled: workspace.ai_optimization_enabled,
+            ai_settings_version: workspace.ai_settings_version,
+          }}
+          canEdit={role === "admin"}
+          remoteReady={resolveAiRuntimeConfig().externalReady}
         />
       </section>
       {deliveryPlan && (

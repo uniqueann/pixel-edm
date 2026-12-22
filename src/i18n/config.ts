@@ -11,7 +11,7 @@ export const LOCALE_COOKIE = "NEXT_LOCALE";
 /** 语言偏好 Cookie 有效期（1 年）。 */
 export const LOCALE_COOKIE_MAX_AGE = 60 * 60 * 24 * 365;
 
-/** 全部 17 个消息命名空间（与 messages/{locale}/*.json 一一对应）。 */
+/** 全部 18 个消息命名空间（与 messages/{locale}/*.json 一一对应）。 */
 export const ALL_NAMESPACES = [
   "common",
   "shell",
@@ -30,6 +30,7 @@ export const ALL_NAMESPACES = [
   "unsubscribe",
   "errors",
   "validation",
+  "ai",
 ] as const;
 
 export type MessageNamespace = (typeof ALL_NAMESPACES)[number];

@@ -1250,6 +1250,9 @@ export type Database = {
           mailing_address: string;
           created_at: string;
           updated_at: string;
+          ai_detection_enabled: boolean;
+          ai_optimization_enabled: boolean;
+          ai_settings_version: number;
         };
         Insert: {
           id?: string;
@@ -1261,6 +1264,9 @@ export type Database = {
           mailing_address?: string;
           created_at?: string;
           updated_at?: string;
+          ai_detection_enabled?: boolean;
+          ai_optimization_enabled?: boolean;
+          ai_settings_version?: number;
         };
         Update: {
           id?: string;
@@ -1272,6 +1278,9 @@ export type Database = {
           mailing_address?: string;
           created_at?: string;
           updated_at?: string;
+          ai_detection_enabled?: boolean;
+          ai_optimization_enabled?: boolean;
+          ai_settings_version?: number;
         };
         Relationships: [];
       };
@@ -1385,6 +1394,7 @@ export type Database = {
       change_workspace_member_role: { Args: { payload: Json }; Returns: Json };
       remove_workspace_member: { Args: { payload: Json }; Returns: Json };
       transfer_workspace_ownership: { Args: { payload: Json }; Returns: Json };
+      update_workspace_ai_settings: { Args: { payload: Json }; Returns: Json };
     };
     Enums: Record<string, never>;
     CompositeTypes: Record<string, never>;

@@ -4,10 +4,11 @@ import { SETTINGS_SECTION_IDS } from "@/features/settings/anchors";
 
 const sections: {
   id: string;
-  labelKey: "store" | "channels" | "billing" | "appearance";
+  labelKey: "store" | "channels" | "ai" | "billing" | "appearance";
 }[] = [
   { id: SETTINGS_SECTION_IDS.store, labelKey: "store" },
   { id: SETTINGS_SECTION_IDS.channels, labelKey: "channels" },
+  { id: SETTINGS_SECTION_IDS.ai, labelKey: "ai" },
   { id: SETTINGS_SECTION_IDS.billing, labelKey: "billing" },
   { id: SETTINGS_SECTION_IDS.appearance, labelKey: "appearance" },
 ];

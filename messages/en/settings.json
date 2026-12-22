@@ -6,7 +6,8 @@
     "store": "Store",
     "channels": "Channels",
     "billing": "Plan",
-    "appearance": "Appearance"
+    "appearance": "Appearance",
+    "ai": "AI Assistant"
   },
   "store": {
     "title": "Store details",
@@ -53,5 +54,28 @@
     "description": "Choose your preferred visual style: light, dark, or match your system.",
     "languageTitle": "Language",
     "languageDescription": "Switch the interface language for your account. Your email content and contacts remain unchanged."
+  },
+  "ai": {
+    "title": "AI Assistant",
+    "description": "When enabled, you can use these tools manually in the template editor and campaign preview. Nothing runs automatically, and your email is never changed for you.",
+    "adminOnly": "Only administrators can change AI settings.",
+    "detectionTitle": "AI check",
+    "detectionDescription": "Check email compliance, spam risk, and brand consistency.",
+    "optimizationTitle": "AI optimize",
+    "optimizationDescription": "Get concrete suggestions for subject, body, and brand tone based on the review; this version does not generate or replace copy automatically.",
+    "enabled": "On",
+    "disabled": "Off",
+    "saveButton": "Save AI settings",
+    "saving": "Saving…",
+    "savedToast": "AI settings saved",
+    "saveFailed": "Failed to save AI settings. Try again.",
+    "versionConflict": "Settings were changed by another admin. Refresh and try again.",
+    "dirtyHint": "Unsaved changes",
+    "privacyTitle": "Data and privacy",
+    "privacyNote": "Local checks run by default. Only synthetic samples or reviewed public templates may be submitted to Google's free service when remote AI is explicitly enabled on the server. Real customer emails and private copy are never sent externally.",
+    "feeNote": "Free tier only. If quota runs out or the service is unavailable, local checks remain and no paid service is used.",
+    "remoteUnavailable": "Cloud AI is not available yet; only local checks are provided.",
+    "remoteReadyNote": "Cloud AI is configured: only eligible content is sent externally; everything else stays local.",
+    "advisoryNote": "AI check and optimization results are advisory only and do not change existing pre-send checks, permissions, or blocking."
   }
 }

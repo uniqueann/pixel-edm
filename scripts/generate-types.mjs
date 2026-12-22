@@ -54,6 +54,10 @@ try {
     "get_delivery_channel: { Args: {payload:Json}; Returns:Json }",
     "save_delivery_channel: { Args: {payload:Json}; Returns:Json }",
     "disconnect_delivery_channel: { Args: {payload:Json}; Returns:Json }",
+    "save_resend_signing_secret: { Args: {payload:Json}; Returns:Json }",
+    "resend_webhook_secret: { Args: {payload:Json}; Returns:Json }",
+    "save_sendgrid_webhook_public_key: { Args: {payload:Json}; Returns:Json }",
+    "sendgrid_webhook_config: { Args: {payload:Json}; Returns:Json }",
     "configure_delivery_webhook: { Args: {payload:Json}; Returns:Json }",
     "configure_delivery_tracking: { Args: {payload:Json}; Returns:Json }",
     "revoke_delivery_webhook: { Args: {payload:Json}; Returns:Json }",
@@ -89,6 +93,7 @@ try {
     "change_workspace_member_role: { Args: {payload:Json}; Returns:Json }",
     "remove_workspace_member: { Args: {payload:Json}; Returns:Json }",
     "transfer_workspace_ownership: { Args: {payload:Json}; Returns:Json }",
+    "update_workspace_ai_settings: { Args: {payload:Json}; Returns:Json }",
   ].join(";");
   await writeFile(
     "src/lib/supabase/database.types.ts",
