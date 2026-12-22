@@ -55,6 +55,8 @@ import { ConfirmDialog } from "@/components/confirm-dialog";
 import { DeliveryProviderErrorBlock } from "@/components/delivery-provider-error";
 import { useUnsavedEditDialog } from "@/hooks/use-unsaved-edit-dialog";
 import { PlanUsageNote } from "@/features/workspace/plan-usage-note";
+import { AiFloatingActions } from "@/features/ai/ai-floating-actions";
+import type { AiToolSettings } from "@/features/ai/model";
 import {
   isQuotaExhausted,
   type PlanUsage,
@@ -240,6 +242,7 @@ export function Campaigns({
   mailingAddress,
   senderAlias,
   senderAddress,
+  aiTools,
   canEdit,
   canSend,
   maxRecipientsPerCampaign,
@@ -256,6 +259,7 @@ export function Campaigns({
   mailingAddress: string;
   senderAlias: string;
   senderAddress: string;
+  aiTools: AiToolSettings;
   canEdit: boolean;
   canSend: boolean;
   maxRecipientsPerCampaign: number;
@@ -1692,6 +1696,24 @@ export function Campaigns({
               </Button>
             )}
           </div>
+          {previewing &&
+            preview &&
+            !previewLoading &&
+            canEdit &&
+            (aiTools.ai_detection_enabled ||
+              aiTools.ai_optimization_enabled) && (
+              <AiFloatingActions
+                workspaceId={workspace}
+                settings={aiTools}
+                canUse={canEdit}
+                target={{
+                  kind: "campaign",
+                  campaignId: previewing.id,
+                  version: preview.campaign.version,
+                  templateVersion: preview.template.version,
+                }}
+              />
+            )}
         </DialogContent>
       </Dialog>
 

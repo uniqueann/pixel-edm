@@ -41,6 +41,7 @@ export default async function Page({
       messages={pickMessages(messages, [
         ...ROOT_CLIENT_NAMESPACES,
         "templates",
+        "ai",
       ])}
     >
       <Templates
@@ -52,6 +53,11 @@ export default async function Page({
         mailingAddress={context.workspace.mailing_address}
         senderAlias={primaryChannel?.sender_alias ?? ""}
         senderAddress={primaryChannel?.sender_address ?? ""}
+        aiTools={{
+          ai_detection_enabled: context.workspace.ai_detection_enabled,
+          ai_optimization_enabled: context.workspace.ai_optimization_enabled,
+          ai_settings_version: context.workspace.ai_settings_version,
+        }}
         canEdit={context.role !== "viewer"}
         customTemplateQuota={
           planUsageFromDeliveryPlan(deliveryPlan)?.customTemplates ?? null

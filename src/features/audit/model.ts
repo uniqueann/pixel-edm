@@ -46,6 +46,7 @@ export const activityLabels: Record<string, string> = {
   "team.member_removed": "移除团队成员",
   "team.owner_transferred": "转移工作区所有权",
   "workspace.converted_to_team": "升级为团队工作区",
+  "workspace.ai_settings_updated": "更新 AI 助手设置",
 };
 
 export type ActivityFilterGroup =

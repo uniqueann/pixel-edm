@@ -93,7 +93,8 @@
     "fallback_template": "模板相关操作",
     "fallback_delivery": "发信相关操作",
     "fallback_team": "团队相关操作",
-    "fallback_other": "其他操作"
+    "fallback_other": "其他操作",
+    "workspace_ai_settings_updated": "更新 AI 助手设置"
   },
   "shortActions": {
     "contact_created": "添加",

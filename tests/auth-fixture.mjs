@@ -15,7 +15,8 @@ const a = "10000000-0000-4000-8000-000000000001",
   returningUser = "10000000-0000-4000-8000-000000000006",
   freshUser = "10000000-0000-4000-8000-000000000007",
   journeyUser = "10000000-0000-4000-8000-000000000008",
-  mobileJourneyUser = "10000000-0000-4000-8000-000000000009";
+  mobileJourneyUser = "10000000-0000-4000-8000-000000000009",
+  aiUser = "10000000-0000-4000-8000-000000000010";
 const testAccounts = {
   [a]: "owner@example.test",
   [b]: "viewer@example.test",
@@ -26,6 +27,7 @@ const testAccounts = {
   [freshUser]: "fresh@example.test",
   [journeyUser]: "journey@example.test",
   [mobileJourneyUser]: "mobile-journey@example.test",
+  [aiUser]: "ai@example.test",
 };
 await db.exec(`
   insert into auth.users(id,email,email_confirmed_at) values
@@ -37,7 +39,8 @@ await db.exec(`
     ('${returningUser}','returning@example.test',now()),
     ('${freshUser}','fresh@example.test',now()),
     ('${journeyUser}','journey@example.test',now()),
-    ('${mobileJourneyUser}','mobile-journey@example.test',now())
+    ('${mobileJourneyUser}','mobile-journey@example.test',now()),
+    ('${aiUser}','ai@example.test',now())
 `);
 // 首次使用验证使用独立账号和工作区，场景控制不接触现有回归账号。
 const onboardingWorkspaces = [];
@@ -76,6 +79,42 @@ const templateWorkspace = (
 await db.query(
   "update edm.workspaces set name='模板验证邮局', plan='pro' where id=$1",
   [templateWorkspace],
+);
+// AI 助手交互使用独立账号与工作区，避免开关状态影响既有页面与快照。
+const aiWorkspace = (
+  await asUser(db, aiUser, "select edm.initialize_member() as id")
+).rows[0].id;
+await db.query(
+  "update edm.workspaces set name='AI 验证邮局', mailing_address='上海市测试路 4 号', plan='pro' where id=$1",
+  [aiWorkspace],
+);
+await db.query(
+  `insert into edm.contacts(workspace_id,email,name,subscription_status,created_by)
+   values($1,'ai-preview@example.test','AI 预览客户','subscribed',$2)`,
+  [aiWorkspace, aiUser],
+);
+const aiTemplate = (
+  await db.query(
+    "select id from edm.templates where workspace_id=$1 and archived_at is null order by id limit 1",
+    [aiWorkspace],
+  )
+).rows[0].id;
+await asUser(
+  db,
+  aiUser,
+  `select edm.save_campaign('${JSON.stringify({
+    workspace_id: aiWorkspace,
+    name: "AI 预览活动",
+    template_id: aiTemplate,
+    audience_type: "all",
+    variables: {
+      store_name: "AI 验证邮局",
+      sender_name: "Anna Chen",
+      discount: "10%",
+      product: "Canvas Tote",
+      order_number: "#1001",
+    },
+  }).replaceAll("'", "''")}'::jsonb)`,
 );
 const wb = (await asUser(db, b, "select edm.initialize_member() as id")).rows[0]
   .id;
@@ -829,6 +868,7 @@ const server = createServer(async (req, res) => {
           freshUser,
           journeyUser,
           mobileJourneyUser,
+          aiUser,
         ].includes(uid)
       )
         await db.query(
@@ -914,6 +954,7 @@ const server = createServer(async (req, res) => {
         "resolve_delivery_unknown",
         "list_workspace_team",
         "set_member_locale",
+        "update_workspace_ai_settings",
       ].includes(rpc)
     ) {
       const sql = noPayloadRpcs.has(rpc)
@@ -923,7 +964,11 @@ const server = createServer(async (req, res) => {
       return send(result.rows[0].result);
     }
     const table = url.pathname.split("/").pop();
-    if (!["members", "workspaces", "workspace_members"].includes(table))
+    if (
+      !["members", "workspaces", "workspace_members", "templates"].includes(
+        table,
+      )
+    )
       return send({ message: "不存在" }, 404);
     const clauses = [];
     for (const [key, value] of url.searchParams) {

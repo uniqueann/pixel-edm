@@ -247,3 +247,11 @@ DirectMail 全链路回归由既有 `campaign-delivery`、`directmail-events`、
 - `edm_private.assert_editor_write_within_member_cap` 仅 `authenticated` 可执行。九个写入口包装（客户、模板、活动、导入）会先调用它，且仍是 `SECURITY INVOKER`。
 - Security Advisor 没有新增 `edm` 条目。现有提示仍是 `aigc.invitations` 无策略、`public` 函数搜索路径、`public.handle_new_user` / `maybe_reset_profile_quota` 的执行权限，以及 Auth 密码保护，均未修改。
 - 未写入测试订阅或业务数据。应用内取消路由随本分支部署后才在站点可用；同步函数与编辑者席位锁在迁移应用后已对现有调用方生效。旧版 Webhook 若仍把取消写成立即撤销（`cancel_at_period_end = false`），生产上仍会立刻降到 free，直到新代码上线。
+
+### AI 助手开关与浮动入口（2026-12-22，content-up）
+
+- 已在 **content-up**（`gnrhyahjegvcicektebh`）应用 `supabase/migrations/20261222001000_ai_settings.sql`；云端 `apply_migration` 记录版本 `20261222145141`、名称 `20261222001000_ai_settings`（MCP 以应用时刻生成版本号，沿用既有惯例）。仅新增 `edm.workspaces` 三列与 `edm_private.update_workspace_ai_settings` / `edm.update_workspace_ai_settings`，未重放或改写 `aigc`、共享 Auth 及其他项目迁移。
+- 迁移后只读核验：`ai_detection_enabled` / `ai_optimization_enabled` 默认 `false`、`ai_settings_version` 默认 `1` 且带 `> 0` 约束；6 个既有工作区均为默认值，`workspace.ai_settings_updated` 审计仍为 0 行。
+- 权限核验：两个 RPC 均为 `search_path=''`，私有实现 `SECURITY DEFINER`、公开包装 `SECURITY INVOKER`；仅 `authenticated` 可执行，`anon` 与 `aigc_api` 均不可执行。`authenticated` 可读取新增列、仍不可直接 UPDATE 新增列（沿用原列级 `name` / `mailing_address` 权限）。
+- 本地 PGlite 迁移测试（默认关闭、管理员独立保存、乐观版本、审计、非管理员与 `anon`/`aigc_api` 拒绝）与 `ai-messages` ICU 文案测试通过；迁移应用时审计为 0 行，未创建测试账号或写入测试模板、活动、客户。
+- 预览验收（`feat/ai-tools-toggle-floating-actions` @ `9911f52`，预览部署 `dpl_ChH7DcuyrNjX613xxh1ME5be1kze`）：使用既有工作区管理员登录态（Pixel）确认 `/settings#settings-ai` 初始双关且 `aria-checked="false"`；开启双开关保存成功并刷新保持，已保存模板预览出现 AI 检测/优化浮动入口，未自动请求；手动检测经 `/api/ai/review` 返回 200、状态为 `local_only`；草稿未知变量与优化建议分别渲染为「使用了未知变量 {{unknown}}…」「…例如 {{name}}、{{discount}}。」且草稿不发起网络请求；随后恢复双关并确认浮动入口消失。验收期间工作区 Pixel 版本由 1 升至 3，新增 2 条 `workspace.ai_settings_updated` 审计（开启 true/true v2、恢复 false/false v3），其余工作区未改动。

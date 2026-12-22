@@ -6,7 +6,7 @@ import {
 
 export type MessagesMap = Record<MessageNamespace, Record<string, unknown>>;
 
-/** 显式映射 17 个 JSON 动态导入路径，确保构建期静态分析完整收录全部语言包。 */
+/** 显式映射 18 个 JSON 动态导入路径，确保构建期静态分析完整收录全部语言包。 */
 const NAMESPACE_LOADERS: Record<
   MessageNamespace,
   (locale: AppLocale) => Promise<Record<string, unknown>>
@@ -45,9 +45,11 @@ const NAMESPACE_LOADERS: Record<
     import(`../../messages/${locale}/errors.json`).then((m) => m.default),
   validation: (locale) =>
     import(`../../messages/${locale}/validation.json`).then((m) => m.default),
+  ai: (locale) =>
+    import(`../../messages/${locale}/ai.json`).then((m) => m.default),
 };
 
-/** 按指定命名空间列表按需加载消息包，避免公开页读取全站 17 个 JSON。 */
+/** 按指定命名空间列表按需加载消息包，避免公开页读取全站 18 个 JSON。 */
 export async function loadMessagesByNamespaces(
   locale: AppLocale,
   namespaces: readonly MessageNamespace[],
@@ -62,7 +64,7 @@ export async function loadMessagesByNamespaces(
   return Object.fromEntries(entries);
 }
 
-/** 按 locale 加载全部 17 个 namespace JSON。 */
+/** 按 locale 加载全部 18 个 namespace JSON。 */
 export async function loadMessages(locale: AppLocale): Promise<MessagesMap> {
   return (await loadMessagesByNamespaces(
     locale,
