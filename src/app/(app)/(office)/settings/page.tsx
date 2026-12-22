@@ -18,6 +18,10 @@ import {
   listDeliveryProviders,
 } from "@/features/channels/actions";
 import { AiSettings } from "@/features/settings/ai-settings";
+import {
+  hasAiSettingsColumns,
+  normalizeAiToolSettings,
+} from "@/features/ai/model";
 import { resolveAiRuntimeConfig } from "@/features/ai/decision-client";
 import { ChannelSettings } from "@/features/channels/channel-settings";
 import { credentialStorageReady } from "@/features/channels/credentials";
@@ -63,6 +67,9 @@ export default async function SettingsPage() {
       }),
     );
   }
+  // 缺列时仍渲染安全默认值（关闭、版本 1），并交由 UI 展示迁移缺失提示。
+  const aiSchemaReady = hasAiSettingsColumns(workspace);
+  const aiSettings = normalizeAiToolSettings(workspace);
   const [locale, messages, tSettings] = await Promise.all([
     getLocale(),
     getMessages(),
@@ -157,13 +164,10 @@ export default async function SettingsPage() {
           <p className="hint mt-2 mb-0">{tSettings("ai.description")}</p>
         </div>
         <AiSettings
-          key={`${workspace.id}:${role}:${workspace.ai_settings_version}`}
+          key={`${workspace.id}:${role}:${aiSettings.ai_settings_version}`}
           workspaceId={workspace.id}
-          initialSettings={{
-            ai_detection_enabled: workspace.ai_detection_enabled,
-            ai_optimization_enabled: workspace.ai_optimization_enabled,
-            ai_settings_version: workspace.ai_settings_version,
-          }}
+          initialSettings={aiSettings}
+          schemaReady={aiSchemaReady}
           canEdit={role === "admin"}
           remoteReady={resolveAiRuntimeConfig().externalReady}
         />

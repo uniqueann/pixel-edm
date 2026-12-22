@@ -60,7 +60,7 @@
     "bodyEmpty": "The body is empty. Add email content.",
     "subjectNewline": "The subject contains a line break, which may display poorly in email clients.",
     "variableSyntax": "Variable “{raw}” has invalid syntax. Check the braces and variable name.",
-    "variableUnknown": "Unknown variable {{key}} is used. Use a supported variable instead.",
+    "variableUnknown": "Unknown variable '{{'{key}'}}' is used. Use a supported variable instead.",
     "bracesUnclosed": "Unclosed double braces found. Check the variable syntax.",
     "mailingAddressInvalid": "The footer mailing address is missing or invalid. Fix it in settings.",
     "senderAddressMissing": "The primary channel has no valid sender address.",
@@ -92,7 +92,7 @@
     "semanticCtaFair": "Semantic check rated the call to action fair ({score}/5). Make it clearer."
   },
   "suggestions": {
-    "fixTemplateVariables": "Use supported variables and close the double braces, such as {{name}} and {{discount}}.",
+    "fixTemplateVariables": "Use supported variables and close the double braces, such as '{{name}}' and '{{discount}}'.",
     "fixSubjectNewline": "Remove line breaks from the subject and keep it on one line.",
     "shortenSubject": "Trim the subject to about 60 characters and keep one core selling point.",
     "reduceExclamation": "Reduce repeated exclamation marks to a single one.",

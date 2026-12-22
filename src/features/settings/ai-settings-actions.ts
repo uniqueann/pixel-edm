@@ -13,12 +13,40 @@ const aiSettingsInput = z.object({
   expected_version: z.number().int().positive(),
 });
 
+/** 识别数据库迁移尚未应用导致的缺函数/缺列错误。 */
+function isAiSettingsSchemaMissing(error: {
+  code?: string | null;
+  message?: string | null;
+}) {
+  const code = error.code ?? "";
+  const message = error.message ?? "";
+  return (
+    ["PGRST202", "PGRST204", "42883", "42703"].includes(code) ||
+    /Could not find the function|update_workspace_ai_settings.*does not exist|ai_settings_version.*does not exist/i.test(
+      message,
+    )
+  );
+}
+
 /** 保存工作区 AI 助手开关：仅管理员可改，带乐观版本校验。 */
 export async function saveWorkspaceAiSettings(
   input: unknown,
 ): Promise<AiSettingsSaveResult> {
   const parsed = aiSettingsInput.safeParse(input);
   if (!parsed.success) {
+    // 旧页面在缺列时会拿不到 expected_version，明确提示迁移未应用而非泛化参数错误。
+    const raw = input as Record<string, unknown> | null;
+    if (
+      raw !== null &&
+      typeof raw === "object" &&
+      (raw.expected_version === undefined || raw.expected_version === null)
+    ) {
+      return {
+        ok: false,
+        error: "AI 设置的数据库迁移尚未应用，暂时无法保存。",
+        errorCode: "schemaMissing",
+      };
+    }
     return {
       ok: false,
       error: "设置参数无效，请刷新后重试。",
@@ -46,6 +74,13 @@ export async function saveWorkspaceAiSettings(
   });
   if (error || !data) {
     const message = error?.message ?? "";
+    if (error && isAiSettingsSchemaMissing(error)) {
+      return {
+        ok: false,
+        error: "AI 设置的数据库迁移尚未应用，暂时无法保存。",
+        errorCode: "schemaMissing",
+      };
+    }
     if (message.includes("已被其他管理员修改")) {
       return {
         ok: false,

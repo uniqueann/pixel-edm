@@ -60,7 +60,7 @@
     "bodyEmpty": "邮件正文为空，请补充正文。",
     "subjectNewline": "邮件主题包含换行，可能影响邮件客户端显示。",
     "variableSyntax": "变量“{raw}”语法无效，请检查双花括号与变量名。",
-    "variableUnknown": "使用了未知变量 {{key}}，请改用支持的变量。",
+    "variableUnknown": "使用了未知变量 '{{'{key}'}}'，请改用支持的变量。",
     "bracesUnclosed": "存在未闭合的双花括号，请检查变量写法。",
     "mailingAddressInvalid": "页脚实体地址缺失或无效，请在设置中修正。",
     "senderAddressMissing": "主发信通道尚未配置有效的发件地址。",
@@ -92,7 +92,7 @@
     "semanticCtaFair": "语义检查提示行动引导评分一般（{score}/5），可进一步明确。"
   },
   "suggestions": {
-    "fixTemplateVariables": "改用支持的变量并补全双花括号，例如 {{name}}、{{discount}}。",
+    "fixTemplateVariables": "改用支持的变量并补全双花括号，例如 '{{name}}'、'{{discount}}'。",
     "fixSubjectNewline": "去掉主题中的换行符，保持单行主题。",
     "shortenSubject": "把主题压缩到约 60 个字符内，突出一个核心卖点。",
     "reduceExclamation": "减少连续感叹号，保留一个即可。",

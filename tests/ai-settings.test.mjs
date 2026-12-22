@@ -1,6 +1,38 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { createDatabase, asUser } from "./database-helper.mjs";
+import {
+  hasAiSettingsColumns,
+  normalizeAiToolSettings,
+} from "../src/features/ai/model.ts";
+
+test("AI 设置降级：缺列时规范化为关闭与版本 1，并识别迁移未就绪", () => {
+  const fallback = {
+    ai_detection_enabled: false,
+    ai_optimization_enabled: false,
+    ai_settings_version: 1,
+  };
+  assert.deepEqual(normalizeAiToolSettings(undefined), fallback);
+  assert.deepEqual(normalizeAiToolSettings({}), fallback);
+  assert.equal(hasAiSettingsColumns(undefined), false);
+  assert.equal(hasAiSettingsColumns({}), false);
+  assert.equal(
+    hasAiSettingsColumns({
+      ai_detection_enabled: true,
+      ai_optimization_enabled: false,
+      ai_settings_version: 0,
+    }),
+    false,
+  );
+
+  const saved = {
+    ai_detection_enabled: true,
+    ai_optimization_enabled: false,
+    ai_settings_version: 3,
+  };
+  assert.deepEqual(normalizeAiToolSettings(saved), saved);
+  assert.equal(hasAiSettingsColumns(saved), true);
+});
 
 test("AI 助手设置：默认关闭、管理员可改、版本并发与权限隔离", async (t) => {
   const db = await createDatabase();

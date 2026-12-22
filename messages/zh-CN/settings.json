@@ -70,6 +70,7 @@
     "savedToast": "AI 设置已保存",
     "saveFailed": "AI 设置保存失败，请重试。",
     "versionConflict": "设置已被其他管理员修改，请刷新后重试。",
+    "schemaMissing": "AI 设置的数据库迁移尚未应用，暂时无法保存。请管理员应用迁移后刷新页面。",
     "dirtyHint": "有未保存的更改",
     "privacyTitle": "数据与隐私",
     "privacyNote": "默认在本地检查。只有合成样本或经审核的公开模板，且在服务端明确开启外部 AI 时，才允许提交 Google AI 服务；真实客户邮件与未公开文案不会外发。",

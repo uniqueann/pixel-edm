@@ -70,6 +70,7 @@
     "savedToast": "AI settings saved",
     "saveFailed": "Failed to save AI settings. Try again.",
     "versionConflict": "Settings were changed by another admin. Refresh and try again.",
+    "schemaMissing": "The AI settings database migration has not been applied, so saving is unavailable. An administrator must apply the migration, then refresh the page.",
     "dirtyHint": "Unsaved changes",
     "privacyTitle": "Data and privacy",
     "privacyNote": "Local checks run by default. Only synthetic samples or reviewed public templates may be submitted to Google's free service when remote AI is explicitly enabled on the server. Real customer emails and private copy are never sent externally.",
