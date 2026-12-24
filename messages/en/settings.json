@@ -73,8 +73,8 @@
     "schemaMissing": "The AI settings database migration has not been applied, so saving is unavailable. An administrator must apply the migration, then refresh the page.",
     "dirtyHint": "Unsaved changes",
     "privacyTitle": "Data and privacy",
-    "privacyNote": "Local checks run by default. Only synthetic samples or reviewed public templates may be submitted to Google's free service when remote AI is explicitly enabled on the server. Real customer emails and private copy are never sent externally.",
-    "feeNote": "Free tier only. If quota runs out or the service is unavailable, local checks remain and no paid service is used.",
+    "privacyNote": "Local checks run by default. Only synthetic samples or reviewed public templates may be sent to Gemini Decision 2 via Vercel AI Gateway when remote AI is explicitly enabled on the server. Real customer emails and private copy are never sent externally.",
+    "feeNote": "Runs only within verified available allowance. If quota is exhausted, rate-limited, or unavailable, local checks remain with no paid fallback.",
     "remoteUnavailable": "Cloud AI is not available yet; only local checks are provided.",
     "remoteReadyNote": "Cloud AI is configured: only eligible content is sent externally; everything else stays local.",
     "advisoryNote": "AI check and optimization results are advisory only and do not change existing pre-send checks, permissions, or blocking."
