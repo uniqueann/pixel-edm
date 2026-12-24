@@ -52,6 +52,23 @@ test("AI 助手：默认关闭 → 开启开关后才出现浮动按钮 → 手�
   await expect(page.getByTestId("ai-remote-status")).toContainText(
     "云端 AI 暂不可用，当前仅提供本地检查。",
   );
+  const remoteNotice = page.getByTestId("ai-remote-content-notice");
+  await expect(remoteNotice).toBeVisible();
+  await expect(remoteNotice).toContainText("Vercel AI Gateway");
+  await expect(remoteNotice).toContainText("Gemini Decision 2");
+  await expect(remoteNotice).toContainText("{{变量}}");
+  await expect(remoteNotice).toContainText("不会被遮蔽");
+  await expect(remoteNotice).toContainText("关闭开关后即停止外发");
+  await expect(
+    page.getByText(
+      "开启后手动检测时，会将已保存文案（已脱敏）发送至 Vercel AI Gateway；仅管理员可修改本开关。",
+    ),
+  ).toBeVisible();
+  await expect(
+    page.getByText(
+      "开启后手动优化时，会将已保存文案（已脱敏）发送至 Vercel AI Gateway；仅管理员可修改本开关。",
+    ),
+  ).toBeVisible();
 
   await page.goto("/templates");
   await page.getByRole("button", { name: "预览", exact: true }).first().click();
@@ -70,11 +87,29 @@ test("AI 助手：默认关闭 → 开启开关后才出现浮动按钮 → 手�
   await editor.getByRole("button", { name: "取消", exact: true }).click();
   await discardUnsavedChangesIfNeeded(page);
 
-  // 2. 仅开启 AI 检测：模板草稿只做本地检查，不产生网络请求，文案不被改写。
+  // 2. 仅开启 AI 检测：先校验开启确认弹窗（取消不保存、保留草稿），确认后才保存。
   await openAiSettings(page);
   await detectionSwitch.click();
   await expect(detectionSwitch).toHaveAttribute("aria-checked", "true");
   await page.getByTestId("ai-settings-save").click();
+  const enableConfirm = page.getByTestId("confirm-dialog");
+  await expect(enableConfirm).toBeVisible();
+  await expect(enableConfirm).toContainText("确认开启 AI 助手？");
+  await expect(enableConfirm).toContainText("Vercel AI Gateway");
+  await expect(enableConfirm).toContainText("费用");
+  await enableConfirm
+    .getByRole("button", { name: "取消", exact: true })
+    .click();
+  await expect(enableConfirm).toHaveCount(0);
+  await expect(detectionSwitch).toHaveAttribute("aria-checked", "true");
+  await expect(page.getByTestId("ai-settings-save")).toBeEnabled();
+  await expect(page.getByText("AI 设置已保存")).toHaveCount(0);
+
+  await page.getByTestId("ai-settings-save").click();
+  await expect(enableConfirm).toBeVisible();
+  await enableConfirm
+    .getByRole("button", { name: "确认开启并保存", exact: true })
+    .click();
   await expect(page.getByText("AI 设置已保存")).toBeVisible();
   await expect(page.getByTestId("ai-settings-save")).toBeDisabled();
   await page.reload();
@@ -134,6 +169,11 @@ test("AI 助手：默认关闭 → 开启开关后才出现浮动按钮 → 手�
   await openAiSettings(page);
   await page.getByTestId("ai-toggle-optimization").click();
   await page.getByTestId("ai-settings-save").click();
+  const optimizeConfirm = page.getByTestId("confirm-dialog");
+  await expect(optimizeConfirm).toBeVisible();
+  await optimizeConfirm
+    .getByRole("button", { name: "确认开启并保存", exact: true })
+    .click();
   await expect(page.getByText("AI 设置已保存")).toBeVisible();
   await page.reload();
   await expect(page.getByTestId("ai-toggle-detection")).toHaveAttribute(
@@ -238,11 +278,12 @@ test("AI 助手：默认关闭 → 开启开关后才出现浮动按钮 → 手�
   ).toBeVisible();
   await dialog.getByRole("button", { name: "关闭", exact: true }).click();
 
-  // 6. 关闭开关后，已保存模板预览不再出现 AI 入口。
+  // 6. 关闭开关无需确认弹窗，保存后已保存模板预览不再出现 AI 入口。
   await openAiSettings(page);
   await page.getByTestId("ai-toggle-detection").click();
   await page.getByTestId("ai-toggle-optimization").click();
   await page.getByTestId("ai-settings-save").click();
+  await expect(page.getByTestId("confirm-dialog")).toHaveCount(0);
   await expect(page.getByText("AI 设置已保存")).toBeVisible();
   await page.goto("/templates");
   await page.getByRole("button", { name: "预览", exact: true }).first().click();
@@ -266,6 +307,7 @@ test("查看者看不到 AI 浮动按钮，也不能修改 AI 设置", async ({
   try {
     await login(page, "onboarding@example.test");
     await openAiSettings(page);
+    await expect(page.getByTestId("ai-remote-content-notice")).toBeVisible();
     await expect(page.getByTestId("ai-toggle-detection")).toBeDisabled();
     await expect(page.getByTestId("ai-toggle-optimization")).toBeDisabled();
     await expect(page.getByTestId("ai-settings-save")).toBeDisabled();

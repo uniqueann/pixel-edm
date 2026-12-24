@@ -955,6 +955,7 @@ const server = createServer(async (req, res) => {
         "list_workspace_team",
         "set_member_locale",
         "update_workspace_ai_settings",
+        "reserve_ai_review_request",
       ].includes(rpc)
     ) {
       const sql = noPayloadRpcs.has(rpc)

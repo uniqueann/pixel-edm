@@ -73,10 +73,19 @@
     "schemaMissing": "The AI settings database migration has not been applied, so saving is unavailable. An administrator must apply the migration, then refresh the page.",
     "dirtyHint": "Unsaved changes",
     "privacyTitle": "Data and privacy",
-    "privacyNote": "Local checks run by default. Only synthetic samples or reviewed public templates may be sent to Gemini Decision 2 via Vercel AI Gateway when remote AI is explicitly enabled on the server. Real customer emails and private copy are never sent externally.",
-    "feeNote": "Runs only within verified available allowance. If quota is exhausted, rate-limited, or unavailable, local checks remain with no paid fallback.",
+    "externalNoticeTitle": "External AI notice and privacy reminder",
+    "externalNoticeBody": "When enabled and you manually run AI check or optimize, saved template or campaign copy is sent to an external AI service (Vercel AI Gateway -> Google Gemini Decision 2) for semantic review. Before sending, '{{variables}}' are replaced with synthetic placeholders and email addresses and long digit strings are masked, but store names, products, prices, offers, and links written directly in the body are not masked. Do not put customer personal data or sensitive information directly in templates. Turn the switches off to stop external requests.",
+    "detectionExternalHint": "When on, running a check sends sanitized saved copy to Vercel AI Gateway. Only administrators can change this switch.",
+    "optimizationExternalHint": "When on, running optimization sends sanitized saved copy to Vercel AI Gateway. Only administrators can change this switch.",
+    "enableConfirmTitle": "Enable AI Assistant?",
+    "enableConfirmBody": "When enabled, manually running AI check or optimize sends sanitized saved template or campaign copy to Google Gemini Decision 2 via Vercel AI Gateway for semantic review. Store names, products, prices, offers, and links written directly in the body are not masked. Do not include customer personal data or sensitive content.",
+    "enableConfirmFee": "Requests may incur small Vercel AI Gateway usage charges and are limited by a daily per-workspace cap and cooldown. You can turn the switches off at any time to stop external requests.",
+    "enableConfirmAction": "Enable and save",
+    "enableConfirmCancel": "Cancel",
+    "privacyNote": "Unsaved editor drafts stay local. When remote AI is enabled on the server and an administrator turns on a switch, manually running AI check or optimize sends sanitized saved template or campaign copy (variables replaced, email addresses and long digit strings masked) to Gemini Decision 2 via Vercel AI Gateway. Recipient lists and customer records are never sent, but store names, products, prices, offers, and links written directly in the body are not masked. Turn the switches off to stop external requests.",
+    "feeNote": "Requests use available Vercel AI Gateway allowance or incur small usage charges, protected by a daily per-workspace cap and cooldown. When quota is exhausted, cooling down, timed out, or unavailable, local checks remain and saving or sending is unaffected.",
     "remoteUnavailable": "Cloud AI is not available yet; only local checks are provided.",
-    "remoteReadyNote": "Cloud AI is configured: only eligible content is sent externally; everything else stays local.",
+    "remoteReadyNote": "Cloud AI is configured: saved copy permitted by the server data mode is reviewed via Vercel AI Gateway; everything else stays local.",
     "advisoryNote": "AI check and optimization results are advisory only and do not change existing pre-send checks, permissions, or blocking."
   }
 }

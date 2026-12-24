@@ -2833,7 +2833,7 @@ lint
 
 ## A3. 环境变量（默认关闭，仅在服务端配置）
 
-> **更新提示（2026-12-24）**：外部调用已迁移至 Vercel AI Gateway，下表仅保留为首期历史记录；最新生效的环境变量表与鉴权说明请见文末「附：2026-12-24 迁移到 Vercel AI Gateway（B4）」。
+> **更新提示（2026-12-24）**：外部调用已迁移至 Vercel AI Gateway，且路线 2 已新增 `real_allowed` 模式与工作区限流；下表仅保留为首期历史记录。最新生效的环境变量表与数据外发策略请见文末「附：2026-12-24 迁移到 Vercel AI Gateway（B4）」与「附：2026-12-24 路线 2 — 允许真实模板/活动文案脱敏外发（C4）」。
 
 | 变量 | 默认 | 说明 |
 |---|---|---|
@@ -2919,7 +2919,9 @@ lint
 - **优先级与测试隔离**：`AI_GATEWAY_API_KEY` 优先于 OIDC；传入自定义 `env` 且未注入 `getOidcToken` 时，仅读取 `env.VERCEL_OIDC_TOKEN`，绝不访问宿主机 `process.env` 或 `~/.vercel` 磁盘文件。
 - **同步配置脱敏**：`resolveAiRuntimeConfig` 保持同步供设置页调用，移除明文 `apiKey` 字段，改为返回 `authMode: "api-key" | "oidc" | "none"`；只要具备 `AI_GATEWAY_API_KEY` 或 `VERCEL_OIDC_TOKEN` / `VERCEL_OIDC_TOKEN_FILE` / `VERCEL === "1"` 即判定鉴权已配置，但仍受 `EDM_AI_REMOTE_ENABLED` 与 `EDM_AI_FREE_TIER_VERIFIED` 双重门控。
 
-## B4. 环境变量表（最新生效）
+## B4. 环境变量表（历史快照，路线 2 最新表见 C4）
+
+> **更新提示（2026-12-24）**：路线 2 新增了 `EDM_AI_DATA_MODE=real_allowed` 以及 `EDM_AI_DAILY_LIMIT_PER_WORKSPACE` / `EDM_AI_COOLDOWN_MS`，最新生效的环境变量与外发策略请以文末「附：2026-12-24 路线 2 — 允许真实模板/活动文案脱敏外发（C4）」为准。
 
 | 变量 | 默认 | 说明 |
 |---|---|---|
@@ -2951,3 +2953,74 @@ lint
 - 仅使用 mock fetch / 注入 env 与 OIDC 钩子验证，未发起任何真实付费推理调用。
 - 本次变更仅向 `main` 提交 PR：**未合并、未部署、未修改 Vercel 生产环境变量/凭据、未修改生产数据库**。
 - `npm run ci:push` / `npm run ci:verify` 的实际运行结果见对应 PR 描述与汇报。
+
+---
+
+# 附：2026-12-24 路线 2 — 允许真实模板/活动文案脱敏外发
+
+> **重要说明**：文档正文与附录 A、B 中关于「真实文案不外发 / 仅允许 Google 免费档 / `sampleKind = real` 在全部模式下均返回 `privacy_skipped`」等表述均为历史阶段方案。按 2026-12-24 产品负责人拍板（路线 2），最新行为、隐私边界、环境变量与上线步骤均以本附录为准。
+
+## C1. 变更范围与文件清单
+
+- 分支：`feat/ai-real-content-mode`（基于 `origin/main` `eafa60b`，PR #123 已合并）。
+- 决策策略与模型类型：
+  - `src/features/ai/model.ts`：`AiReviewScope` 新增 `"real"`。
+  - `src/features/ai/decision-client.ts`：`AiDataMode` 新增显式值 `"real_allowed"`（默认值与未知值回落仍保持 `"synthetic_only"`）；`externalCallPolicy` 在 `real_allowed` 下放行 `synthetic / starter / real`，原三档语义不变；`scopeForSampleKind("real")` 返回 `"real"`（仅在外部调用成功返回 `completed / partial` 时使用，提前返回仍为 `"local"`）；新增 `EDM_AI_DAILY_LIMIT_PER_WORKSPACE` 与 `EDM_AI_COOLDOWN_MS` 解析与夹逼；新增纯编排函数 `reserveAndRequestDecisionReview`（先门控与策略判断，再原子配额预留，失败 fail-closed）。
+- 数据库原子限流与服务端：
+  - `supabase/migrations/20261224120000_ai_review_quota.sql`：新增私有表 `edm_private.ai_usage_windows`（主键 `(workspace_id, window_start)`，UTC 日窗口，启用 RLS 并对 `authenticated` 加防御性拒绝策略，撤销 `public / anon / authenticated / aigc_api` 权限）与 `edm.reserve_ai_review_request(jsonb)` 公开包装 RPC（校验 `auth.uid()` 为活跃 `admin / editor`，使用事务级顾问锁与行锁原子检查冷却和每日上限，SQL 内夹逼 `daily_limit` 1–1000、`cooldown_ms` 0–60000）。
+  - `scripts/generate-types.mjs` 与 `src/lib/supabase/database.types.ts`：登记并重新生成类型。
+  - `src/features/ai/review-service.ts`：调用 `reserveAndRequestDecisionReview`，仅在服务端已就绪且 `EDM_AI_DATA_MODE=real_allowed` 时调用 `edm.reserve_ai_review_request` 预留额度；拒绝（日上限/冷却）映射为 `quota_exhausted`，RPC 异常或迁移缺失 fail-closed 映射为 `unavailable`，不影响本地规则、保存与发信。
+- 设置页提醒、开关提示与开启前确认：
+  - `src/features/settings/ai-settings.tsx`、`src/features/ai/ai.module.css`：卡片顶部始终展示醒目提醒块（`data-testid="ai-remote-content-notice"`）；每个开关下方增加简短外发提示；当管理员把任一开关从关改为开并点击保存时，弹出 `ConfirmDialog` 确认（说明外发服务、脱敏边界与少量 Gateway 用量费用，取消则保留草稿不保存；仅关闭开关无需确认）。
+- 双语文案与法务文案：
+  - `messages/{zh-CN,en}/settings.json`：改写 `ai.privacyNote`、`ai.feeNote`、`ai.remoteReadyNote`（保留 `ai.remoteUnavailable`），新增提醒块、开关外发提示及开启确认弹窗文案。
+  - `messages/{zh-CN,en}/ai.json`：新增 `scope.real`（中文「当前文案（已脱敏）」、英文「Current copy (sanitized)」），更新 `status.quota_exhausted` 以覆盖工作区日上限与冷却。
+  - `src/features/legal/legal-content.ts`：隐私政策第 4 节与服务条款第 7 节（中英文）补充 Vercel AI Gateway 与 Google Gemini Decision 2 的按需使用与脱敏边界说明。
+- 配置与测试：
+  - `.env.example`：补充 `EDM_AI_DATA_MODE` 四档说明（默认仍 `synthetic_only`）以及 `EDM_AI_DAILY_LIMIT_PER_WORKSPACE=50`、`EDM_AI_COOLDOWN_MS=2000`。
+  - `tests/ai-decision-client.test.mjs`、`tests/ai-quota.test.mjs`、`tests/ai-messages.test.mjs`、`tests/legal-content.test.mjs`、`tests/auth-fixture.mjs`、`tests/e2e/ai-assistant.spec.ts`。
+
+## C2. 隐私与脱敏边界
+
+- **会外发的内容**：仅当服务端已启用 `real_allowed` 且工作区管理员开启对应开关后，由 `admin / editor` 手动点击「AI 检测」或「AI 优化」时，已保存的模板或活动文案（邮件主题、正文与模板分类）会经 Vercel AI Gateway 发送至 Google Gemini Decision 2 做语义检查。
+- **发送前脱敏规则**（`sanitizeForDecision`）：将 `{{变量}}` 替换为固定合成占位值（如 `示例客户`、`示例品牌`、`示例内容`），并遮蔽邮箱地址（替换为 `customer@example.invalid`）与长数字串（替换为 `0000000`）。
+- **不会被遮蔽的内容**：正文中直接写出的店铺名、商品名称、价格、优惠条件、网址链接等不会被遮蔽；请勿在模板正文中直接填写客户个人信息或敏感信息。
+- **绝不外发的内容**：收件人名单、客户记录、退订链接、前三封真实收件人预览样本以及未保存的编辑器草稿均不会发送到外部 AI 服务；关闭开关后即停止外发。
+
+## C3. 数据库原子限流与 fail-closed 设计
+
+- 按工作区 + UTC 日窗口记录 `request_count` 与 `last_request_at`，通过 `pg_advisory_xact_lock` + `FOR UPDATE` 避免多实例（Vercel Serverless）下的并发穿透与首行竞争。
+- 同时命中日上限与冷却时优先返回 `daily_limit`；被拒绝时不递增计数、不刷新 `last_request_at`。
+- `review-service.ts` 在配置未就绪或 `externalCallPolicy("real", dataMode) !== "allowed"` 时不调用 RPC；RPC 返回 `allowed: false`（`daily_limit` / `cooldown`）时映射为 `quota_exhausted`；RPC 报错、抛错或迁移未应用时 fail-closed 返回 `unavailable`，绝不外发，且本地规则检查、模板保存与邮件发送完全不受影响。
+
+## C4. 最新环境变量表（生效口径）
+
+| 变量 | 默认值 | 允许/夹逼范围 | 说明 |
+|---|---|---|---|
+| `EDM_AI_REMOTE_ENABLED` | 未设置（关闭） | `true` / 其他 | 外部语义检查总开关；仅 `true` 才可能发起远程调用 |
+| `EDM_AI_FREE_TIER_VERIFIED` | 未设置（关闭） | `true` / 其他 | 人工核验 Vercel AI Gateway 可用额度/费用约束后的声明 |
+| `EDM_AI_DATA_MODE` | `synthetic_only` | `local_only` / `synthetic_only` / `reviewed_public` / `real_allowed` | 数据外发模式；未知值回落 `synthetic_only`。仅 `real_allowed` 允许已保存模板/活动文案脱敏后外发 |
+| `EDM_AI_TIMEOUT_MS` | `2500` | `500–10000` ms | 外部请求超时 |
+| `EDM_AI_DAILY_LIMIT_PER_WORKSPACE` | `50` | `1–1000` | 每工作区每 UTC 日最大外部语义检查次数（服务端与 SQL 双重夹逼） |
+| `EDM_AI_COOLDOWN_MS` | `2000` | `0–60000` ms | 每工作区连续两次外部语义检查最小间隔（服务端与 SQL 双重夹逼） |
+| `AI_GATEWAY_API_KEY` | 未设置 | 服务端密钥 | 可选；优先级高于 Vercel OIDC，禁止 `NEXT_PUBLIC_` 前缀 |
+| `VERCEL_OIDC_TOKEN` / `VERCEL_OIDC_TOKEN_FILE` / `VERCEL` | 平台注入 | — | 未设 `AI_GATEWAY_API_KEY` 时在 Vercel 环境自动使用 OIDC |
+
+## C5. 迁移与上线步骤（需人工执行）
+
+1. 在生产 Supabase 数据库执行增量迁移 `supabase/migrations/20261224120000_ai_review_quota.sql`（仅涉及 `edm_private.ai_usage_windows` 与 `edm.reserve_ai_review_request`，不改动 `aigc` 或其他共享对象）。
+2. 在 Vercel 生产环境变量中核对 `EDM_AI_REMOTE_ENABLED=true`、`EDM_AI_FREE_TIER_VERIFIED=true`（以及 OIDC 或 `AI_GATEWAY_API_KEY`），按需设置 `EDM_AI_DAILY_LIMIT_PER_WORKSPACE`（默认 `50`）与 `EDM_AI_COOLDOWN_MS`（默认 `2000`）。
+3. 显式将 Vercel 生产环境变量 `EDM_AI_DATA_MODE` 设为 `real_allowed`，然后重新部署生产环境。
+4. 注意：即使生产环境变量已设 `real_allowed`，各工作区的 AI 检测/AI 优化开关默认仍为关闭，需管理员在设置页阅读提醒并弹窗确认开启后才会触发外发。
+
+## C6. 回滚方式
+
+- **立即停止所有真实文案外发**：将 Vercel 环境变量 `EDM_AI_DATA_MODE` 改回 `synthetic_only` 并重新部署（或直接关闭 `EDM_AI_REMOTE_ENABLED=false`）。
+- **单工作区停止外发**：工作区管理员在 `/settings#settings-ai` 关闭 AI 检测与 AI 优化开关（无需弹窗确认）。
+- 无需删除限流表或回滚任何发送链路对象。
+
+## C7. 验证与交付声明
+
+- 本次所有验证均在本地使用 mock fetch、PGlite 与 Playwright 完成，**未发起任何真实付费推理调用**。
+- 本次变更仅向 `main` 提交 OPEN PR：**未合并、未部署、未修改 Vercel 生产环境变量或凭据、未执行生产数据库迁移**。
+- `npm run ci:verify` 与设置页响应式检查的实际结果见对应 PR 描述与汇报。

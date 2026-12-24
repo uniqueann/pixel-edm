@@ -108,6 +108,7 @@ export const LEGAL_DOCUMENTS: Record<
                 "**Vercel**：网站托管与访问日志；",
                 "**Creem、Dodo Payments**：支付处理与订阅管理；",
                 "**Google**：如你选择 Google 登录，用于身份认证；",
+                "**Vercel AI Gateway、Google（Gemini Decision 2）**：仅当工作区管理员开启 AI 助手并由有权限成员主动使用 AI 检测或 AI 优化时，为完成语义检查，会将脱敏后的已保存模板/活动文案（替换变量并遮蔽邮箱与长数字串）发送至上述服务；不发送收件人名单或客户资料。正文中直接写出的店铺名、商品、价格、优惠与链接不会被遮蔽；",
                 "**你自行连接的 ESP**（阿里云 DirectMail、Amazon SES、SendGrid 等）：为完成投递，将邮件内容、收件人地址与发件配置发送至你名下的通道账号。该等通道由你自行开通并结算，其数据处理受其自身条款约束；",
                 "法律要求或保护权利所必需时，向主管机关披露。",
               ],
@@ -266,6 +267,7 @@ export const LEGAL_DOCUMENTS: Record<
                 "**Vercel**: website hosting and access logs;",
                 "**Creem and Dodo Payments**: payment processing and subscription management;",
                 "**Google**: identity authentication if you choose Google sign-in;",
+                "**Vercel AI Gateway and Google (Gemini Decision 2)**: only when a workspace administrator enables the AI Assistant and an authorized member manually runs AI check or optimize, sanitized saved template or campaign copy (variables replaced, email addresses and long digit strings masked) is sent for semantic review. Recipient lists and customer records are never sent, but store names, products, prices, offers, and links written directly in the body are not masked;",
                 "**ESPs you connect yourself** (Alibaba Cloud DirectMail, Amazon SES, SendGrid, etc.): to complete delivery, email content, recipient addresses, and sending configuration are sent to channel accounts under your name. You open and pay for these channels yourself, and their data processing is governed by their own terms;",
                 "Supervisory authorities when required by law or necessary to protect rights.",
               ],
@@ -457,7 +459,7 @@ export const LEGAL_DOCUMENTS: Record<
           blocks: [
             {
               type: "paragraph",
-              text: "本服务依赖 Supabase、Vercel、Creem、Dodo Payments、Google 及你自行连接的 ESP。第三方服务中断、条款变更或费用调整可能影响本服务；我们将合理协助，但不承担第三方行为导致的损失。",
+              text: "本服务依赖 Supabase、Vercel（含按需启用的 Vercel AI Gateway）、Creem、Dodo Payments、Google（含管理员开启 AI 助手后手动使用的 Gemini 语义检查服务）及你自行连接的 ESP。AI 语义检查仅在管理员开启开关并由成员主动触发时发送脱敏后的已保存文案，结果仅供参考。第三方服务中断、条款变更或费用调整可能影响本服务；我们将合理协助，但不承担第三方行为导致的损失。",
             },
           ],
         },
@@ -635,7 +637,7 @@ export const LEGAL_DOCUMENTS: Record<
           blocks: [
             {
               type: "paragraph",
-              text: "The Service relies on Supabase, Vercel, Creem, Dodo Payments, Google, and ESPs you connect yourself. Third-party service interruptions, terms changes, or fee adjustments may affect the Service; we will provide reasonable assistance but are not liable for losses caused by third-party actions.",
+              text: "The Service relies on Supabase, Vercel (including Vercel AI Gateway when enabled), Creem, Dodo Payments, Google (including Gemini semantic review manually triggered after an administrator enables the AI Assistant), and ESPs you connect yourself. AI semantic review sends only sanitized saved copy when enabled and manually triggered, and results are advisory only. Third-party service interruptions, terms changes, or fee adjustments may affect the Service; we will provide reasonable assistance but are not liable for losses caused by third-party actions.",
             },
           ],
         },

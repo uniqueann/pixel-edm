@@ -54,3 +54,23 @@ test("法律页固定事实：生效日期、运营主体与联系邮箱", () =>
     }
   }
 });
+
+test("隐私政策第 4 节与服务条款第 7 节披露 Vercel AI Gateway 与 Gemini", () => {
+  for (const locale of ["zh-CN", "en"]) {
+    const privacySection4 = JSON.stringify(
+      LEGAL_DOCUMENTS.privacy[locale].sections.find(
+        (section) => section.id === "section-4",
+      ),
+    );
+    assert.ok(privacySection4.includes("Vercel AI Gateway"), locale);
+    assert.ok(privacySection4.includes("Gemini"), locale);
+
+    const termsSection7 = JSON.stringify(
+      LEGAL_DOCUMENTS.terms[locale].sections.find(
+        (section) => section.id === "section-7",
+      ),
+    );
+    assert.ok(termsSection7.includes("Vercel AI Gateway"), locale);
+    assert.ok(termsSection7.includes("Gemini"), locale);
+  }
+});

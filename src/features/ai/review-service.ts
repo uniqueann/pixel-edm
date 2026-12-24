@@ -9,7 +9,10 @@ import {
   analyzeLocalContent,
   buildOptimizationSuggestions,
 } from "./rules";
-import { mapDecisionStatus, requestDecisionReview } from "./decision-client";
+import {
+  mapDecisionStatus,
+  reserveAndRequestDecisionReview,
+} from "./decision-client";
 import type { AiReviewResult } from "./model";
 
 const reviewInput = z.object({
@@ -179,13 +182,24 @@ export async function handleAiReviewRequest(
     },
   });
 
-  // 当前版本只允许合成样本或经审核公开模板外发；模板/活动真实内容按 real 处理，
-  // 外部条件未开启时由决策客户端返回 local_only / privacy_skipped。
-  const semantic = await requestDecisionReview({
+  // 仅在服务端配置就绪且显式允许真实文案脱敏外发（EDM_AI_DATA_MODE=real_allowed）时，
+  // 先通过数据库原子配额预留再调用 Vercel AI Gateway；限流、冷却或迁移缺失均 fail-closed，
+  // 只返回本地规则结果，绝不影响模板保存与邮件发送。
+  const semantic = await reserveAndRequestDecisionReview({
     subject,
     body,
     category,
     sampleKind: "real",
+    reserveQuota: async ({ dailyLimit, cooldownMs }) => {
+      const { data, error } = await db.rpc("reserve_ai_review_request", {
+        payload: {
+          workspace_id: workspaceId,
+          daily_limit: dailyLimit,
+          cooldown_ms: cooldownMs,
+        },
+      });
+      return { data, error };
+    },
   });
 
   const findings = [...local.findings, ...semantic.findings];

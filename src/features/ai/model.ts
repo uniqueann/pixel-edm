@@ -75,7 +75,7 @@ export type AiReviewStatus =
   | "unavailable"
   | "stale";
 
-export type AiReviewScope = "local" | "synthetic" | "approved_public";
+export type AiReviewScope = "local" | "synthetic" | "approved_public" | "real";
 
 export type AiReviewResult = {
   action: AiAction;
