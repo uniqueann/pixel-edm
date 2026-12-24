@@ -94,6 +94,7 @@ try {
     "remove_workspace_member: { Args: {payload:Json}; Returns:Json }",
     "transfer_workspace_ownership: { Args: {payload:Json}; Returns:Json }",
     "update_workspace_ai_settings: { Args: {payload:Json}; Returns:Json }",
+    "reserve_ai_review_request: { Args: {payload:Json}; Returns:Json }",
   ].join(";");
   await writeFile(
     "src/lib/supabase/database.types.ts",

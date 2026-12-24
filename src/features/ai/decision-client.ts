@@ -2,7 +2,7 @@
  * AI 外部调用运行时策略与 Gemini Decision 2 客户端（纯函数，可注入 fetch/env/OIDC 钩子用于 mock 测试）。
  * - 经 Vercel AI Gateway（Decision Model v4 契约）调用 google/gemini-decision-2，不再直连 Google；
  * - 默认关闭：仅显式开启远程调用、声明可用额度/费用约束已核验，且具备 AI_GATEWAY_API_KEY 或 Vercel OIDC 时才允许外发；
- * - 数据策略默认 synthetic_only，仅合成样本或经审核公开模板允许提交到 Vercel AI Gateway；
+ * - 数据策略默认 synthetic_only；仅当显式配置 EDM_AI_DATA_MODE=real_allowed 时，才允许将已保存模板/活动文案经 sanitizeForDecision 脱敏后发送至 Vercel AI Gateway；
  * - 非生成式决策模型只输出概率 / 分类 / 评分，不能生成改写文案；
  * - 任何失败都静默降级为状态码，绝不回传或记录密钥、OIDC token 与原始响应。
  */
@@ -13,10 +13,13 @@ import type { AiFinding, AiReviewScope, AiReviewStatus } from "./model";
 export const AI_ENDPOINT = "https://ai-gateway.vercel.sh/v4/ai/decision-model";
 export const AI_DEFAULT_MODEL = "google/gemini-decision-2";
 export const AI_DEFAULT_TIMEOUT_MS = 2500;
+export const AI_DEFAULT_DAILY_LIMIT_PER_WORKSPACE = 50;
+export const AI_DEFAULT_COOLDOWN_MS = 2000;
 export const AI_GATEWAY_PROTOCOL_VERSION = "0.0.1";
 export const AI_DECISION_SPEC_VERSION = "4";
 
-export type AiDataMode = "local_only" | "synthetic_only" | "reviewed_public";
+export type AiDataMode =
+  "local_only" | "synthetic_only" | "reviewed_public" | "real_allowed";
 export type AiGatewayAuthMode = "api-key" | "oidc" | "none";
 
 export type AiRuntimeConfig = {
@@ -28,13 +31,21 @@ export type AiRuntimeConfig = {
   model: string;
   endpoint: string;
   timeoutMs: number;
+  dailyLimitPerWorkspace: number;
+  cooldownMs: number;
 };
 
 export type AiSampleKind = "real" | "synthetic" | "starter";
 
 function parseDataMode(raw: string | undefined): AiDataMode {
   const value = raw?.trim().toLowerCase();
-  if (value === "local_only" || value === "reviewed_public") return value;
+  if (
+    value === "local_only" ||
+    value === "reviewed_public" ||
+    value === "real_allowed"
+  ) {
+    return value;
+  }
   return "synthetic_only";
 }
 
@@ -42,6 +53,18 @@ function parseTimeout(raw: string | undefined) {
   const value = Number.parseInt(raw ?? "", 10);
   if (!Number.isFinite(value)) return AI_DEFAULT_TIMEOUT_MS;
   return Math.min(10000, Math.max(500, value));
+}
+
+function parseDailyLimit(raw: string | undefined) {
+  const value = Number.parseInt(raw ?? "", 10);
+  if (!Number.isFinite(value)) return AI_DEFAULT_DAILY_LIMIT_PER_WORKSPACE;
+  return Math.min(1000, Math.max(1, value));
+}
+
+function parseCooldownMs(raw: string | undefined) {
+  const value = Number.parseInt(raw ?? "", 10);
+  if (!Number.isFinite(value)) return AI_DEFAULT_COOLDOWN_MS;
+  return Math.min(60000, Math.max(0, value));
 }
 
 export function resolveAiRuntimeConfig(
@@ -63,6 +86,10 @@ export function resolveAiRuntimeConfig(
       : "none";
   const dataMode = parseDataMode(env.EDM_AI_DATA_MODE);
   const timeoutMs = parseTimeout(env.EDM_AI_TIMEOUT_MS);
+  const dailyLimitPerWorkspace = parseDailyLimit(
+    env.EDM_AI_DAILY_LIMIT_PER_WORKSPACE,
+  );
+  const cooldownMs = parseCooldownMs(env.EDM_AI_COOLDOWN_MS);
 
   let reason: AiRuntimeConfig["reason"] = "ready";
   if (!enabled) reason = "disabled";
@@ -76,6 +103,8 @@ export function resolveAiRuntimeConfig(
     model: AI_DEFAULT_MODEL,
     endpoint: AI_ENDPOINT,
     timeoutMs,
+    dailyLimitPerWorkspace,
+    cooldownMs,
   };
 }
 
@@ -130,6 +159,7 @@ export function externalCallPolicy(
   dataMode: AiDataMode,
 ): "allowed" | "privacy_skipped" {
   if (dataMode === "local_only") return "privacy_skipped";
+  if (dataMode === "real_allowed") return "allowed";
   if (dataMode === "synthetic_only") {
     return sampleKind === "synthetic" ? "allowed" : "privacy_skipped";
   }
@@ -494,7 +524,73 @@ export function parseDecisionResponse(
 function scopeForSampleKind(sampleKind: AiSampleKind): AiReviewScope {
   if (sampleKind === "synthetic") return "synthetic";
   if (sampleKind === "starter") return "approved_public";
-  return "local";
+  return "real";
+}
+
+/**
+ * 先完成门控与隐私策略检查，仅在确认允许外发后调用数据库原子配额预留，
+ * 预留失败或异常一律 fail-closed（不调用外部 Gateway，仅保留本地检查结果）。
+ */
+export async function reserveAndRequestDecisionReview(input: {
+  subject: string;
+  body: string;
+  category?: string;
+  sampleKind: AiSampleKind;
+  reserveQuota: (params: {
+    dailyLimit: number;
+    cooldownMs: number;
+  }) => Promise<{ data: unknown; error: unknown }>;
+  fetchImpl?: typeof fetch;
+  env?: Record<string, string | undefined>;
+  getOidcToken?: () => Promise<string | null | undefined>;
+}): Promise<DecisionReviewResult> {
+  const env = input.env ?? process.env;
+  const config = resolveAiRuntimeConfig(env);
+  if (config.reason === "disabled") {
+    return { status: "disabled", scope: "local", findings: [] };
+  }
+  if (config.reason === "not_configured") {
+    return { status: "not_configured", scope: "local", findings: [] };
+  }
+  if (externalCallPolicy(input.sampleKind, config.dataMode) !== "allowed") {
+    return { status: "privacy_skipped", scope: "local", findings: [] };
+  }
+
+  let reservation: { data: unknown; error: unknown };
+  try {
+    reservation = await input.reserveQuota({
+      dailyLimit: config.dailyLimitPerWorkspace,
+      cooldownMs: config.cooldownMs,
+    });
+  } catch {
+    return { status: "error", scope: "local", findings: [] };
+  }
+
+  if (
+    reservation.error ||
+    !isPlainRecord(reservation.data) ||
+    typeof reservation.data.allowed !== "boolean"
+  ) {
+    return { status: "error", scope: "local", findings: [] };
+  }
+
+  if (!reservation.data.allowed) {
+    const reason = reservation.data.reason;
+    if (reason === "daily_limit" || reason === "cooldown") {
+      return { status: "quota_exhausted", scope: "local", findings: [] };
+    }
+    return { status: "error", scope: "local", findings: [] };
+  }
+
+  return requestDecisionReview({
+    subject: input.subject,
+    body: input.body,
+    category: input.category,
+    sampleKind: input.sampleKind,
+    fetchImpl: input.fetchImpl,
+    env: input.env,
+    getOidcToken: input.getOidcToken,
+  });
 }
 
 /** 手动触发后的外部语义检查；任何失败都静默降级为状态码，不抛出密钥、OIDC token 或原始错误。 */

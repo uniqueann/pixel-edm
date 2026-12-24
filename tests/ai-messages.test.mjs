@@ -101,6 +101,19 @@ test("未知变量与修复建议文案保留字面量双花括号，不触发 M
     "Use supported variables and close the double braces, such as {{name}} and {{discount}}.",
   );
 
+  const zhSettings = await loadMessages("zh-CN", "settings");
+  const enSettings = await loadMessages("en", "settings");
+  assert.ok(
+    new IntlMessageFormat(zhSettings.ai.externalNoticeBody, "zh-CN")
+      .format({})
+      .includes("{{变量}}"),
+  );
+  assert.ok(
+    new IntlMessageFormat(enSettings.ai.externalNoticeBody, "en")
+      .format({})
+      .includes("{{variables}}"),
+  );
+
   // 与本地规则真实产出的 params 串联，确保界面渲染路径可读。
   for (const locale of LOCALES) {
     const messages = locale === "zh-CN" ? zh : en;

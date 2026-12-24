@@ -73,10 +73,19 @@
     "schemaMissing": "AI 设置的数据库迁移尚未应用，暂时无法保存。请管理员应用迁移后刷新页面。",
     "dirtyHint": "有未保存的更改",
     "privacyTitle": "数据与隐私",
-    "privacyNote": "默认在本地检查。只有合成样本或经审核的公开模板，且在服务端明确开启外部 AI 时，才会经 Vercel AI Gateway 调用 Gemini Decision 2；真实客户邮件与未公开文案不会外发。",
-    "feeNote": "仅在已核验可用额度内调用；额度耗尽、限流或服务不可用时自动降级为本地检查，不启用额外付费兜底。",
+    "externalNoticeTitle": "外发说明与隐私提醒",
+    "externalNoticeBody": "开启后使用 AI 检测或优化时，已保存的模板/活动文案会发送给外部 AI 服务（Vercel AI Gateway → Google Gemini Decision 2）做语义检查；发送前会将 '{{变量}}' 替换为合成值并遮蔽邮箱与长数字串，但正文中直接写出的店铺名、商品、价格、优惠、链接等不会被遮蔽；请勿在模板中直接填写客户个人信息或敏感信息；关闭开关后即停止外发。",
+    "detectionExternalHint": "开启后手动检测时，会将已保存文案（已脱敏）发送至 Vercel AI Gateway；仅管理员可修改本开关。",
+    "optimizationExternalHint": "开启后手动优化时，会将已保存文案（已脱敏）发送至 Vercel AI Gateway；仅管理员可修改本开关。",
+    "enableConfirmTitle": "确认开启 AI 助手？",
+    "enableConfirmBody": "开启后，手动执行 AI 检测或优化时，系统会经 Vercel AI Gateway 将脱敏后的已保存模板/活动文案发送给 Google Gemini Decision 2 做语义检查。正文中直接写出的店铺名、商品、价格、优惠与链接不会被遮蔽，请勿写入客户个人信息或敏感内容。",
+    "enableConfirmFee": "调用可能产生少量 Vercel AI Gateway 用量费用，并受工作区每日上限与请求冷却限制；你可以随时关闭开关以停止外发。",
+    "enableConfirmAction": "确认开启并保存",
+    "enableConfirmCancel": "取消",
+    "privacyNote": "未保存的编辑草稿仅在本地检查。当服务端启用远程 AI 且管理员开启对应开关后，手动触发 AI 检测或优化会将已保存的模板/活动文案（已替换变量并遮蔽邮箱与长数字串）经 Vercel AI Gateway 发送给 Gemini Decision 2 做语义检查，不会发送收件人名单或客户资料；正文中直接写出的店铺名、商品、价格、优惠与链接不会被遮蔽；关闭开关后停止外发。",
+    "feeNote": "调用会消耗 Vercel AI Gateway 可用额度或按用量产生少量费用，并受工作区每日上限与请求冷却限制；超额、限流、超时或服务不可用时自动降级为本地检查，不影响模板保存与邮件发送。",
     "remoteUnavailable": "云端 AI 暂不可用，当前仅提供本地检查。",
-    "remoteReadyNote": "云端 AI 已配置：仅符合外发条件的内容才会调用，其余内容仍只做本地检查。",
+    "remoteReadyNote": "云端 AI 已配置：符合当前服务端数据策略的已保存文案会经 Vercel AI Gateway 做语义检查，其余内容仍只做本地检查。",
     "advisoryNote": "AI 检测与优化结果仅作参考，不改变现有发送前检查、权限与拦截。"
   }
 }

@@ -1,12 +1,14 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { toast } from "sonner";
+import { ConfirmDialog } from "@/components/confirm-dialog";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
+import { Notice } from "@/components/ui/notice";
 import {
   normalizeAiToolSettings,
   type AiToolSettings,
@@ -23,6 +25,7 @@ function ToggleRow({
   id,
   label,
   description,
+  externalHint,
   checked,
   disabled,
   statusOn,
@@ -33,6 +36,7 @@ function ToggleRow({
   id: string;
   label: string;
   description: string;
+  externalHint: string;
   checked: boolean;
   disabled: boolean;
   statusOn: string;
@@ -56,13 +60,16 @@ function ToggleRow({
         <p id={`${id}-desc`} className="hint mt-1 mb-0">
           {description}
         </p>
+        <p id={`${id}-external-hint`} className={styles.externalHint}>
+          {externalHint}
+        </p>
       </div>
       <button
         type="button"
         role="switch"
         aria-checked={isChecked}
         aria-labelledby={id}
-        aria-describedby={`${id}-desc`}
+        aria-describedby={`${id}-desc ${id}-external-hint`}
         disabled={disabled}
         className={styles.switch}
         data-testid={testId}
@@ -99,12 +106,27 @@ export function AiSettings({
     optimization: initial.ai_optimization_enabled,
   });
   const [saving, setSaving] = useState(false);
+  const [confirmOpen, setConfirmOpen] = useState(false);
   const [errorCode, setErrorCode] = useState<string | null>(null);
   const [errorText, setErrorText] = useState("");
+  const saveButtonRef = useRef<HTMLButtonElement | null>(null);
 
   const dirty =
     draft.detection !== saved.ai_detection_enabled ||
     draft.optimization !== saved.ai_optimization_enabled;
+  // 只要管理员把任一开关从关改为开，保存前先弹出外发与费用确认弹窗。
+  const enablingRemote =
+    (!saved.ai_detection_enabled && draft.detection) ||
+    (!saved.ai_optimization_enabled && draft.optimization);
+
+  function handleSaveClick() {
+    if (!editable || saving || !dirty) return;
+    if (enablingRemote) {
+      setConfirmOpen(true);
+      return;
+    }
+    void save();
+  }
 
   async function save() {
     if (!editable || saving || !dirty) return;
@@ -160,10 +182,15 @@ export function AiSettings({
   return (
     <Card>
       <CardContent className="space-y-5">
+        <Notice tone="warning" data-testid="ai-remote-content-notice">
+          <p className="m-0 font-semibold">{t("externalNoticeTitle")}</p>
+          <p className="m-0 mt-1">{t("externalNoticeBody")}</p>
+        </Notice>
         <ToggleRow
           id="ai-detection-toggle"
           label={t("detectionTitle")}
           description={t("detectionDescription")}
+          externalHint={t("detectionExternalHint")}
           checked={draft.detection}
           disabled={!editable || saving}
           statusOn={t("enabled")}
@@ -181,6 +208,7 @@ export function AiSettings({
           id="ai-optimization-toggle"
           label={t("optimizationTitle")}
           description={t("optimizationDescription")}
+          externalHint={t("optimizationExternalHint")}
           checked={draft.optimization}
           disabled={!editable || saving}
           statusOn={t("enabled")}
@@ -219,10 +247,11 @@ export function AiSettings({
         )}
         <div className="flex flex-wrap items-center gap-3">
           <Button
+            ref={saveButtonRef}
             type="button"
             className="min-h-11"
             disabled={!editable || saving || !dirty}
-            onClick={() => void save()}
+            onClick={handleSaveClick}
             data-testid="ai-settings-save"
           >
             {saving ? t("saving") : t("saveButton")}
@@ -233,6 +262,22 @@ export function AiSettings({
             </span>
           )}
         </div>
+        <ConfirmDialog
+          open={confirmOpen}
+          onOpenChange={setConfirmOpen}
+          title={t("enableConfirmTitle")}
+          description={
+            <>
+              <p className="m-0">{t("enableConfirmBody")}</p>
+              <p className="m-0">{t("enableConfirmFee")}</p>
+            </>
+          }
+          confirmLabel={t("enableConfirmAction")}
+          cancelLabel={t("enableConfirmCancel")}
+          loading={saving}
+          onConfirm={() => void save()}
+          onReturnFocus={() => saveButtonRef.current?.focus()}
+        />
       </CardContent>
     </Card>
   );

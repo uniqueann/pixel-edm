@@ -4,6 +4,8 @@ import { readFile } from "node:fs/promises";
 import IntlMessageFormat from "intl-messageformat";
 import {
   AI_DECISION_SPEC_VERSION,
+  AI_DEFAULT_COOLDOWN_MS,
+  AI_DEFAULT_DAILY_LIMIT_PER_WORKSPACE,
   AI_DEFAULT_MODEL,
   AI_ENDPOINT,
   AI_GATEWAY_PROTOCOL_VERSION,
@@ -13,6 +15,7 @@ import {
   parseDecisionResponse,
   prepareDecisionInput,
   requestDecisionReview,
+  reserveAndRequestDecisionReview,
   resolveAiRuntimeConfig,
   sanitizeForDecision,
 } from "../src/features/ai/decision-client.ts";
@@ -119,6 +122,13 @@ test("运行时配置：默认关闭，仅支持 AI_GATEWAY_API_KEY 或 Vercel O
     "https://ai-gateway.vercel.sh/v4/ai/decision-model",
   );
   assert.equal(defaults.timeoutMs, 2500);
+  assert.equal(
+    defaults.dailyLimitPerWorkspace,
+    AI_DEFAULT_DAILY_LIMIT_PER_WORKSPACE,
+  );
+  assert.equal(defaults.dailyLimitPerWorkspace, 50);
+  assert.equal(defaults.cooldownMs, AI_DEFAULT_COOLDOWN_MS);
+  assert.equal(defaults.cooldownMs, 2000);
 
   // 即使在 Vercel 环境且已配置凭据，未显式开启总开关仍默认关闭。
   const vercelDisabled = resolveAiRuntimeConfig({
@@ -178,6 +188,52 @@ test("运行时配置：默认关闭，仅支持 AI_GATEWAY_API_KEY 或 Vercel O
     resolveAiRuntimeConfig({ ...readyEnv, EDM_AI_DATA_MODE: "bogus" }).dataMode,
     "synthetic_only",
   );
+  assert.equal(
+    resolveAiRuntimeConfig({
+      ...readyEnv,
+      EDM_AI_DATA_MODE: "  REAL_ALLOWED ",
+    }).dataMode,
+    "real_allowed",
+  );
+  assert.equal(
+    resolveAiRuntimeConfig({
+      ...readyEnv,
+      EDM_AI_DAILY_LIMIT_PER_WORKSPACE: "0",
+      EDM_AI_COOLDOWN_MS: "-50",
+    }).dailyLimitPerWorkspace,
+    1,
+  );
+  assert.equal(
+    resolveAiRuntimeConfig({
+      ...readyEnv,
+      EDM_AI_DAILY_LIMIT_PER_WORKSPACE: "5000",
+      EDM_AI_COOLDOWN_MS: "999999",
+    }).dailyLimitPerWorkspace,
+    1000,
+  );
+  assert.equal(
+    resolveAiRuntimeConfig({ ...readyEnv, EDM_AI_COOLDOWN_MS: "-50" })
+      .cooldownMs,
+    0,
+  );
+  assert.equal(
+    resolveAiRuntimeConfig({ ...readyEnv, EDM_AI_COOLDOWN_MS: "999999" })
+      .cooldownMs,
+    60000,
+  );
+  assert.equal(
+    resolveAiRuntimeConfig({
+      ...readyEnv,
+      EDM_AI_DAILY_LIMIT_PER_WORKSPACE: "abc",
+      EDM_AI_COOLDOWN_MS: "",
+    }).dailyLimitPerWorkspace,
+    50,
+  );
+  assert.equal(
+    resolveAiRuntimeConfig({ ...readyEnv, EDM_AI_COOLDOWN_MS: "abc" })
+      .cooldownMs,
+    2000,
+  );
 
   // OIDC 就绪判断：VERCEL_OIDC_TOKEN / VERCEL_OIDC_TOKEN_FILE / VERCEL=1。
   for (const oidcEnv of [
@@ -205,7 +261,7 @@ test("运行时配置：默认关闭，仅支持 AI_GATEWAY_API_KEY 或 Vercel O
   assert.equal(bothAuth.authMode, "api-key");
 });
 
-test("外发策略：默认仅允许合成样本或经审核公开模板", () => {
+test("外发策略：默认仅允许合成样本或经审核公开模板，仅 real_allowed 允许真实文案", () => {
   assert.equal(externalCallPolicy("real", "local_only"), "privacy_skipped");
   assert.equal(
     externalCallPolicy("synthetic", "local_only"),
@@ -219,6 +275,176 @@ test("外发策略：默认仅允许合成样本或经审核公开模板", () =>
   );
   assert.equal(externalCallPolicy("starter", "reviewed_public"), "allowed");
   assert.equal(externalCallPolicy("synthetic", "reviewed_public"), "allowed");
+  assert.equal(externalCallPolicy("real", "real_allowed"), "allowed");
+  assert.equal(externalCallPolicy("starter", "real_allowed"), "allowed");
+  assert.equal(externalCallPolicy("synthetic", "real_allowed"), "allowed");
+});
+
+test("real_allowed 模式：成功与 partial 返回 scope=real，失败/禁用/跳过保持 scope=local", async () => {
+  const realEnv = { ...readyEnv, EDM_AI_DATA_MODE: "real_allowed" };
+
+  const ok = mockFetch(fullResponse());
+  const okResult = await requestDecisionReview({
+    subject: "新品上新 {{name}}",
+    body: "联系 real@customer.example 领取优惠",
+    category: "营销推广",
+    sampleKind: "real",
+    fetchImpl: ok.fetchImpl,
+    env: realEnv,
+  });
+  assert.equal(ok.calls.length, 1);
+  assert.equal(okResult.status, "completed");
+  assert.equal(okResult.scope, "real");
+  assert.equal(mapDecisionStatus(okResult.status), "completed");
+  const sentBody = JSON.parse(ok.calls[0].init.body);
+  assert.ok(sentBody.stateParts[0].text.includes("示例客户"));
+  assert.ok(!sentBody.stateParts[0].text.includes("real@customer.example"));
+
+  const partialFetch = mockFetch(
+    fullResponse({ cta_quality: { type: "refusal" } }),
+  );
+  const partialResult = await requestDecisionReview({
+    subject: "新品上新",
+    body: "正文",
+    sampleKind: "real",
+    fetchImpl: partialFetch.fetchImpl,
+    env: realEnv,
+  });
+  assert.equal(partialResult.status, "partial");
+  assert.equal(partialResult.scope, "real");
+
+  // 失败 / 429 / 禁用 / 隐私跳过均保持 scope=local。
+  const rateLimited = mockFetch(fullResponse(), { status: 429 });
+  const rateResult = await requestDecisionReview({
+    subject: "主题",
+    body: "正文",
+    sampleKind: "real",
+    fetchImpl: rateLimited.fetchImpl,
+    env: realEnv,
+  });
+  assert.equal(rateResult.status, "quota_exhausted");
+  assert.equal(rateResult.scope, "local");
+
+  const failed = mockFetch(fullResponse(), { status: 500 });
+  const failedResult = await requestDecisionReview({
+    subject: "主题",
+    body: "正文",
+    sampleKind: "real",
+    fetchImpl: failed.fetchImpl,
+    env: realEnv,
+  });
+  assert.equal(failedResult.status, "error");
+  assert.equal(failedResult.scope, "local");
+
+  const skipped = await requestDecisionReview({
+    subject: "主题",
+    body: "正文",
+    sampleKind: "real",
+    fetchImpl: mockFetch(fullResponse()).fetchImpl,
+    env: { ...readyEnv, EDM_AI_DATA_MODE: "synthetic_only" },
+  });
+  assert.equal(skipped.status, "privacy_skipped");
+  assert.equal(skipped.scope, "local");
+});
+
+test("reserveAndRequestDecisionReview：按门控决定是否预留，失败或拒绝一律 fail-closed", async () => {
+  const realEnv = {
+    ...readyEnv,
+    EDM_AI_DATA_MODE: "real_allowed",
+    EDM_AI_DAILY_LIMIT_PER_WORKSPACE: "12",
+    EDM_AI_COOLDOWN_MS: "3500",
+  };
+
+  // 禁用 / 未配置 / 隐私跳过时不调用配额 RPC，也不调用 Gateway。
+  for (const scenario of [
+    { env: {}, expected: "disabled" },
+    {
+      env: { EDM_AI_REMOTE_ENABLED: "true", EDM_AI_FREE_TIER_VERIFIED: "true" },
+      expected: "not_configured",
+    },
+    { env: readyEnv, expected: "privacy_skipped" },
+  ]) {
+    let reserveCalls = 0;
+    const mocked = mockFetch(fullResponse());
+    const result = await reserveAndRequestDecisionReview({
+      subject: "主题",
+      body: "正文",
+      sampleKind: "real",
+      env: scenario.env,
+      fetchImpl: mocked.fetchImpl,
+      reserveQuota: async () => {
+        reserveCalls += 1;
+        return { data: { allowed: true }, error: null };
+      },
+    });
+    assert.equal(result.status, scenario.expected);
+    assert.equal(result.scope, "local");
+    assert.equal(reserveCalls, 0);
+    assert.equal(mocked.calls.length, 0);
+  }
+
+  // daily_limit / cooldown 拒绝 -> quota_exhausted 且不外发。
+  for (const reason of ["daily_limit", "cooldown"]) {
+    const mocked = mockFetch(fullResponse());
+    const result = await reserveAndRequestDecisionReview({
+      subject: "主题",
+      body: "正文",
+      sampleKind: "real",
+      env: realEnv,
+      fetchImpl: mocked.fetchImpl,
+      reserveQuota: async () => ({
+        data: { allowed: false, reason },
+        error: null,
+      }),
+    });
+    assert.equal(result.status, "quota_exhausted");
+    assert.equal(result.scope, "local");
+    assert.equal(mapDecisionStatus(result.status), "quota_exhausted");
+    assert.equal(mocked.calls.length, 0);
+  }
+
+  // RPC 报错 / 抛错 / 非法返回值 -> fail-closed 返回 error（unavailable）且不外发。
+  for (const reserveQuota of [
+    async () => ({ data: null, error: { code: "42883" } }),
+    async () => {
+      throw new Error("rpc unavailable");
+    },
+    async () => ({ data: { unexpected: true }, error: null }),
+    async () => ({ data: { allowed: false, reason: "other" }, error: null }),
+  ]) {
+    const mocked = mockFetch(fullResponse());
+    const result = await reserveAndRequestDecisionReview({
+      subject: "主题",
+      body: "正文",
+      sampleKind: "real",
+      env: realEnv,
+      fetchImpl: mocked.fetchImpl,
+      reserveQuota,
+    });
+    assert.equal(result.status, "error");
+    assert.equal(result.scope, "local");
+    assert.equal(mapDecisionStatus(result.status), "unavailable");
+    assert.equal(mocked.calls.length, 0);
+  }
+
+  // 预留通过时透传夹逼后的限额参数并调用 Gateway，返回 scope=real。
+  let receivedParams = null;
+  const ok = mockFetch(fullResponse());
+  const okResult = await reserveAndRequestDecisionReview({
+    subject: "主题",
+    body: "正文",
+    sampleKind: "real",
+    env: realEnv,
+    fetchImpl: ok.fetchImpl,
+    reserveQuota: async (params) => {
+      receivedParams = params;
+      return { data: { allowed: true, reason: null }, error: null };
+    },
+  });
+  assert.deepEqual(receivedParams, { dailyLimit: 12, cooldownMs: 3500 });
+  assert.equal(ok.calls.length, 1);
+  assert.equal(okResult.status, "completed");
+  assert.equal(okResult.scope, "real");
 });
 
 test("脱敏与请求输入：替换变量并遮蔽邮箱与长数字", () => {
@@ -836,6 +1062,8 @@ test("语义风险代码（含小数评分）对应的文案键在中英文语�
       ),
     );
   }
+  assert.equal(zh.scope.real, "当前文案（已脱敏）");
+  assert.equal(en.scope.real, "Current copy (sanitized)");
   for (const suggestion of suggestions) {
     assert.ok(
       zh.suggestions[suggestion.code],

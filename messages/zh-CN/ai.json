@@ -43,14 +43,15 @@
   "scope": {
     "local": "本地规则",
     "synthetic": "合成样本",
-    "approved_public": "公开模板"
+    "approved_public": "公开模板",
+    "real": "当前文案（已脱敏）"
   },
   "status": {
     "label": "检查状态",
     "completed": "已完成检查",
     "local_only": "本次仅使用本地规则（未发送到外部）",
     "privacy_skipped": "按隐私策略未发送到外部，仅显示本地检查结果",
-    "quota_exhausted": "外部 AI 额度暂时用尽或受限，仅显示本地检查结果",
+    "quota_exhausted": "外部 AI 额度已达上限、处于冷却期或暂时受限，仅显示本地检查结果",
     "timeout": "外部语义检查超时，仅显示本地检查结果",
     "unavailable": "外部语义检查不可用，仅显示本地检查结果",
     "stale": "内容已更新，请重新检查"
