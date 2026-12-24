@@ -2833,11 +2833,13 @@ lint
 
 ## A3. 环境变量（默认关闭，仅在服务端配置）
 
+> **更新提示（2026-12-24）**：外部调用已迁移至 Vercel AI Gateway，下表仅保留为首期历史记录；最新生效的环境变量表与鉴权说明请见文末「附：2026-12-24 迁移到 Vercel AI Gateway（B4）」。
+
 | 变量 | 默认 | 说明 |
 |---|---|---|
 | `EDM_AI_REMOTE_ENABLED` | 未设置（关闭） | 外部 Decision 2 调用总开关 |
-| `EDM_AI_FREE_TIER_VERIFIED` | 未设置（关闭） | 人工核验免费档资格后的声明 |
-| `EDM_AI_DECISION_API_KEY` | 未设置 | 仅服务端环境变量，禁止 `NEXT_PUBLIC_` 前缀 |
+| `EDM_AI_FREE_TIER_VERIFIED` | 未设置（关闭） | 人工核验可用额度/费用约束后的声明 |
+| `EDM_AI_DECISION_API_KEY` | 已废弃移除 | 已替换为 `AI_GATEWAY_API_KEY` 或 Vercel OIDC（见 B4） |
 | `EDM_AI_DATA_MODE` | `synthetic_only` | `local_only` / `synthetic_only` / `reviewed_public` |
 | `EDM_AI_TIMEOUT_MS` | `2500` | 外部请求超时（500–10000） |
 
@@ -2856,3 +2858,96 @@ lint
 - `npm test`：含新增 `ai-local-rules`、`ai-decision-client`、`ai-settings` 测试。
 - `npx playwright test tests/e2e/ai-assistant.spec.ts`：覆盖默认关闭、开关保存、本地草稿零请求、已保存模板/活动预览按需请求、内容不被改写、查看者只读与无浮动按钮。
 - 运行 `npm run ci:push` 与 `npm run ci:verify` 作为最终工程门槛（结果见汇报；若后续修改代码请重新执行）。
+
+---
+
+# 附：2026-12-24 迁移到 Vercel AI Gateway
+
+> 本节记录将 Gemini Decision 2 外部调用从直连 Google 迁移到 Vercel AI Gateway（Decision Model v4 契约）的改动范围、契约核实依据、鉴权选型与上线前人工步骤。V2.0 正文与首期附录保留历史背景，最新环境变量与调用契约以本节为准。
+
+## B1. 变更范围与文件清单
+
+- 分支：`feat/ai-gateway`（基于 `origin/main` `a8896ed`，PR #122 已合并）。
+- 新增依赖：`package.json` / `package-lock.json` 新增轻量官方包 `@vercel/oidc`（`^6.0.8`），不引入重型 `ai` 或 `@ai-sdk/gateway`。
+- 代码与测试：
+  - `src/features/ai/decision-client.ts`：端点、模型 ID、请求头、请求体、响应解析与鉴权全面迁移至 Vercel AI Gateway v4 契约。
+  - `tests/ai-decision-client.test.mjs`：改为 Gateway v4 请求/响应 mock，补齐 API Key / OIDC 路径、优先级、小数评分换算、`refusal`、错误降级与 ICU 文案校验。
+- 配置、文案与文档：
+  - `.env.example`：移除 `EDM_AI_DECISION_API_KEY`，改为 `AI_GATEWAY_API_KEY`（注释占位）并说明 Vercel OIDC。
+  - `messages/zh-CN/settings.json`、`messages/en/settings.json`：更新 `ai.privacyNote`、`ai.feeNote` 为经 Vercel AI Gateway 调用 Gemini Decision 2 与可用额度说明。
+  - `messages/zh-CN/ai.json`、`messages/en/ai.json`：更新 `status.quota_exhausted` 表述。
+  - `docs/ai-guardrails-toggle-floating-buttons.md`：更新 A3 提示并新增本节附录。
+
+## B2. Gateway 调用契约与核实依据
+
+### 核实依据（四重交叉核对）
+
+1. **公开模型目录**（`GET https://ai-gateway.vercel.sh/v1/models` 实测）：返回 `id: "google/gemini-decision-2"`（`owned_by: "google"`，`name: "Gemini Decision 2"`，`type: "evaluation"`，`supported_specifications: ["v4"]`，`context_window: 262144`，`max_tokens: 0`，`no_training: "all"`，`zdr: "some"`，`regions: ["eu", "us"]`，`pricing: { input: "0.0000001", output: "0" }`，即 $0.10 / 1M input tokens、无 output token 计费）。
+2. **`pixel-aigc` SDK 源码核对**（`@ai-sdk/gateway@4.0.116`、`@ai-sdk/provider@4.0.29`、`ai@7.0.143`、`server/ai-gateway-auth.ts`、`server/email-provider.ts`）：确认 `GatewayDecisionModel.getUrl()` 为 `${baseURL}/decision-model`（默认 `baseURL` 为 `https://ai-gateway.vercel.sh/v4/ai`），协议头为 `ai-gateway-protocol-version: 0.0.1`、`ai-decision-model-specification-version: 4`、`ai-model-id`、`ai-gateway-auth-method` 与 `Authorization: Bearer <token>`，请求体为 `{ stateParts, questions }`，响应体为 `{ answers, model?, rounding?, usage?, warnings?, providerMetadata? }`。
+3. **无密钥线上只读探测**（零鉴权、零计费）：
+   - 不带协议头 `POST https://ai-gateway.vercel.sh/v4/ai/decision-model` 返回 HTTP 400 `Unsupported gateway protocol version`（`x-matched-path: /v4/ai/decision-model`）；
+   - 带协议头 + 空 body `{}` 返回 HTTP 400 校验缺失 `questions` record；
+   - 带协议头 + 合法 `{ stateParts, questions }`（含 `boolean` / `choice` / `score` 三题型）但无 `Authorization` 返回 HTTP 401 `{"error":{"message":"Missing Authorization header","type":"authentication_error"}}`。
+4. **官方文档与定价口径**：Vercel AI Gateway 以 $0.10 / 1M input tokens 透传 Google Gemini Decision 2 价格（无平台加价），并支持受资格限制的月度免费额度；具体额度与是否需要绑卡以人工在 Vercel 控制台核验为准。
+
+### 最终请求与响应契约
+
+- 端点（`AI_ENDPOINT`）：`https://ai-gateway.vercel.sh/v4/ai/decision-model`
+- 模型（`AI_DEFAULT_MODEL`）：`google/gemini-decision-2`
+- 请求头：
+  - `content-type: application/json`
+  - `Authorization: Bearer <token>`（token 绝不写入 URL、返回值、日志或错误信息）
+  - `ai-gateway-protocol-version: 0.0.1`
+  - `ai-decision-model-specification-version: 4`
+  - `ai-model-id: google/gemini-decision-2`
+  - `ai-gateway-auth-method: api-key | oidc`
+- 请求体：`{ stateParts: [{ type: "text", text: "<脱敏文本>" }], questions: DECISION_QUESTIONS }`
+  - 6 个 `boolean`（原 `noul` 改名，键名与中文 `instructions` 不变）；
+  - 2 个 `choice`（`criteria` 为选项名到描述的 map）；
+  - 3 个 `score`（`criteria` 改为从 0 开始索引的 5 元素有序数组，`0..4` 对应业务 1–5 分制）。
+- 响应体与解析规则：
+  - 仅接受顶层非数组对象 `payload.answers`（不兼容旧直连 `results` / `output.results`）；只读取 11 个固定问题 ID，不信任任何自由文本。
+  - `refusal`、缺失、非对象/数组或 `answer.type` 不匹配一律计入 `missing`（上层返回 `partial`，`mapDecisionStatus` 仍映射为 `completed`）。
+  - `boolean`：读取 `probability`（`P(true)`，范围 `[0, 1]`）；因 Gateway v4 不返回独立 `confidence` 字段，沿用缺省 `1` 的阈值口径（`>= 0.9` 为 `review`，`>= 0.7` 为 `suggestion`）。
+  - `choice`：读取 `choice`（需为 `criteria` 自有键）；若返回 `probabilities` 对象，则以 `probabilities[choice]` 作为置信度（`< 0.7` 忽略，非法值计入 `missing`）；未返回时缺省置信度 `1`。
+  - `score`：读取 `score`（范围 `[0, 4]`）；因 5 档评分概率常分散在相邻档位且 `answer.score` 本身即为概率加权期望均值，**不用**最大单档概率做 `< 0.7` 丢弃。换算为业务 1–5 分制：`fivePointScore = Math.round((rawScore + 1) * 10) / 10`（保留最多 1 位小数），再按 `bucket = Math.round(fivePointScore)` 映射至既有阈值（`<= 2` 即 `< 2.5` 为 `review`、`=== 3` 即 `[2.5, 3.5)` 为 `suggestion`、`>= 4` 无告警），`params.score` 传入 `fivePointScore`。
+
+## B3. 鉴权选型与取舍
+
+- **保持纯 `fetch` + 可注入钩子**：沿用原有 `fetchImpl`、`env` 注入模式，新增可选 `getOidcToken` 测试钩子；不引入重型 `ai` / `@ai-sdk/gateway` 依赖，减少打包体积与供应链变更面。
+- **引入轻量 `@vercel/oidc`**：与 `pixel-aigc/server/ai-gateway-auth.ts` 一致，使 Vercel 生产运行时可通过 `getVercelOidcToken()` 自动读取请求上下文 `x-vercel-oidc-token`、`VERCEL_OIDC_TOKEN_FILE` 与 `VERCEL_OIDC_TOKEN`（仅在服务端 `decision-client.ts` 中使用，不影响前端包）。
+- **优先级与测试隔离**：`AI_GATEWAY_API_KEY` 优先于 OIDC；传入自定义 `env` 且未注入 `getOidcToken` 时，仅读取 `env.VERCEL_OIDC_TOKEN`，绝不访问宿主机 `process.env` 或 `~/.vercel` 磁盘文件。
+- **同步配置脱敏**：`resolveAiRuntimeConfig` 保持同步供设置页调用，移除明文 `apiKey` 字段，改为返回 `authMode: "api-key" | "oidc" | "none"`；只要具备 `AI_GATEWAY_API_KEY` 或 `VERCEL_OIDC_TOKEN` / `VERCEL_OIDC_TOKEN_FILE` / `VERCEL === "1"` 即判定鉴权已配置，但仍受 `EDM_AI_REMOTE_ENABLED` 与 `EDM_AI_FREE_TIER_VERIFIED` 双重门控。
+
+## B4. 环境变量表（最新生效）
+
+| 变量 | 默认 | 说明 |
+|---|---|---|
+| `EDM_AI_REMOTE_ENABLED` | 未设置（关闭） | 外部语义检查总开关；为 `true` 才可能发起远程调用（即使 `VERCEL=1` 默认仍关闭） |
+| `EDM_AI_FREE_TIER_VERIFIED` | 未设置（关闭） | 人工核验 Vercel AI Gateway 可用额度/费用约束后的声明 |
+| `EDM_AI_DATA_MODE` | `synthetic_only` | `local_only` / `synthetic_only` / `reviewed_public` |
+| `EDM_AI_TIMEOUT_MS` | `2500` | 外部请求超时，夹逼在 500–10000 ms |
+| `AI_GATEWAY_API_KEY` | 未设置 | 可选；Vercel AI Gateway 服务端 API Key（优先级高于 OIDC），禁止 `NEXT_PUBLIC_` 前缀 |
+| `VERCEL_OIDC_TOKEN` / `VERCEL_OIDC_TOKEN_FILE` / `VERCEL` | 平台注入 | Vercel 部署启用 OIDC 时自动可用；当 `AI_GATEWAY_API_KEY` 未设置时走 `oidc` 鉴权 |
+
+已删除变量：`EDM_AI_DECISION_API_KEY`（原直连 Google 密钥，代码不再读取）。
+
+## B5. 未改变的开关、隐私与降级语义
+
+- `EDM_AI_REMOTE_ENABLED` 默认关闭、`EDM_AI_FREE_TIER_VERIFIED` 门控、三档隐私策略（`local_only` / `synthetic_only` / `reviewed_public`）、脱敏替换规则（`sanitizeForDecision`）与固定 11 题集合均未改变。
+- `429 -> quota_exhausted`，其他非 2xx（含 401/402/5xx）/ 非法 JSON / 无效响应容器 / 网络异常 -> `error`（对外 `unavailable`），超时 -> `timeout`，`partial -> completed`，`mapDecisionStatus` 映射不变。
+- `src/features/ai/review-service.ts` 仍将真实模板/活动内容按 `sampleKind: "real"` 处理，因此当前 UI 路径仍会按隐私策略跳过外发（`privacy_skipped`），仅做本地检查。
+
+## B6. 上线前人工步骤、验证与当前状态
+
+### 上线前仍需人工完成
+
+1. 在 Vercel 控制台确认项目 AI Gateway 可用额度、计费上限与是否启用 OIDC，或创建受控的 `AI_GATEWAY_API_KEY` 并仅配置在服务端环境变量中。
+2. 如需开启受控外发测试，人工核验费用约束后在服务端配置 `EDM_AI_REMOTE_ENABLED=true`、`EDM_AI_FREE_TIER_VERIFIED=true`，并按需要设置 `EDM_AI_DATA_MODE`（建议先保持 `synthetic_only`）与 `EDM_AI_TIMEOUT_MS`。
+3. 补齐“经审核公开模板”审批记录与合成样本测试入口后，UI 路径才会真正触发外部 Gateway 调用。
+
+### 验证与交付状态
+
+- 仅使用 mock fetch / 注入 env 与 OIDC 钩子验证，未发起任何真实付费推理调用。
+- 本次变更仅向 `main` 提交 PR：**未合并、未部署、未修改 Vercel 生产环境变量/凭据、未修改生产数据库**。
+- `npm run ci:push` / `npm run ci:verify` 的实际运行结果见对应 PR 描述与汇报。

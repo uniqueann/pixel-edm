@@ -1,9 +1,12 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
+import IntlMessageFormat from "intl-messageformat";
 import {
+  AI_DECISION_SPEC_VERSION,
   AI_DEFAULT_MODEL,
   AI_ENDPOINT,
+  AI_GATEWAY_PROTOCOL_VERSION,
   DECISION_QUESTIONS,
   externalCallPolicy,
   mapDecisionStatus,
@@ -15,41 +18,62 @@ import {
 } from "../src/features/ai/decision-client.ts";
 import { buildOptimizationSuggestions } from "../src/features/ai/rules.ts";
 
+const TEST_API_KEY = "test-gateway-key-do-not-leak";
+const TEST_OIDC_TOKEN = "test-oidc-token-do-not-leak";
+
 const readyEnv = {
   EDM_AI_REMOTE_ENABLED: "true",
   EDM_AI_FREE_TIER_VERIFIED: "true",
-  EDM_AI_DECISION_API_KEY: "test-secret-key-do-not-leak",
+  AI_GATEWAY_API_KEY: TEST_API_KEY,
   EDM_AI_DATA_MODE: "synthetic_only",
   EDM_AI_TIMEOUT_MS: "500",
 };
 
 function fullResponse(overrides = {}) {
   return {
-    results: {
-      misleading_subject: {
-        type: "noul",
-        answer: false,
-        probability: 0.95,
-        confidence: 0.9,
+    model: AI_DEFAULT_MODEL,
+    answers: {
+      misleading_subject: { type: "boolean", probability: 0.05 },
+      fake_transaction: { type: "boolean", probability: 0.05 },
+      artificial_urgency: { type: "boolean", probability: 0.05 },
+      sensitive_request: { type: "boolean", probability: 0.05 },
+      inconsistent_offer: { type: "boolean", probability: 0.05 },
+      unverifiable_claims: { type: "boolean", probability: 0.05 },
+      message_intent: {
+        type: "choice",
+        choice: "promotion",
+        probabilities: {
+          promotion: 0.92,
+          transaction: 0.04,
+          support: 0.02,
+          other: 0.02,
+        },
       },
-      fake_transaction: { answer: false, probability: 0.95, confidence: 0.9 },
-      artificial_urgency: {
-        answer: false,
-        probability: 0.95,
-        confidence: 0.9,
+      tone_style: {
+        type: "choice",
+        choice: "professional",
+        probabilities: {
+          professional: 0.9,
+          friendly: 0.06,
+          promotional: 0.03,
+          urgent: 0.01,
+        },
       },
-      sensitive_request: { answer: false, probability: 0.95, confidence: 0.9 },
-      inconsistent_offer: { answer: false, probability: 0.95, confidence: 0.9 },
-      unverifiable_claims: {
-        answer: false,
-        probability: 0.95,
-        confidence: 0.9,
+      brand_tone: {
+        type: "score",
+        score: 3,
+        probabilities: { 0: 0, 1: 0, 2: 0.1, 3: 0.8, 4: 0.1 },
       },
-      message_intent: { answer: "promotion", confidence: 0.92 },
-      tone_style: { answer: "professional", confidence: 0.92 },
-      brand_tone: { score: 4, confidence: 0.9 },
-      clarity: { score: 4, confidence: 0.9 },
-      cta_quality: { score: 4, confidence: 0.9 },
+      clarity: {
+        type: "score",
+        score: 3,
+        probabilities: { 0: 0, 1: 0, 2: 0.1, 3: 0.8, 4: 0.1 },
+      },
+      cta_quality: {
+        type: "score",
+        score: 3,
+        probabilities: { 0: 0, 1: 0, 2: 0.1, 3: 0.8, 4: 0.1 },
+      },
       ...overrides,
     },
   };
@@ -81,38 +105,70 @@ function mockFetch(payload, options = {}) {
   return { fetchImpl, calls };
 }
 
-test("运行时配置默认关闭，仅在显式开启、免费档已核验且提供密钥时就绪", () => {
+test("运行时配置：默认关闭，仅支持 AI_GATEWAY_API_KEY 或 Vercel OIDC 且不暴露明文密钥", () => {
   const defaults = resolveAiRuntimeConfig({});
   assert.equal(defaults.externalReady, false);
   assert.equal(defaults.reason, "disabled");
+  assert.equal(defaults.authMode, "none");
   assert.equal(defaults.dataMode, "synthetic_only");
   assert.equal(defaults.model, AI_DEFAULT_MODEL);
+  assert.equal(AI_DEFAULT_MODEL, "google/gemini-decision-2");
   assert.equal(defaults.endpoint, AI_ENDPOINT);
+  assert.equal(
+    AI_ENDPOINT,
+    "https://ai-gateway.vercel.sh/v4/ai/decision-model",
+  );
   assert.equal(defaults.timeoutMs, 2500);
 
-  const notConfigured = resolveAiRuntimeConfig({
+  // 即使在 Vercel 环境且已配置凭据，未显式开启总开关仍默认关闭。
+  const vercelDisabled = resolveAiRuntimeConfig({
+    VERCEL: "1",
+    EDM_AI_FREE_TIER_VERIFIED: "true",
+    AI_GATEWAY_API_KEY: TEST_API_KEY,
+  });
+  assert.equal(vercelDisabled.reason, "disabled");
+  assert.equal(vercelDisabled.externalReady, false);
+
+  const missingAuth = resolveAiRuntimeConfig({
     EDM_AI_REMOTE_ENABLED: "true",
     EDM_AI_FREE_TIER_VERIFIED: "true",
   });
-  assert.equal(notConfigured.reason, "not_configured");
-  assert.equal(notConfigured.externalReady, false);
+  assert.equal(missingAuth.reason, "not_configured");
+  assert.equal(missingAuth.authMode, "none");
+  assert.equal(missingAuth.externalReady, false);
+
+  const deprecatedGoogleKey = resolveAiRuntimeConfig({
+    EDM_AI_REMOTE_ENABLED: "true",
+    EDM_AI_FREE_TIER_VERIFIED: "true",
+    EDM_AI_DECISION_API_KEY: "legacy-google-key",
+  });
+  assert.equal(deprecatedGoogleKey.reason, "not_configured");
+  assert.equal(deprecatedGoogleKey.authMode, "none");
 
   const noAttestation = resolveAiRuntimeConfig({
     EDM_AI_REMOTE_ENABLED: "true",
-    EDM_AI_DECISION_API_KEY: "secret",
+    AI_GATEWAY_API_KEY: TEST_API_KEY,
   });
   assert.equal(noAttestation.reason, "not_configured");
+  assert.equal(noAttestation.authMode, "api-key");
 
-  const ready = resolveAiRuntimeConfig({
+  const apiKeyReady = resolveAiRuntimeConfig({
     ...readyEnv,
     EDM_AI_DATA_MODE: "reviewed_public",
     EDM_AI_TIMEOUT_MS: "100",
   });
-  assert.equal(ready.reason, "ready");
-  assert.equal(ready.externalReady, true);
-  assert.equal(ready.dataMode, "reviewed_public");
-  assert.equal(ready.timeoutMs, 500);
+  assert.equal(apiKeyReady.reason, "ready");
+  assert.equal(apiKeyReady.externalReady, true);
+  assert.equal(apiKeyReady.authMode, "api-key");
+  assert.equal(apiKeyReady.dataMode, "reviewed_public");
+  assert.equal(apiKeyReady.timeoutMs, 500);
+  assert.equal(JSON.stringify(apiKeyReady).includes(TEST_API_KEY), false);
 
+  assert.equal(
+    resolveAiRuntimeConfig({ ...readyEnv, EDM_AI_TIMEOUT_MS: "99999" })
+      .timeoutMs,
+    10000,
+  );
   assert.equal(
     resolveAiRuntimeConfig({ ...readyEnv, EDM_AI_DATA_MODE: "local_only" })
       .dataMode,
@@ -122,6 +178,31 @@ test("运行时配置默认关闭，仅在显式开启、免费档已核验且�
     resolveAiRuntimeConfig({ ...readyEnv, EDM_AI_DATA_MODE: "bogus" }).dataMode,
     "synthetic_only",
   );
+
+  // OIDC 就绪判断：VERCEL_OIDC_TOKEN / VERCEL_OIDC_TOKEN_FILE / VERCEL=1。
+  for (const oidcEnv of [
+    { VERCEL_OIDC_TOKEN: TEST_OIDC_TOKEN },
+    { VERCEL_OIDC_TOKEN_FILE: "/tmp/oidc-token" },
+    { VERCEL: "1" },
+  ]) {
+    const resolved = resolveAiRuntimeConfig({
+      EDM_AI_REMOTE_ENABLED: "true",
+      EDM_AI_FREE_TIER_VERIFIED: "true",
+      ...oidcEnv,
+    });
+    assert.equal(resolved.reason, "ready");
+    assert.equal(resolved.externalReady, true);
+    assert.equal(resolved.authMode, "oidc");
+    assert.equal(JSON.stringify(resolved).includes(TEST_OIDC_TOKEN), false);
+  }
+
+  // 同时存在 API Key 与 OIDC 时优先使用 API Key。
+  const bothAuth = resolveAiRuntimeConfig({
+    ...readyEnv,
+    VERCEL_OIDC_TOKEN: TEST_OIDC_TOKEN,
+    VERCEL: "1",
+  });
+  assert.equal(bothAuth.authMode, "api-key");
 });
 
 test("外发策略：默认仅允许合成样本或经审核公开模板", () => {
@@ -154,7 +235,7 @@ test("脱敏与请求输入：替换变量并遮蔽邮箱与长数字", () => {
   assert.equal(sanitizeForDecision("{{unknown}}"), "示例内容");
 });
 
-test("默认关闭、缺密钥或隐私策略不允许时不产生任何外部请求", async () => {
+test("默认关闭、缺鉴权、OIDC 获取失败或隐私策略不允许时不产生外部请求", async () => {
   const disabledFetch = mockFetch(fullResponse());
   const disabled = await requestDecisionReview({
     subject: "Hello {{name}}",
@@ -178,6 +259,41 @@ test("默认关闭、缺密钥或隐私策略不允许时不产生任何外部�
   assert.equal(missingKeyFetch.calls.length, 0);
   assert.equal(missingKey.status, "not_configured");
 
+  const oidcEmptyFetch = mockFetch(fullResponse());
+  const oidcEmpty = await requestDecisionReview({
+    subject: "Hello",
+    body: "Body",
+    sampleKind: "synthetic",
+    fetchImpl: oidcEmptyFetch.fetchImpl,
+    env: {
+      EDM_AI_REMOTE_ENABLED: "true",
+      EDM_AI_FREE_TIER_VERIFIED: "true",
+      VERCEL: "1",
+    },
+    getOidcToken: async () => "   ",
+  });
+  assert.equal(oidcEmptyFetch.calls.length, 0);
+  assert.equal(oidcEmpty.status, "not_configured");
+
+  const oidcThrowFetch = mockFetch(fullResponse());
+  const oidcThrow = await requestDecisionReview({
+    subject: "Hello",
+    body: "Body",
+    sampleKind: "synthetic",
+    fetchImpl: oidcThrowFetch.fetchImpl,
+    env: {
+      EDM_AI_REMOTE_ENABLED: "true",
+      EDM_AI_FREE_TIER_VERIFIED: "true",
+      VERCEL: "1",
+    },
+    getOidcToken: async () => {
+      throw new Error(`secret-${TEST_OIDC_TOKEN}`);
+    },
+  });
+  assert.equal(oidcThrowFetch.calls.length, 0);
+  assert.equal(oidcThrow.status, "not_configured");
+  assert.equal(JSON.stringify(oidcThrow).includes(TEST_OIDC_TOKEN), false);
+
   const realFetch = mockFetch(fullResponse());
   const privacy = await requestDecisionReview({
     subject: "Hello {{name}}",
@@ -191,7 +307,7 @@ test("默认关闭、缺密钥或隐私策略不允许时不产生任何外部�
   assert.equal(mapDecisionStatus(privacy.status), "privacy_skipped");
 });
 
-test("合成样本允许一次受控调用，请求体固定 11 个问题且不含真实收件人信息", async () => {
+test("合成样本走 Gateway v4 API Key 契约：请求头、stateParts 与 11 题结构正确", async () => {
   const { fetchImpl, calls } = mockFetch(fullResponse());
   const result = await requestDecisionReview({
     subject: "Hello {{name}}",
@@ -210,31 +326,123 @@ test("合成样本允许一次受控调用，请求体固定 11 个问题且不�
   const { url, init } = calls[0];
   assert.equal(url, AI_ENDPOINT);
   assert.equal(init.method, "POST");
+  assert.equal(init.headers["content-type"], "application/json");
+  assert.equal(init.headers.Authorization, `Bearer ${TEST_API_KEY}`);
   assert.equal(
-    init.headers["x-goog-api-key"],
-    readyEnv.EDM_AI_DECISION_API_KEY,
+    init.headers["ai-gateway-protocol-version"],
+    AI_GATEWAY_PROTOCOL_VERSION,
   );
+  assert.equal(
+    init.headers["ai-decision-model-specification-version"],
+    AI_DECISION_SPEC_VERSION,
+  );
+  assert.equal(init.headers["ai-model-id"], AI_DEFAULT_MODEL);
+  assert.equal(init.headers["ai-gateway-auth-method"], "api-key");
+  assert.equal(init.headers["x-goog-api-key"], undefined);
+
   const body = JSON.parse(init.body);
-  assert.equal(body.model, "gemini-decision-2");
-  assert.equal(Object.keys(body.questions).length, 11);
+  assert.equal(body.model, undefined);
+  assert.equal(Array.isArray(body.stateParts), true);
+  assert.equal(body.stateParts.length, 1);
+  assert.equal(body.stateParts[0].type, "text");
+  assert.ok(body.stateParts[0].text.includes("示例客户"));
+  assert.ok(!body.stateParts[0].text.includes("real@customer.example"));
+
+  const questionEntries = Object.entries(body.questions);
+  assert.equal(questionEntries.length, 11);
   assert.deepEqual(
     Object.keys(DECISION_QUESTIONS).sort(),
     Object.keys(body.questions).sort(),
   );
-  assert.ok(body.input.includes("示例客户"));
-  assert.ok(!body.input.includes("real@customer.example"));
-  assert.ok(!JSON.stringify(result).includes(readyEnv.EDM_AI_DECISION_API_KEY));
+  assert.equal(
+    questionEntries.filter(([, q]) => q.type === "boolean").length,
+    6,
+  );
+  assert.equal(
+    questionEntries.filter(([, q]) => q.type === "choice").length,
+    2,
+  );
+  const scoreQuestions = questionEntries.filter(([, q]) => q.type === "score");
+  assert.equal(scoreQuestions.length, 3);
+  for (const [, spec] of scoreQuestions) {
+    assert.equal(Array.isArray(spec.criteria), true);
+    assert.equal(spec.criteria.length, 5);
+  }
+  assert.equal(JSON.stringify(result).includes(TEST_API_KEY), false);
 });
 
-test("概率、置信度与评分阈值：高风险需关注、否定高置信不误报、低置信忽略", () => {
+test("OIDC 鉴权路径：支持 VERCEL_OIDC_TOKEN 与注入钩子，且 API Key 优先", async () => {
+  const envOidc = mockFetch(fullResponse());
+  const envOidcResult = await requestDecisionReview({
+    subject: "Hello {{name}}",
+    body: "Body",
+    sampleKind: "synthetic",
+    fetchImpl: envOidc.fetchImpl,
+    env: {
+      EDM_AI_REMOTE_ENABLED: "true",
+      EDM_AI_FREE_TIER_VERIFIED: "true",
+      VERCEL_OIDC_TOKEN: TEST_OIDC_TOKEN,
+      EDM_AI_DATA_MODE: "synthetic_only",
+    },
+  });
+  assert.equal(envOidcResult.status, "completed");
+  assert.equal(envOidc.calls.length, 1);
+  assert.equal(
+    envOidc.calls[0].init.headers.Authorization,
+    `Bearer ${TEST_OIDC_TOKEN}`,
+  );
+  assert.equal(envOidc.calls[0].init.headers["ai-gateway-auth-method"], "oidc");
+  assert.equal(JSON.stringify(envOidcResult).includes(TEST_OIDC_TOKEN), false);
+
+  const hookOidc = mockFetch(fullResponse());
+  const hookOidcResult = await requestDecisionReview({
+    subject: "Hello {{name}}",
+    body: "Body",
+    sampleKind: "synthetic",
+    fetchImpl: hookOidc.fetchImpl,
+    env: {
+      EDM_AI_REMOTE_ENABLED: "true",
+      EDM_AI_FREE_TIER_VERIFIED: "true",
+      VERCEL: "1",
+      EDM_AI_DATA_MODE: "synthetic_only",
+    },
+    getOidcToken: async () => TEST_OIDC_TOKEN,
+  });
+  assert.equal(hookOidcResult.status, "completed");
+  assert.equal(hookOidc.calls.length, 1);
+  assert.equal(
+    hookOidc.calls[0].init.headers.Authorization,
+    `Bearer ${TEST_OIDC_TOKEN}`,
+  );
+  assert.equal(
+    hookOidc.calls[0].init.headers["ai-gateway-auth-method"],
+    "oidc",
+  );
+
+  // API Key 与 OIDC 同时存在时优先使用 API Key。
+  const priority = mockFetch(fullResponse());
+  await requestDecisionReview({
+    subject: "Hello {{name}}",
+    body: "Body",
+    sampleKind: "synthetic",
+    fetchImpl: priority.fetchImpl,
+    env: { ...readyEnv, VERCEL_OIDC_TOKEN: TEST_OIDC_TOKEN, VERCEL: "1" },
+    getOidcToken: async () => "should-not-be-used",
+  });
+  assert.equal(
+    priority.calls[0].init.headers.Authorization,
+    `Bearer ${TEST_API_KEY}`,
+  );
+  assert.equal(
+    priority.calls[0].init.headers["ai-gateway-auth-method"],
+    "api-key",
+  );
+});
+
+test("boolean 概率阈值：高风险需关注、中风险建议、低概率不误报、异常值记 partial", () => {
   const highRisk = parseDecisionResponse(
     fullResponse({
-      misleading_subject: {
-        type: "noul",
-        answer: true,
-        probability: 0.95,
-        confidence: 0.9,
-      },
+      misleading_subject: { type: "boolean", probability: 0.95 },
     }),
   );
   assert.equal(highRisk.valid, true);
@@ -244,45 +452,11 @@ test("概率、置信度与评分阈值：高风险需关注、否定高置信�
   );
   assert.equal(finding.severity, "review");
   assert.equal(finding.params.probability, 95);
-  assert.equal(finding.params.confidence, 90);
-
-  const confidentNegative = parseDecisionResponse(
-    fullResponse({
-      misleading_subject: {
-        type: "noul",
-        answer: false,
-        probability: 0.97,
-        confidence: 0.95,
-      },
-    }),
-  );
-  assert.equal(
-    confidentNegative.findings.some(
-      (item) => item.code === "semanticMisleadingSubject",
-    ),
-    false,
-  );
-
-  const lowConfidence = parseDecisionResponse(
-    fullResponse({
-      misleading_subject: {
-        type: "noul",
-        answer: true,
-        probability: 0.99,
-        confidence: 0.5,
-      },
-    }),
-  );
-  assert.equal(lowConfidence.findings.length, 0);
+  assert.equal(finding.params.confidence, 100);
 
   const mediumRisk = parseDecisionResponse(
     fullResponse({
-      artificial_urgency: {
-        type: "noul",
-        answer: true,
-        probability: 0.78,
-        confidence: 0.8,
-      },
+      artificial_urgency: { type: "boolean", probability: 0.78 },
     }),
   );
   assert.equal(
@@ -292,13 +466,16 @@ test("概率、置信度与评分阈值：高风险需关注、否定高置信�
     "suggestion",
   );
 
+  const lowRisk = parseDecisionResponse(
+    fullResponse({
+      misleading_subject: { type: "boolean", probability: 0.69 },
+    }),
+  );
+  assert.equal(lowRisk.findings.length, 0);
+
   const outOfRange = parseDecisionResponse(
     fullResponse({
-      sensitive_request: {
-        answer: true,
-        probability: 1.7,
-        confidence: 0.9,
-      },
+      sensitive_request: { type: "boolean", probability: 1.7 },
     }),
   );
   assert.equal(outOfRange.partial, true);
@@ -308,38 +485,32 @@ test("概率、置信度与评分阈值：高风险需关注、否定高置信�
     ),
     false,
   );
-});
 
-test("评分与分类结果映射以及缺失问题降级", () => {
-  const lowScore = parseDecisionResponse(
-    fullResponse({ brand_tone: { score: 2, confidence: 0.9 } }),
-  );
-  assert.equal(
-    lowScore.findings.find((item) => item.code === "semanticBrandToneLow")
-      ?.severity,
-    "review",
-  );
-  const fairScore = parseDecisionResponse(
+  const wrongType = parseDecisionResponse(
     fullResponse({
-      brand_tone: { score: 4, confidence: 0.9 },
-      clarity: { score: 3, confidence: 0.9 },
-      cta_quality: { score: 2, confidence: 0.9 },
+      sensitive_request: { type: "noul", probability: 0.95 },
     }),
   );
+  assert.equal(wrongType.partial, true);
   assert.equal(
-    fairScore.findings.find((item) => item.code === "semanticClarityFair")
-      ?.severity,
-    "suggestion",
+    wrongType.findings.some((item) => item.code === "semanticSensitiveRequest"),
+    false,
   );
-  assert.equal(
-    fairScore.findings.find((item) => item.code === "semanticCtaWeak")
-      ?.severity,
-    "review",
-  );
+});
 
+test("choice 与 probabilities 置信度解析：误匹配告警、低置信忽略、非法值记 partial", () => {
   const mismatch = parseDecisionResponse(
     fullResponse({
-      message_intent: { answer: "transaction", confidence: 0.9 },
+      message_intent: {
+        type: "choice",
+        choice: "transaction",
+        probabilities: {
+          promotion: 0.05,
+          transaction: 0.9,
+          support: 0.03,
+          other: 0.02,
+        },
+      },
     }),
   );
   assert.equal(
@@ -347,9 +518,31 @@ test("评分与分类结果映射以及缺失问题降级", () => {
       ?.severity,
     "review",
   );
+
+  const suggestionMismatch = parseDecisionResponse(
+    fullResponse({
+      message_intent: { type: "choice", choice: "other" },
+    }),
+  );
+  assert.equal(
+    suggestionMismatch.findings.find(
+      (item) => item.code === "semanticIntentMismatch",
+    )?.severity,
+    "suggestion",
+  );
+
   const transactionCategory = parseDecisionResponse(
     fullResponse({
-      message_intent: { answer: "transaction", confidence: 0.9 },
+      message_intent: {
+        type: "choice",
+        choice: "transaction",
+        probabilities: {
+          promotion: 0.05,
+          transaction: 0.9,
+          support: 0.03,
+          other: 0.02,
+        },
+      },
     }),
     { category: "物流通知" },
   );
@@ -359,8 +552,47 @@ test("评分与分类结果映射以及缺失问题降级", () => {
     ),
     false,
   );
+
+  const lowConfidenceChoice = parseDecisionResponse(
+    fullResponse({
+      message_intent: {
+        type: "choice",
+        choice: "transaction",
+        probabilities: {
+          promotion: 0.3,
+          transaction: 0.55,
+          support: 0.1,
+          other: 0.05,
+        },
+      },
+      tone_style: {
+        type: "choice",
+        choice: "urgent",
+        probabilities: {
+          professional: 0.2,
+          friendly: 0.15,
+          promotional: 0.15,
+          urgent: 0.5,
+        },
+      },
+    }),
+  );
+  assert.equal(lowConfidenceChoice.partial, false);
+  assert.equal(lowConfidenceChoice.findings.length, 0);
+
   const pushyTone = parseDecisionResponse(
-    fullResponse({ tone_style: { answer: "urgent", confidence: 0.9 } }),
+    fullResponse({
+      tone_style: {
+        type: "choice",
+        choice: "urgent",
+        probabilities: {
+          professional: 0.1,
+          friendly: 0.05,
+          promotional: 0.15,
+          urgent: 0.7,
+        },
+      },
+    }),
   );
   assert.equal(
     pushyTone.findings.find((item) => item.code === "semanticTonePushy")
@@ -368,20 +600,157 @@ test("评分与分类结果映射以及缺失问题降级", () => {
     "suggestion",
   );
 
+  const invalidOption = parseDecisionResponse(
+    fullResponse({
+      tone_style: { type: "choice", choice: "unknown_option" },
+    }),
+  );
+  assert.equal(invalidOption.partial, true);
+
+  const invalidProbabilities = parseDecisionResponse(
+    fullResponse({
+      tone_style: {
+        type: "choice",
+        choice: "urgent",
+        probabilities: { urgent: 1.5 },
+      },
+    }),
+  );
+  assert.equal(invalidProbabilities.partial, true);
+  assert.equal(invalidProbabilities.findings.length, 0);
+});
+
+test("score 0–4 到 1–5 换算、小数保留、分散概率低分与越界处理", () => {
+  // 整数边界：0->1(review), 1->2(review), 2->3(suggestion), 3->4(无), 4->5(无)。
+  const integers = parseDecisionResponse(
+    fullResponse({
+      brand_tone: { type: "score", score: 0 },
+      clarity: { type: "score", score: 1 },
+      cta_quality: { type: "score", score: 2 },
+    }),
+  );
+  assert.equal(
+    integers.findings.find((item) => item.code === "semanticBrandToneLow")
+      ?.params?.score,
+    1,
+  );
+  assert.equal(
+    integers.findings.find((item) => item.code === "semanticClarityLow")?.params
+      ?.score,
+    2,
+  );
+  assert.equal(
+    integers.findings.find((item) => item.code === "semanticCtaFair")?.params
+      ?.score,
+    3,
+  );
+  const highIntegers = parseDecisionResponse(
+    fullResponse({
+      brand_tone: { type: "score", score: 3 },
+      clarity: { type: "score", score: 4 },
+      cta_quality: { type: "score", score: 4 },
+    }),
+  );
+  assert.equal(highIntegers.findings.length, 0);
+
+  // 小数换算与四舍五入档位边界：1.4->2.4(review)、1.5->2.5(suggestion)、2.4->3.4(suggestion)、2.5->3.5(无)。
+  const decimalsLow = parseDecisionResponse(
+    fullResponse({
+      brand_tone: { type: "score", score: 1.4 },
+      clarity: { type: "score", score: 1.5 },
+      cta_quality: { type: "score", score: 2.4 },
+    }),
+  );
+  const toneLow = decimalsLow.findings.find(
+    (item) => item.code === "semanticBrandToneLow",
+  );
+  assert.equal(toneLow?.severity, "review");
+  assert.equal(toneLow?.params?.score, 2.4);
+  const clarityFair = decimalsLow.findings.find(
+    (item) => item.code === "semanticClarityFair",
+  );
+  assert.equal(clarityFair?.severity, "suggestion");
+  assert.equal(clarityFair?.params?.score, 2.5);
+  const ctaFair = decimalsLow.findings.find(
+    (item) => item.code === "semanticCtaFair",
+  );
+  assert.equal(ctaFair?.severity, "suggestion");
+  assert.equal(ctaFair?.params?.score, 3.4);
+
+  const decimalsHigh = parseDecisionResponse(
+    fullResponse({
+      brand_tone: { type: "score", score: 2.5 },
+    }),
+  );
+  assert.equal(decimalsHigh.findings.length, 0);
+
+  // 即使 5 档概率分散（最大单档概率 < 0.7），低分仍按期望均值触发 review。
+  const dispersed = parseDecisionResponse(
+    fullResponse({
+      clarity: {
+        type: "score",
+        score: 0.65,
+        probabilities: { 0: 0.45, 1: 0.45, 2: 0.1, 3: 0, 4: 0 },
+      },
+    }),
+  );
+  const dispersedFinding = dispersed.findings.find(
+    (item) => item.code === "semanticClarityLow",
+  );
+  assert.equal(dispersedFinding?.severity, "review");
+  assert.equal(dispersedFinding?.params?.score, 1.7);
+
+  // 越界 score 计入 partial 且不产出错误告警。
+  const outOfRange = parseDecisionResponse(
+    fullResponse({
+      brand_tone: { type: "score", score: -0.1 },
+      clarity: { type: "score", score: 4.1 },
+    }),
+  );
+  assert.equal(outOfRange.partial, true);
+  assert.equal(outOfRange.findings.length, 0);
+});
+
+test("refusal、缺失问题与非法容器降级语义", async () => {
+  const refusalResponse = fullResponse({
+    cta_quality: { type: "refusal" },
+  });
+  const refusalParsed = parseDecisionResponse(refusalResponse);
+  assert.equal(refusalParsed.valid, true);
+  assert.equal(refusalParsed.partial, true);
+
+  const { fetchImpl } = mockFetch(refusalResponse);
+  const refusalResult = await requestDecisionReview({
+    subject: "Hello",
+    body: "Body",
+    sampleKind: "synthetic",
+    fetchImpl,
+    env: readyEnv,
+  });
+  assert.equal(refusalResult.status, "partial");
+  assert.equal(mapDecisionStatus(refusalResult.status), "completed");
+
   const missing = fullResponse();
-  delete missing.results.cta_quality;
+  delete missing.answers.cta_quality;
   const partial = parseDecisionResponse(missing);
   assert.equal(partial.valid, true);
   assert.equal(partial.partial, true);
+
+  assert.equal(parseDecisionResponse({ answers: {} }).valid, true);
+  assert.equal(parseDecisionResponse({ answers: {} }).partial, true);
   assert.equal(parseDecisionResponse({}).valid, false);
-  assert.equal(parseDecisionResponse({ results: {} }).partial, true);
+  assert.equal(parseDecisionResponse({ answers: [] }).valid, false);
+  assert.equal(parseDecisionResponse({ results: {} }).valid, false);
 });
 
-test("HTTP 429 / 5xx / 非法 JSON / 超时 / 网络错误均安全降级且不泄露密钥", async () => {
+test("HTTP 429 / 401 / 402 / 5xx / 非法 JSON / 超时 / 网络错误均安全降级且不泄露凭据", async () => {
   const cases = [
     { status: 429, expected: "quota_exhausted", mapped: "quota_exhausted" },
+    { status: 401, expected: "error", mapped: "unavailable" },
+    { status: 402, expected: "error", mapped: "unavailable" },
     { status: 500, expected: "error", mapped: "unavailable" },
     { payload: "not-json", expected: "error", mapped: "unavailable" },
+    { payload: { results: {} }, expected: "error", mapped: "unavailable" },
     { throwError: true, expected: "error", mapped: "unavailable" },
   ];
   for (const item of cases) {
@@ -391,14 +760,13 @@ test("HTTP 429 / 5xx / 非法 JSON / 超时 / 网络错误均安全降级且不�
       body: "Body",
       sampleKind: "synthetic",
       fetchImpl,
-      env: readyEnv,
+      env: { ...readyEnv, VERCEL_OIDC_TOKEN: TEST_OIDC_TOKEN },
     });
     assert.equal(result.status, item.expected);
     assert.equal(mapDecisionStatus(result.status), item.mapped);
-    assert.equal(
-      JSON.stringify(result).includes(readyEnv.EDM_AI_DECISION_API_KEY),
-      false,
-    );
+    const serialized = JSON.stringify(result);
+    assert.equal(serialized.includes(TEST_API_KEY), false);
+    assert.equal(serialized.includes(TEST_OIDC_TOKEN), false);
   }
 
   const hanging = mockFetch(fullResponse(), { hang: true });
@@ -415,7 +783,7 @@ test("HTTP 429 / 5xx / 非法 JSON / 超时 / 网络错误均安全降级且不�
   assert.ok(Date.now() - started >= 400);
 });
 
-test("语义风险代码对应的文案键在中英文语言包中均存在", async () => {
+test("语义风险代码（含小数评分）对应的文案键在中英文语言包中均存在且可格式化", async () => {
   const zh = JSON.parse(
     await readFile(
       new URL("../messages/zh-CN/ai.json", import.meta.url),
@@ -428,40 +796,24 @@ test("语义风险代码对应的文案键在中英文语言包中均存在", as
   const findings = [
     ...parseDecisionResponse(
       fullResponse({
-        misleading_subject: {
-          answer: true,
-          probability: 0.95,
-          confidence: 0.9,
-        },
-        fake_transaction: { answer: true, probability: 0.95, confidence: 0.9 },
-        artificial_urgency: {
-          answer: true,
-          probability: 0.95,
-          confidence: 0.9,
-        },
-        sensitive_request: { answer: true, probability: 0.95, confidence: 0.9 },
-        inconsistent_offer: {
-          answer: true,
-          probability: 0.95,
-          confidence: 0.9,
-        },
-        unverifiable_claims: {
-          answer: true,
-          probability: 0.95,
-          confidence: 0.9,
-        },
-        message_intent: { answer: "transaction", confidence: 0.9 },
-        tone_style: { answer: "urgent", confidence: 0.9 },
-        brand_tone: { score: 2, confidence: 0.9 },
-        clarity: { score: 3, confidence: 0.9 },
-        cta_quality: { score: 2, confidence: 0.9 },
+        misleading_subject: { type: "boolean", probability: 0.95 },
+        fake_transaction: { type: "boolean", probability: 0.95 },
+        artificial_urgency: { type: "boolean", probability: 0.95 },
+        sensitive_request: { type: "boolean", probability: 0.95 },
+        inconsistent_offer: { type: "boolean", probability: 0.95 },
+        unverifiable_claims: { type: "boolean", probability: 0.95 },
+        message_intent: { type: "choice", choice: "transaction" },
+        tone_style: { type: "choice", choice: "urgent" },
+        brand_tone: { type: "score", score: 1.4 },
+        clarity: { type: "score", score: 2 },
+        cta_quality: { type: "score", score: 1 },
       }),
     ).findings,
     ...parseDecisionResponse(
       fullResponse({
-        brand_tone: { score: 3, confidence: 0.9 },
-        clarity: { score: 2, confidence: 0.9 },
-        cta_quality: { score: 3, confidence: 0.9 },
+        brand_tone: { type: "score", score: 2 },
+        clarity: { type: "score", score: 1 },
+        cta_quality: { type: "score", score: 2.4 },
       }),
     ).findings,
   ];
@@ -473,6 +825,16 @@ test("语义风险代码对应的文案键在中英文语言包中均存在", as
   for (const finding of findings) {
     assert.ok(zh.findings[finding.code], `zh-CN 缺少 findings.${finding.code}`);
     assert.ok(en.findings[finding.code], `en 缺少 findings.${finding.code}`);
+    assert.doesNotThrow(() =>
+      new IntlMessageFormat(zh.findings[finding.code], "zh-CN").format(
+        finding.params ?? {},
+      ),
+    );
+    assert.doesNotThrow(() =>
+      new IntlMessageFormat(en.findings[finding.code], "en").format(
+        finding.params ?? {},
+      ),
+    );
   }
   for (const suggestion of suggestions) {
     assert.ok(

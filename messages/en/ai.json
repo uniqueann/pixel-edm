@@ -50,7 +50,7 @@
     "completed": "Review completed",
     "local_only": "Local rules only (nothing sent externally)",
     "privacy_skipped": "Not sent externally due to privacy policy. Local checks only.",
-    "quota_exhausted": "External free quota is temporarily exhausted. Local checks only.",
+    "quota_exhausted": "External AI quota is temporarily exhausted or rate-limited. Local checks only.",
     "timeout": "External semantic check timed out. Local checks only.",
     "unavailable": "External semantic check unavailable. Local checks only.",
     "stale": "Content changed. Run the check again."
